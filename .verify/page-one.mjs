@@ -21,6 +21,10 @@ ok(/Beat 0 of 6/.test(st), "status starts at 0 of 6: "+st);
 
 // no stale class-based hiding may remain
 ok(!html.includes("is-hidden"), "no stale is-hidden class in markup or CSS");
+ok(/<noscript>[\s\S]*\.beatrow\[hidden\]\s*\{\s*display:\s*grid\s*!important;[\s\S]*<\/noscript>/.test(html),
+   "no-JavaScript fallback makes the hidden beats visible");
+ok(/<noscript>[\s\S]*JavaScript is off[\s\S]*<\/noscript>/.test(html),
+   "no-JavaScript fallback tells the reader what is available");
 
 // reveal one
 d.getElementById("revealBtn").click();
@@ -49,9 +53,33 @@ ok(body.includes("0.99³⁰"), "formula 0.99^30 present");
 ok(body.includes("0.7397"), "exact product 0.7397 present");
 ok(/74\s*%/.test(body), "rounded journey pass 74 % present");
 ok(/97\s*%/.test(body), "ten-fold improvement to 97 % present");
+ok(/73\.97\s*%/.test(body), "exact all-clear figure 73.97 % present");
+ok(/26\.03\s*%/.test(body), "exact chance of at least one error 26.03 % present");
 ok(/28\.7/.test(body), "CDC 28.7 present");
 ok(/13\.6/.test(body), "Census 13.6 present");
 ok(/46/.test(body), "46% 75+ present");
+ok(/counting principle/i.test(body), "counting principle is named");
+ok(/ordered binary sequences/i.test(body), "ordered binary sequences are named");
+ok(/2³⁰/.test(body), "2^30 is stated");
+ok(/permutation[^.]*arrangement/i.test(body), "a permutation is defined as an arrangement");
+ok(/logical requirements/i.test(body), "POUR is described as logical requirements");
+const processLink = d.querySelector('a[href="https://www.w3.org/TR/WCAG22/#cc3"]');
+ok(!!processLink && /complete processes/i.test(processLink.textContent),
+   "page links to WCAG complete processes with descriptive text");
+ok(/Independence is not the worst case/i.test(body),
+   "the page states that independence is not the worst case");
+ok(body.includes("1.00") && body.includes("30.00"),
+   "page states the 1 % and 30 % bounds");
+ok(/57\.38/.test(body), "Deque 57.38 % of issues is cited correctly");
+ok(/13 automated tools|13 tools/i.test(body), "UK GDS audit is described with its scope");
+
+/* Withdrawn claims must not come back. */
+ok(!/fail a quarter|quarter of the (people|users)|fail your users/i.test(body),
+   "withdrawn 'quarter of the people/users' claim is absent");
+ok(!/conservative reading/i.test(body), "withdrawn 'conservative' description is absent");
+ok(!/Risk of failing somewhere/i.test(body), "old running-example risk wording is absent");
+ok(!/journey failure risk/i.test(body), "old journey failure risk label is absent");
+ok(!/P\(failure\)/i.test(body), "P(failure) labels are absent");
 
 /* Leak checks must run against RENDERED text, not body.textContent.
    body.textContent includes the raw inline <script> source, and this page's
@@ -147,6 +175,10 @@ ok(/56\.1/.test(runText), "2026 WebAIM error count present");
 ok(/95\.9/.test(runText), "2026 WebAIM failure rate present");
 ok(/complexity|more complex|complex/i.test(runText),
    "running example makes the complexity argument");
+ok(/complete processes requirement/i.test(runText),
+   "running section links the task to WCAG complete processes");
+ok(/not a share of people blocked|not a measure of people blocked/i.test(runText),
+   "running example distinguishes meeting an error from people blocked");
 // and the stale 2025-only framing must not survive
 ok(!/2025 crawl of the top million home pages found <strong>51/.test(html),
    "no stale 2025-only WebAIM claim in the running example");
@@ -179,6 +211,8 @@ ok(stepList.querySelectorAll("li[data-state='failed']").length===0,
 
 // the run object is exposed for harness use; a forced terminal must end it
 ok(!!d.defaultView.__runEx, "run example exposes its state for testing");
+ok(/Chance of meeting an error/i.test(d.querySelector(".runex-odds .label").textContent),
+   "running-example label says chance of meeting an error");
 
 console.log("beats:",d.querySelectorAll(".beatrow[data-beat]").length);
 console.log(fails===0?"ALL ASSERTIONS PASSED":fails+" FAILURES:");

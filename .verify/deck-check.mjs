@@ -6,6 +6,7 @@ import { spawn } from "node:child_process";
 import WebSocket from "ws";
 
 const CHROME = process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const NO_SANDBOX = process.env.CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : [];
 if (!fs.existsSync(CHROME)) { console.log("SKIPPED: no Chrome/Chromium binary found."); process.exit(0); }
 
 const PORT = 9388;
@@ -14,6 +15,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const chrome = spawn(CHROME, [
   "--headless=new", `--remote-debugging-port=${PORT}`,
+  ...NO_SANDBOX,
   "--no-first-run", "--no-default-browser-check",
   "--user-data-dir=/tmp/oc-deck-check", "--window-size=1280,860", "about:blank",
 ], { stdio: "ignore" });

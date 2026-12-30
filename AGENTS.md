@@ -12,13 +12,13 @@ claim.
 
 Two self-contained HTML artefacts and the documentation around them, making one argument:
 
-> A service can report **99 % accessibility** and still fail a quarter of the people who try to
-> use it. That is arithmetic, not opinion.
+> A 99 % score does not mean 99 % of people can complete a service. The score covers what a tool
+> can test on one page. Whether an error stops a person is learned from people, not from the score.
 
 | File | Role | Alter it? |
 |---|---|---|
 | `index.html` | Page one: teaches permutations and digital accessibility side by side, beat by beat. | Yes, with care — it is the public face. |
-| `cumulative-accessibility-risk-simulator.html` | Page two: the interactive simulation and the deterministic population model. | Yes, but the maths is load-bearing. |
+| `cumulative-accessibility-risk-simulator.html` | Page two: the illustrative simulation and the fixed 30-step arithmetic, bounds and shared-element calculation. | Yes, but the maths is load-bearing. |
 | `README.md` | Project vision and the argument in full. | Yes. |
 | `ACCESSIBILITY.md` | The project's accessibility commitment. | Yes, keeping it truthful. |
 | `RESOURCES.md` | Sources, standards, prior art. | Yes — this is the evidence base. |
@@ -76,16 +76,21 @@ Never present an assumption as a measurement. Never present a placeholder as cur
 health. Every claim in `RESOURCES.md` must be traceable to a real, cited source; every assumption
 must be visible as an assumption in the artefact itself, not only in the docs.
 
+Never present AI-generated personas or simulated users as input from people with disabilities.
+
 ### 2.2 WCAG 2.2 Level AA on everything that renders
 
 Both pages must conform. The criteria most likely to be affected by changes here:
 
 - **1.3.1 Info and Relationships** — headings, landmarks, lists, tables, form groups.
 - **1.4.3 / 1.4.11 Contrast** — 4.5:1 text, 3:1 large text, 3:1 non-text UI.
-- **2.4.7 Focus Visible** and **2.4.11 Focus Appearance**.
+- **2.4.7 Focus Visible** and **2.4.11 Focus Not Obscured (Minimum)**. Focus Appearance is
+  SC 2.4.13, Level AAA.
 - **4.1.2 Name, Role, Value** — especially for any custom widget.
 - **2.5.7 Dragging Movements** and **2.5.8 Target Size** — given this project's subject matter,
   violating these would be self-refuting.
+- **Do not block or override user preference settings**, unless essential (EN 301 549 V4.1.1,
+  clause 9.7).
 
 ### 2.3 Semantic HTML before ARIA
 
@@ -115,15 +120,18 @@ No analytics. No fonts fetched remotely. No images fetched remotely. No tracking
 Several values are the result of deliberate, reasoned decisions. Changing them silently changes
 the conclusion. Read the code comments before altering any of:
 
-- `P_BASE = 0.01` and the normalisation such that the mean hazard is exactly 0.01.
+- `P_BASE = 0.01` and the normalisation such that the mean hazard is exactly 0.01. This is an
+  assumed chance that a required part has an error. It is not a tool score or a share of people
+  blocked.
 - `SPOONS_MAX = 20` in the simulator. This was **100**, and was changed on 2026-10-20 because 100
   made the "gave up" ending unreachable: the mean draw was 1.8 spoons across 600,000 journeys and
   the pool was never emptied once. 20 makes exhaustion about 1.5 % of journeys while leaving
   completion the normal outcome. Changing it again changes what the simulator shows. It does **not**
-  touch the population model, which has no spoon pool and no seed.
-- The **union, not sum** logic in `computePopulationModel`. Removal is non-additive: a citizen
-  lost at an early step cannot also be lost at a later one. Summing produced saturating nonsense
-  that made the quality dial meaningless. Do not reintroduce it.
+  touch the fixed 30-step arithmetic, which has no spoon pool and no seed.
+- The **fixed 30-step baseline** (`0.99³⁰ = 73.97 %` all clear, `26.03 %` chance of at least one
+  error) is separate from the weighted random draws in the simulation. With unequal weights the
+  expected count matches, but the chance of at least one error is slightly different. Never present
+  a simulated average as the published arithmetic.
 - The **two orthogonal axes**: a WCAG failure is not necessarily a wall (low contrast hurts, it
   does not stop anyone), and a wall is not necessarily a WCAG failure (a phone-only channel
   violates no success criterion).
@@ -140,10 +148,12 @@ in passing.
 
 ### 2.7 Stated limits stay stated
 
-`README.md` and the artefacts both declare what is not known: that no standards body publishes
-partial-blocker fractions, that the catch-rate range is the widest lever, that the model has not
-been calibrated against real task-completion data. Do not delete these disclosures, soften them,
-or bury them. If a claim becomes validated, update the disclosure honestly and say what changed.
+`README.md` and the artefacts both declare what is not known: that tool scores and detection rates
+are evidence about tools and must never be converted into an error rate or a share of people
+blocked; that the simulation has not been calibrated against real task-completion data; that the
+independence assumption is not the worst case and yields a 1 % to 30 % range at 1 % marginal risk.
+Do not delete these disclosures, soften them, or bury them. If a claim becomes validated, update
+the disclosure honestly and say what changed.
 
 ---
 
@@ -151,19 +161,19 @@ or bury them. If a claim becomes validated, update the disclosure honestly and s
 
 ### 3.1 The two models are separate — keep them separate
 
-`cumulative-accessibility-risk-simulator.html` contains two models that answer different
-questions, and conflating them is the most likely serious error:
+`cumulative-accessibility-risk-simulator.html` contains two kinds of calculation that answer
+different questions, and conflating them is the most likely serious error:
 
-| | The simulation | The population model |
+| | The simulation | Fixed arithmetic |
 |---|---|---|
 | Nature | A game with random draws | Deterministic arithmetic |
-| Purpose | Illustration, intuition | Argument, defensibility |
+| Purpose | Illustration, intuition | Attacking stated inputs and assumptions |
 | Depends on seed | Yes | **No — never introduce one** |
-| Reviewable by | Watching it run | Attacking the inputs |
+| Reviewable by | Watching it run | Checking the formula and inputs |
 
-Any figure quoted as a *finding* must come from the population model. The simulation is
-illustrative and its output varies by draw — never present a simulated average as the project's
-claim.
+Any figure quoted as a *finding* must be derived from stated inputs, with its denominator. Never
+quote a simulated average as a finding. The population-weighted model was withdrawn by issue #4;
+do not reintroduce it.
 
 ### 3.2 Adding or changing a defect
 
@@ -181,14 +191,18 @@ Each entry in the `DEFECTS` registry declares `mech`, `origin`, `domain`, `spoon
 
 ### 3.3 The step count is a published figure, not a dial
 
-The model carries **30 interactions across 4 stages**. The project's headline finding —
-**26.03 % failure at 99 % per step** — is `1 − 0.99³⁰`. The exponent *is* the claim.
+The model carries **30 interactions across 4 stages**. The project's headline is a **26.03 %
+chance of meeting at least one error** across 30 required parts, assuming a 1 % error rate at each
+part and independence. It is `1 − 0.99³⁰`. The exponent *is* the claim.
 
 If a preset, a preset selector, or any future feature needs a different interaction count, that is
 a change to the published result and must be made as one: state the old figure, the new figure, and
 why, and update every harness assertion that depends on it. **Never add a second step count
 alongside the first** — two numbers on the same page contradicting each other would undermine the
 argument more than either number ever could.
+
+A labelled illustration may vary error rates or step counts if it does not compete with the
+headline.
 
 A 40-step "high complexity" preset was proposed during planning and rejected in favour of the
 existing 30, on exactly this basis. See `README.md` → "Roadmap and deliberate deferrals". The
@@ -219,36 +233,45 @@ Individually, if you need to isolate a failure:
 node --expose-gc --max-old-space-size=3000 verify.mjs   # or: npm run verify
 node calib.mjs                                          # npm run calib
 node page-one.mjs                                       # npm run page-one
-node popmodel.mjs                                       # npm run popmodel
+node arithmetic-check.mjs                               # npm run arithmetic
+node claims-check.mjs                                   # npm run claims
 node layout-check.mjs                                   # npm run layout
+node nojs-check.mjs                                     # npm run nojs
 node run-example-check.mjs                              # npm run run-example
 node deck-check.mjs                                     # npm run deck
 ```
 
-- `verify.mjs` — 250 simulated runs plus population-model assertions (tables populated, published
-  inputs distinguished from assumptions, absolute loss printed as absolute rather than "0.0 %").
+- `verify.mjs` — 250 simulated runs plus page-two static arithmetic assertions and checks that
+  withdrawn table outputs and active population/catch-rate code are gone.
 - `calib.mjs` — confirms the quality, difficulty and pinning controls behave.
 - `page-one.mjs` — page-one reveal mechanics, content, and the running example's arithmetic.
-- `popmodel.mjs` — population numbers at each quality level.
+- `arithmetic-check.mjs` — recomputes the fixed baseline, 1 % to 30 % bounds, correlated-block
+  case and shared-element arithmetic, and asserts both pages print the same figures.
+- `claims-check.mjs` — asserts withdrawn claims are absent and the revised claims are present in
+  both pages and the documentation. It is the regression guard for the Phase 0 withdrawal.
 - `layout-check.mjs` — **real browser.** Asserts measured geometry for the page-one reveal. Requires
   Chrome/Chromium (override with `CHROME_BIN`); skips cleanly if absent.
+- `nojs-check.mjs` — **real browser.** Disables script execution and asserts that all six page-one
+  beats are rendered, the placeholder and JavaScript-only running example are hidden, and page
+  two's arithmetic and scenario tables are readable. Catches a `hidden` attribute that CSS only
+  undoes on the print path.
 - `run-example-check.mjs` — **real browser.** Asserts the running example lays out, logs a stated
   outcome for every step, and does not overflow at 360 px.
-- `risk-line-check.mjs` — **real browser.** Asserts the risk reading inside each step entry:
-  at every one of the eight steps it matches `1 − 0.99ⁿ` and matches the header exactly, the
-  figure differs at each step, and a *failing* step states it too. It exists because the example's
-  most counter-intuitive fact is that the risk rises on steps that pass, and the header alone did
-  not show that without scrolling back.
+- `risk-line-check.mjs` — **real browser.** Asserts the chance-of-meeting-an-error reading inside
+  each step entry: at every one of the eight steps it matches `1 − 0.99ⁿ` and matches the header
+  exactly, the figure differs at each step, and a *failing* step states it too. It exists because
+  the example's most counter-intuitive fact is that the chance rises on steps that pass, and the
+  header alone did not show that without scrolling back.
 - `shared-element-check.mjs` — reads **both** artefacts and asserts they agree: the page-one
   comparison table must print the figures `computeSharedElementModel` in page two actually
-  derives, the published 30-step figure must still be 26.03 %, and the withdrawn 100 % reading must
-  not reappear. It exists because the page prints a number whose derivation lives in another file,
-  and a page that prints a figure its own model no longer produces is the precise failure this
-  repository warns about.
-- `spoon-pool-check.mjs` — asserts the shown spoon pool is the enforced one, that the population
-  model is untouched by it, and that the "gave up" ending is **reachable**. It exists because the
-  pool was 100 against a mean draw of 1.8, so exhaustion could not be reached at all and the panel
-  read `100 / 100` while its own constant said something else.
+  derives, the published 30-step figure must still be 26.03 %, the bounds include 1 % and 30 %, and
+  the withdrawn 100 % reading must not reappear. It exists because the page prints a number whose
+  derivation lives in another file, and a page that prints a figure its own model no longer
+  produces is the precise failure this repository warns about.
+- `spoon-pool-check.mjs` — asserts the shown spoon pool is the enforced one, that the fixed
+  arithmetic is untouched by it, and that the "gave up" ending is **reachable**. It exists because
+  the pool was 100 against a mean draw of 1.8, so exhaustion could not be reached at all and the
+  panel read `100 / 100` while its own constant said something else.
 - `reflow-check.mjs` — **real browser.** Asserts page two does not scroll horizontally at **13
   widths from 320 to 1280 px**, and that no `<select>` overflows its own cell with option text
   clipped. It exists because page two had **no geometric guard at all**, which is how an SC 1.4.10
@@ -264,7 +287,8 @@ node deck-check.mjs                                     # npm run deck
   and Flesch-Kincaid grade. Fails on a cell over 95 words, a sentence over 45 words, or a cell
   under 25 words.
 - `a11y-gate.mjs` — **axe-core in a real browser.** Fails on any `critical` or `serious` violation
-  on either page, in every state (beats revealed, **slide deck open**, model tables populated).
+  on either page, in every state (beats revealed, **slide deck open**, fixed arithmetic tables
+  present).
   Reports the rest without failing. Not a conformance claim — see the note it prints.
 - `live-check.mjs` — **the deployed site, not the filesystem.** Asserts the served page carries the
   expected content, that it stays self-contained, and that no `critical` or `serious` axe violation
@@ -294,8 +318,8 @@ Mechanically enforced, so it cannot drift back:
   Flesch-Kincaid grade per cell. It also caps the orientation preamble at 70 words, and fails if
   the hinge idea is restated in the connective callouts rather than taught once by the beats.
 
-Current state: 6 beats, 12 cells. Every cell is **33–89 words**, longest sentence **28 words**,
-average Flesch-Kincaid grade **5.8**, average reading ease **71.2** (Flesch: 60+ is plain English).
+Current state: 6 beats, 12 cells. Every cell is **32–76 words**, longest sentence **26 words**,
+average Flesch-Kincaid grade **5.9**, average reading ease **69.9** (Flesch: 60+ is plain English).
 These are the numbers `readability.mjs` prints; if a change pushes them up, the change is wrong,
 not the threshold.
 

@@ -7,7 +7,7 @@
 > Conformance Report or VPAT, not a public-facing accessibility statement, and not evidence that
 > every requirement has been tested.
 
-A project whose subject matter is *"a dashboard can report 99 % and still fail people"* has an
+A project whose subject matter is *"a 99 % score is not a completion rate"* has an
 unusual obligation to be honest about its own measurement. That obligation is taken seriously
 here: where something has not been tested, this file says so.
 
@@ -28,8 +28,8 @@ here: where something has not been tested, this file says so.
 | Public accessibility statement | Not applicable — this file is the commitment, and is not a conformance claim |
 | Target standard | WCAG 2.2 Level AA |
 | Additional requirements | None claimed. Not represented as conforming to Section 508, EN 301 549, ADA, or any procurement requirement. Those standards are *discussed* in the content, which is not the same as being assessed against them. |
-| Last reviewed | 2026-10-20 |
-| Next review due | On any change to either HTML artefact, or 2027-04-20, whichever comes first |
+| Last reviewed | 2026-12-30 |
+| Next review due | On any change to either HTML artefact, or 2027-06-30, whichever comes first |
 
 ---
 
@@ -71,8 +71,8 @@ Two commitments are specific to this project:
 This commitment applies to:
 
 - `index.html` — the conceptual page teaching permutations and digital accessibility side by side;
-- `cumulative-accessibility-risk-simulator.html` — the interactive simulation and the
-  deterministic population model;
+- `cumulative-accessibility-risk-simulator.html` — the illustrative simulation and the fixed
+  30-step arithmetic, dependence bounds and shared-element calculation;
 - The narrative content of both artefacts, including the tables, charts, tags and legends;
 - [README.md](README.md), [AGENTS.md](AGENTS.md), [RESOURCES.md](RESOURCES.md) and this file, as
   rendered by GitHub;
@@ -135,8 +135,8 @@ scanner knows how to check is broken. It would not establish that the argument i
 
 | Artefact | Automated | Keyboard | Zoom / reflow | Contrast | Screen reader | Status |
 |---|---|---|---|---|---|---|
-| `index.html` | **axe-core 4.14, 0 violations** (critical/serious; scanned as loaded, with all beats revealed, and **with the slide deck open**) | Partially — `details`/`summary` and button activation driven in jsdom (`page-one.mjs`) and in real Chrome (`layout-check.mjs`, `run-example-check.mjs`, `risk-line-check.mjs`, `deck-check.mjs`); the deployed page is scanned by `live-check.mjs` | Partially — no beat overflows the grid at 1280/768/480/360/**320** px in real Chrome (`layout-check.mjs`); 200 % zoom **not tested** | Not tested manually | **Not tested** | No claim. Two defects found and fixed: a serious `scrollable-region-focusable` violation on the **deployed** page with the deck open (scrolling slide surface not keyboard-reachable), and an unbreakable `.formula` forcing every beat row 133 px past the grid box at 360 px (clipped, so invisible). Both now guarded. The running example's risk reading is stated in every step entry as text, so it is never colour-only. The shared-element table uses `<caption>`, `scope="col"` and `scope="row"` |
-| `cumulative-accessibility-risk-simulator.html` | **axe-core 4.14, 0 violations** (critical/serious; scanned as loaded and with model tables populated) | Partially — programmatic activation of controls in jsdom (`verify.mjs`) | **Not tested** | Not tested manually | **Not tested** | No claim |
+| `index.html` | **axe-core 4.14, 0 violations** (critical/serious; scanned as loaded, with all beats revealed, and **with the slide deck open**) | Partially — `details`/`summary` and button activation driven in jsdom (`page-one.mjs`) and in real Chrome (`layout-check.mjs`, `run-example-check.mjs`, `risk-line-check.mjs`, `deck-check.mjs`); the deployed page is scanned by `live-check.mjs` | Partially — no beat overflows the grid at 1280/768/480/360/**320** px in real Chrome (`layout-check.mjs`); 200 % zoom **not tested** | Not tested manually | **Not tested** | No claim. Two defects found and fixed: a serious `scrollable-region-focusable` violation on the **deployed** page with the deck open (scrolling slide surface not keyboard-reachable), and an unbreakable `.formula` forcing every beat row 133 px past the grid box at 360 px (clipped, so invisible). Both now guarded. The running example's chance-of-meeting-an-error reading is stated in every step entry as text, so it is never colour-only. The shared-element table uses `<caption>`, `scope="col"` and `scope="row"` |
+| `cumulative-accessibility-risk-simulator.html` | **axe-core 4.14, 0 violations** (critical/serious; scanned as loaded and with the arithmetic and scenario tables present) | Partially — programmatic activation of controls in jsdom (`verify.mjs`) | **Not tested** | Not tested manually | **Not tested** | No claim |
 
 The automated results above are produced by `.verify/a11y-gate.mjs`. **They are evidence, not a
 conformance claim**, and the gate prints that caveat on every run. Two real violations were found
@@ -290,8 +290,8 @@ held to that standard:
 ### Forms, errors and status
 
 - Every control has a persistent visible label.
-- The simulation has no validation-error state; the population model has no user input beyond the
-  quality dial.
+- The simulation has no validation-error state. The fixed arithmetic in section 3 is static text
+  and does not depend on JavaScript; the quality dial changes the illustrative simulation.
 - Important asynchronous status is announced via `aria-live` without unexpectedly moving focus.
 
 ### Visual presentation and preferences
@@ -373,11 +373,22 @@ single tool or score establishes conformance.
 
 | Tool or workflow | Version | Rules or standard | Scope | Trigger | Owner |
 |---|---|---|---|---|---|
-| **Not yet configured** | — | — | `index.html`, `cumulative-accessibility-risk-simulator.html` | — | Maintainer |
-| `.verify/verify.mjs` | jsdom (per `package.json`) | Functional assertion, not WCAG | 250 simulated runs + population model | Manual | Maintainer |
+| `.verify/a11y-gate.mjs` | axe-core 4.14 in Chrome | Automated WCAG-relevant rules; fails on critical/serious | Both pages, including the open slide deck and populated states | `npm run a11y` / `npm run all` | Maintainer |
+| `.verify/verify.mjs` | jsdom | Functional assertion, not WCAG | 250 illustrative runs + page-two static arithmetic checks + absence of withdrawn claims | Manual | Maintainer |
 | `.verify/calib.mjs` | jsdom | Functional assertion, not WCAG | Quality, difficulty, persona-pinning controls | Manual | Maintainer |
 | `.verify/page-one.mjs` | jsdom | Functional assertion, not WCAG | Page-one reveal mechanics and content | Manual | Maintainer |
-| `.verify/popmodel.mjs` | jsdom | Functional assertion, not WCAG | Population model across quality levels | Manual | Maintainer |
+| `.verify/arithmetic-check.mjs` | Node | Functional assertion, not WCAG | Fixed baseline, bounds and shared-element arithmetic | Manual | Maintainer |
+| `.verify/claims-check.mjs` | Node | Functional assertion, not WCAG | Withdrawn claims absent and revised claims present in both pages and docs | Manual | Maintainer |
+| `.verify/readability.mjs` | Node | Content limits, not WCAG | Beat word counts, sentence length and reading grade | Manual | Maintainer |
+| `.verify/layout-check.mjs` | Chrome | Geometry assertion, not WCAG | Page-one layout geometry | Manual | Maintainer |
+| `.verify/nojs-check.mjs` | Chrome | Fallback and geometry assertion, not WCAG | Both pages with script execution disabled | Manual | Maintainer |
+| `.verify/run-example-check.mjs` | Chrome | Behaviour and geometry, not WCAG | Running example at narrow width | Manual | Maintainer |
+| `.verify/deck-check.mjs` | Chrome | Behaviour and focus, not WCAG | Slide deck, focus containment and exits | Manual | Maintainer |
+| `.verify/risk-line-check.mjs` | Chrome | Behaviour, not WCAG | Chance reading in every step entry | Manual | Maintainer |
+| `.verify/shared-element-check.mjs` | Node | Functional assertion, not WCAG | Both pages agree on shared-element arithmetic | Manual | Maintainer |
+| `.verify/spoon-pool-check.mjs` | Node | Functional assertion, not WCAG | Shown spoon pool matches the enforced value | Manual | Maintainer |
+| `.verify/reflow-check.mjs` | Chrome | Geometry assertion, not WCAG | Page two at 13 widths, 320 to 1280 px | Manual | Maintainer |
+| `.verify/live-check.mjs` | Chrome + axe-core | Deployed-site scan, not a conformance claim | Deployed site, all states | Deliberate after push | Maintainer |
 
 > [!WARNING]
 > **The `.verify/` harnesses are not accessibility tests.** They assert that the pages run and
@@ -385,11 +396,11 @@ single tool or score establishes conformance.
 > assistive-technology exposure, so a passing harness says nothing about accessibility. Any claim
 > to the contrary would be precisely the category error this project exists to criticise.
 
-The obvious addition — axe-core against both artefacts, gated in CI — has **not** been made. The
-project argues that automated coverage is necessary and insufficient; it would be inconsistent to
-have none at all. This is tracked in §13.
+An automated axe-core gate now exists (`.verify/a11y-gate.mjs`) and is part of `npm run all`. There
+is still no CI workflow running it automatically. The project argues that automated coverage is
+necessary and insufficient; the gate is evidence, not a conformance claim.
 
-Automated checks, when added, must:
+Automated checks must:
 
 - fail visibly for newly introduced findings at or above the project's release threshold;
 - preserve reports long enough to investigate regressions;
@@ -428,7 +439,7 @@ Chosen by risk. Given the subject matter, these are the priority areas:
 | Understand the five-layer distinction | Medium | `layout-check.mjs` — five layers render; text present in `page-one.mjs` | None | None | 2026-10-20 | `layout-check.mjs` |
 | Configure the run settings (quality, difficulty, persona) | Medium | `calib.mjs` | None | None | — | — |
 | Complete a full 30-step simulated journey | **High** | `verify.mjs`, 250 runs | None | None | — | — |
-| Interpret the population model tables | **High** | Table-population assertions | None | None | — | — |
+| Interpret the fixed arithmetic and bounds tables | **High** | `arithmetic-check.mjs`, `verify.mjs` static-table assertions, `shared-element-check.mjs` | None | None | — | — |
 | Navigate to page two from page one | Low | Link presence | None | None | — | — |
 | Report an accessibility barrier | Medium | None | None | None | — | GitHub-hosted; see §5 |
 
@@ -448,9 +459,10 @@ A change to either artefact is ready when:
 - no new interactive component lacks a keyboard path;
 - the pages remain self-contained (no build step, no external request).
 
-Currently there is **no automated accessibility gate**. A change could therefore be released with
-an accessibility regression undetected. This is a known weakness of the project's own release
-process and is recorded rather than hidden.
+The automated accessibility gate is `.verify/a11y-gate.mjs`. It runs in `npm run all` but there is
+no CI workflow enforcing that the suite runs on every push. A change could therefore still be
+released with an accessibility regression if the local suite is skipped. That remains a known
+weakness and is recorded rather than hidden.
 
 ### Exception record
 
@@ -502,7 +514,7 @@ itself.
 | Severity | Meaning | Example in this project |
 |---|---|---|
 | **Critical** | A core task cannot be completed and no reasonable accessible alternative exists. | A keyboard user cannot complete a simulated run, or cannot reveal any beat on page one. |
-| **High** | A major task is blocked or requires an unsafe, unreliable or highly burdensome workaround. | A screen reader cannot determine which of the four rows in the population model belongs to which group. |
+| **High** | A major task is blocked or requires an unsafe, unreliable or highly burdensome workaround. | A screen reader cannot determine which row of the fixed-arithmetic table belongs to which scenario. |
 | **Medium** | The task remains possible but creates substantial difficulty, confusion, delay or loss of information. | Focus order is illogical between the persona card and the run controls. |
 | **Low** | Impact is limited; the task remains understandable and operable. | A tag's accessible name is unnecessarily verbose. |
 
@@ -534,11 +546,10 @@ this project, disclosing it *is* the point.
 |---|---|---|---|---|---|---|---|
 | No dark, high-contrast or forced-colour mode | Both artefacts, all tasks | Users who require forced colours or increased contrast (SC 1.4.3, 1.4.11, and user-preference needs) get the default light presentation. Content remains readable, but the preference is not honoured. | Use OS-level or browser high-contrast modes; content is already light-on-dark-capable in structure | Not yet filed | Maintainer | Unscheduled | 2026-10-20 |
 | No screen reader evaluation | Both artefacts, all tasks | Unknown — reading order, live-region announcement and table navigation are designed but unverified | None | Not yet filed | Maintainer | Unscheduled | 2026-10-20 |
-| No automated accessibility scan | Both artefacts | Unknown — a regression could ship undetected | Manual review of the change | Not yet filed | Maintainer | Unscheduled | 2026-10-20 |
 | Reflow at 320 CSS px — **found and fixed 2026-10-20** | `index.html` | **Resolved.** A beat row overflowed the grid by 133 px at 360 px and by 173 px at 320 px. Cause: `.formula` uses `white-space:pre`, so a long formula's min-content width set a floor on every row, and the grid's `overflow:hidden` clipped the result, so nothing looked wrong. Fixed with `min-width:0` on grid children; the formula scrolls instead of the column growing | Regression test in `layout-check.mjs` asserts fit at 1280/768/480/360/320 px | Fixed, no issue filed | Maintainer | Done | 2026-10-20 |
 | 200 % / 400 % browser zoom | Both artefacts | Unknown — measured at CSS pixel widths, not with browser zoom applied. These are not equivalent, because zoom also scales text and may trigger different wrapping | Browser zoom | Not yet filed | Maintainer | Unscheduled | 2026-10-20 |
 | Contrast ratios not measured | Both artefacts | Unknown — palette is believed compliant but unmeasured | None | Not yet filed | Maintainer | Unscheduled | 2026-10-20 |
-| The population-model tables are dense | `cumulative-accessibility-risk-simulator.html`, interpreting the model | On narrow viewports the tables scroll horizontally; association of row to group is harder than ideal | Horizontal scroll within `.table-scroll`; each table has a caption | Not yet filed | Maintainer | Unscheduled | 2026-10-20 |
+| The fixed-arithmetic tables are dense | `cumulative-accessibility-risk-simulator.html`, interpreting the bounds and hypothetical scenarios | On narrow viewports the tables scroll horizontally; some cell text is long | Horizontal scroll within `.table-scroll`; each table has a caption and row headers | Not yet filed | Maintainer | Unscheduled | 2026-12-30 |
 
 ### Limitations of the model itself
 
@@ -547,10 +558,11 @@ because a project about honest measurement must record its own.
 
 | Limitation | Impact on the conclusion | Why it is stated rather than hidden |
 |---|---|---|
-| **No published partial-blocker fractions exist.** The share of a disability group with no alternative path to a given widget is an assumption. | Per-group completion rates depend on these assumptions (0.55–0.85). | No standards body publishes them. Every such figure is labelled *Assumption* with a range in the interface itself. This is the model's weakest evidence layer and it says so. |
-| **The automated-catch-rate range (30–50 %) is the widest lever.** | Population failure moves by roughly 1 percentage point across the range, but the extrapolated true defect rate moves 40 %. | GSA and Deque disagree; both are carried rather than one being chosen. |
-| **Prevalence sources disagree by more than 2×** (CDC 28.7 % of adults vs Census 13.6 % of all ages). | The affected-population share, and therefore the population-weighted figure. | Different definitions produce different counts. The disagreement is presented as the first lesson of page one rather than resolved silently. |
-| **Not calibrated against real task-completion data.** | The absolute numbers are a defensible *model*, not a measurement of any real service. | This is the single most important limitation. The model has not been validated and does not claim to have been. |
+| **No source gives the share of a group with no alternative path to a given control.** | The project no longer converts any such share into a population probability. The effect of a barrier on a person is unknown without evidence from people. | No standards body or research source found publishes it. The page states the gap and does not fill it with an invented number. |
+| **The population-weighted model was withdrawn (2026-12-30).** | No population completion figure is published. The active figures are fixed arithmetic, bounds and illustrative scenarios. | Overlapping categories, assumed removal rates and an unsourced catch-rate quotient did not support a population prediction. The withdrawal record is in `RESOURCES.md` §12. |
+| **Automated coverage sources count different things.** | US Section 508 reports 30–35 % of accessibility requirements; Deque reports 57.38 % of issues; the UK GDS audit found 13–40 % of planted barriers. | None is a task-completion rate and they cannot be combined into one detection percentage. |
+| **Prevalence sources disagree by more than 2×** (CDC 28.7 % of adults vs Census 13.6 % of all ages). | Prevalence is not used to predict completion. It shows that disability is common and that definitions matter. | Different definitions produce different counts. The disagreement is presented as the first lesson of page one rather than resolved silently. |
+| **The simulation is illustrative and not calibrated against real task-completion data.** | The fixed arithmetic is conditional on its stated assumptions. The persona weights, spoon costs, minutes and difficulty multipliers are stipulated. | This is the single most important limitation. The model has not been validated and does not claim to have been. |
 | **The journey is a worked example, not an audit.** | The 30 interactions and their defects are constructed to be realistic and citable. | They are not the output of testing a specific live service, and are not presented as such. |
 | **SC 2.5.7 and SC 2.5.8 have no published ACT rule.** | The two criteria most relevant to this project's terminal blockers are the least testable. | A real structural gap in the standardised test surface. Cited throughout rather than worked around. |
 | **The spoon pool is a modelled input with no external calibration.** It is **20** as of 2026-10-20, and was **100** before that. | The pool governs how often the "gave up" ending occurs. At 100 it occurred **never** across 600,000 journeys, because a 30-step journey at 1 % draws a mean of 1.8 spoons; the ending the mechanic exists to show was unreachable. At 20 it is about 1.5 % of journeys. | No source states how many barriers exhaust a real person's capacity, so the number cannot be looked up. It is a modelling assumption, changed to make the mechanic demonstrable, not because a measurement was found. The old and new values are both stated. |
@@ -570,10 +582,10 @@ grounds that doing so would contradict its argument.
 | Metric | Current value | Definition and scope | Source | As of | Owner |
 |---|---|---|---|---|---|
 | Open accessibility barriers | Not measured | Would count issues labelled `accessibility` by severity | Issue tracker query, not constructed | 2026-10-20 | Maintainer |
-| Critical tasks manually evaluated | 0 of 8 | Test inventory rows in §9 with manual coverage recorded | §9 test inventory | 2026-10-20 | Maintainer |
+| Critical tasks manually evaluated | Not aggregated | Rows in §9 with manual coverage recorded; no aggregate is published | §9 test inventory | 2026-12-30 | Maintainer |
 | Screen reader combinations evaluated | 0 | Distinct platform / browser / AT combinations with a dated result | §5 matrix | 2026-10-20 | Maintainer |
-| Automated accessibility checks configured | 0 | Distinct tools with a recorded version and ruleset | §9 automated checks | 2026-10-20 | Maintainer |
-| Harness assertions passing | 4 of 4 suites | `.verify/*.mjs` exiting clean | `node .verify/verify.mjs` etc. | 2026-10-20 | Maintainer |
+| Automated accessibility checks configured | 1 | axe-core 4.14 in `.verify/a11y-gate.mjs`; fails on critical/serious; not a conformance claim | §9 automated checks | 2026-12-30 | Maintainer |
+| Harness assertions passing | 15 of 15 suites | `npm run all` in `.verify/` exiting clean (Chrome sandbox opt-in may be needed in restricted environments) | `cd .verify && npm run all` | 2026-12-30 | Maintainer |
 
 > **Deliberately absent:** an "accessibility score" for this repository. Publishing one would
 > endorse exactly the practice the artefacts criticise. A reader wanting a summary should read
@@ -610,7 +622,7 @@ Accessibility requirements do not justify weakening security controls.
 
 | Tool | Use |
 |---|---|
-| Anthropic Claude (via an AI coding agent) | Drafting and refactoring the HTML artefacts, the population model implementation, the `.verify/` harnesses, and this documentation set. |
+| Anthropic Claude (via an AI coding agent) | Drafting and refactoring the HTML artefacts, the now-withdrawn population model and its removal, the `.verify/` harnesses, and this documentation set. |
 | Human maintainer (`mgifford`) | Direction, sources, review, and all decisions about scope and claims. |
 
 **No AI tool has performed accessibility testing on these artefacts.** No screen reader, browser
@@ -644,8 +656,9 @@ Review this file:
 | Date | Change | Evidence or issue | Reviewer |
 |---|---|---|---|
 | 2026-10-20 | Initial accessibility commitment created | Commit adding `ACCESSIBILITY.md` | Maintainer |
-| 2026-10-20 | Spoon pool rescaled from 100 to 20 in the simulator | Measured: mean draw 1.8 of 100 across 600,000 journeys, exhaustion 0 %. `spoon-pool-check.mjs` added; population model verified unaffected | Maintainer |
+| 2026-10-20 | Spoon pool rescaled from 100 to 20 in the simulator | Measured: mean draw 1.8 of 100 across 600,000 journeys, exhaustion 0 %. `spoon-pool-check.mjs` added; the population model then in the file was verified unaffected (that model was later withdrawn on 2026-12-30) | Maintainer |
 | 2026-10-20 | Reflow failure fixed in `cumulative-accessibility-risk-simulator.html` | At 360 px the page scrolled sideways by 119 px. Root cause: a `<select>` intrinsic width floor propagating through `.setup-row` and `.grid-2`. Clean at 13 widths, 320–1280 px. `reflow-check.mjs` added | Maintainer |
+| 2026-12-30 | Phase 0 claims corrected: population-weighted model and catch-rate quotient withdrawn; headline restated as 26.03 % chance of meeting an error under stated assumptions; tool-coverage sources separated; no-JS beat fallback added | Issue #4 and #11. `arithmetic-check.mjs`, `claims-check.mjs` and `nojs-check.mjs` added; `popmodel.mjs` removed; browser harnesses accept `CHROME_NO_SANDBOX=1` for restricted environments. Human review and assistive-technology testing remain outstanding | Maintainer |
 
 ---
 

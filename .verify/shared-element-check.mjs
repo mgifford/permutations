@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { JSDOM } from "jsdom";
 
 /* The shared-element section makes a numeric claim on a public page:
-   counting a shared element once lowers the 30-step risk figure. If the
+   counting a shared element once lowers the 30-step chance-of-error figure. If the
    underlying function ever changes, the page must change with it — otherwise
    the site prints a number its own model no longer derives.
 
@@ -10,7 +10,7 @@ import { JSDOM } from "jsdom";
      - the closed form in cumulative-accessibility-risk-simulator.html
      - the figures printed in the table in index.html
    It also re-derives the published 26.03 % so a regression in the model
-   itself is caught here too, not only in popmodel.mjs. */
+   itself is caught here too, not only in arithmetic-check.mjs. */
 
 let fails = 0;
 const msgs = new Set();
@@ -67,11 +67,19 @@ if (section) {
     ok(body.includes(c.pct + "&nbsp;%"),
        `page one prints ${c.pct} % for ${c.coins} coin${c.coins === 1 ? "" : "s"}`);
   }
+  ok(body.includes("30.00&nbsp;%"),
+     "page one prints the 30 % upper bound");
+  ok(body.includes("1.00&nbsp;%"),
+     "page one prints the 1 % lower bound");
   ok(/<caption>/.test(body), "the comparison table has a caption");
   ok(/scope="col"/.test(body) && /scope="row"/.test(body),
      "the comparison table uses column and row headers");
   ok(/Independent|independent/.test(body),
      "the section names the independence assumption it is qualifying");
+  ok(/Independence is not the worst case/i.test(body),
+     "the section states that independence is not the worst case");
+  ok(!/conservative reading/i.test(body),
+     "the withdrawn 'conservative' description does not reappear");
   /* The retracted claim must not come back. */
   ok(!/100\.00|100&nbsp;%/.test(body),
      "the retracted 100 % reading does not appear");

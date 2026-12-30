@@ -12,12 +12,13 @@
  * --------------
  * A green run here means "no automatically detectable violation of this
  * severity", and nothing more. It does not mean conformant, and no claim of
- * conformance is made anywhere in this repository. The two cited coverage
- * figures measure different things and are both approximate:
- *   - GSA Section 508 guidance: roughly 30 % of WCAG success criteria can be
- *     evaluated by tooling at all;
- *   - Deque: roughly 40 % of issues are detectable by automation.
- * RESOURCES.md §6 carries both, and ACCESSIBILITY.md §4 states the limits.
+ * conformance is made anywhere in this repository. Coverage sources count
+ * different things and must not be combined:
+ *   - US Section 508: automated scanning tools cover at most 30 % to 35 % of
+ *     accessibility requirements;
+ *   - Deque (2021): 57.38 % of issues in first-time audits, using its tooling;
+ *   - UK GDS (2018): 13 % to 40 % of 142 planted barriers fully detected.
+ * RESOURCES.md §4 carries the definitions, and ACCESSIBILITY.md §4 states the limits.
  * Do not let a green CI run quietly contradict them.
  *
  * Sa11y (https://sa11y.netlify.app/) covers an overlapping but different set,
@@ -88,6 +89,7 @@ const allFindings = [];
 /* One Chrome, one page at a time: navigate, inject axe, scan. */
 const chrome = spawn(chromePath, [
   "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+  ...(process.env.CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : []),
   `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, "about:blank",
 ], { stdio: "ignore" });
 
@@ -201,7 +203,8 @@ try {
 /* ---- report ------------------------------------------------------------ */
 console.log("=== accessibility gate (axe-core, real browser) ===");
 console.log("Blocking threshold: critical and serious. A green run is NOT conformance " +
-            "(GSA: ~30 % of criteria automatable; Deque: ~40 % of issues).\n");
+            "(US Section 508: 30-35 % of requirements at most; Deque 2021: 57.38 % of issues; " +
+            "UK GDS 2018: 13-40 % of planted barriers).\n");
 
 if (allFindings.length === 0) {
   console.log("No violations detected in any scanned state.");
