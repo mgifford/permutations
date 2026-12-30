@@ -409,6 +409,18 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<noscript>
+  <style>
+    .beatrow[hidden] { display: grid !important; }
+    .beatrow.placeholder { display: none !important; }
+    #revealBtn, #revealAllBtn, #startDeck, #startDeckInline, #revealStatus,
+    #runEx { display: none !important; }
+  </style>
+  <p class="callout">
+    <strong>JavaScript is off.</strong> All six teaching beats and the explanatory text below are
+    shown. The slide deck and the interactive running example need JavaScript.
+  </p>
+</noscript>
 
 <!-- ================================================================
      SLIDE DECK
@@ -479,14 +491,14 @@
   <section class="panel" aria-labelledby="h-start">
     <h2 id="h-start">What this page is for</h2>
     <p>
-      Here is the claim this site exists to prove: a service reporting
-      <strong>99&nbsp;% accessibility</strong> can still fail roughly a quarter of the people who
-      try to use it. It sounds wrong. It is arithmetic.
+      An automated score of <strong>99&nbsp;%</strong> is not 99&nbsp;% of people. It covers what a
+      tool can test on one page, not manual testing or the whole journey.
     </p>
     <p class="muted">
-      That only lands if two ideas already make sense, so this page teaches both at once.
-      <strong>Left:</strong> how independent things combine. <strong>Right:</strong> who digital
-      accessibility is actually for, and what the standard requires.
+      Thirty independent required interactions at 99&nbsp;% each give <strong>73.97&nbsp;%</strong>
+      all clear and <strong>26.03&nbsp;%</strong> with at least one error. That is not a WCAG
+      score or a share of people blocked. <strong>Left:</strong> how independent steps combine.
+      <strong>Right:</strong> who accessibility is for.
     </p>
     <div class="btn-row">
       <button type="button" class="btn" id="revealBtn">Reveal the next beat</button>
@@ -540,7 +552,7 @@
               <title id="coinf-t">Two coins make four outcomes, and each extra coin doubles the count</title>
               <desc id="coinf-d">Two coins, each heads or tails, branch into four outcomes: heads-heads,
                 heads-tails, tails-heads, tails-tails. A third coin makes eight, a fourth sixteen, and by
-                thirty steps the count passes one billion.</desc>
+                thirty steps there are 2 to the power 30, about 1.07 billion, ordered sequences.</desc>
 
               <!-- coin 1 -->
               <circle class="coin-face" cx="46" cy="34" r="18"/>
@@ -574,14 +586,17 @@
               <path class="coin-edge" d="M320 30 C356 78, 366 104, 392 118"/>
               <text class="coin-cap-strong" x="400" y="122">3 coins → 8</text>
               <text class="coin-cap" x="400" y="142">4 coins → 16</text>
-              <text class="coin-cap" x="400" y="162">30 coins → 1,073,741,824</text>
+              <text class="coin-cap" x="400" y="162">30 coins → 2³⁰</text>
             </svg>
             <figcaption>
-              Each coin you add doubles the count. Nothing adds.
+              Each coin you add doubles the count of ordered sequences.
             </figcaption>
           </figure>
 
-          <p>That is all a permutation is: <strong>the ways things can combine</strong>.</p>
+          <p>Multiply at each choice. That is the <strong>counting principle</strong>: 30 coins
+          give 2³⁰ = 1,073,741,824 ordered binary sequences.</p>
+          <p>A <strong>permutation</strong> is an arrangement in a particular order. Order matters
+          here: an error at step 1 is not the same journey as an error at step 30.</p>
         </div>
         <div class="cell-r">
           <p class="beat">Beat 1 — who this is for</p>
@@ -661,8 +676,9 @@
             <li><b>Understandable</b><span>Can I follow it?</span></li>
             <li><b>Robust</b><span>Does it work with my technology?</span></li>
           </ul>
-          <p>A site that is perceivable but not operable fails. You need <strong>all
-          four</strong> — exactly the same "and" as the two coin flips.</p>
+          <p>POUR names four <strong>logical requirements</strong>, not four scores to average.
+          A site that is perceivable but not operable fails. You need <strong>all four</strong> —
+          the same "and" as two coin flips.</p>
         </div>
       </div>
 
@@ -673,19 +689,19 @@
           <h3>99 % each, many times, is not 99 % overall</h3>
           <p>A 30-step form where each step works 99&nbsp;% of the time:</p>
           <p class="formula">0.99 × 0.99 × ... 30 times = 0.7397</p>
-          <p>So all 30 steps work only <strong>74&nbsp;%</strong> of the time. The other
-          <strong>26&nbsp;%</strong> of journeys hit at least one failure.</p>
-          <p>Each step looked nearly perfect. The <em>journey</em> does not.</p>
+          <p>All 30 steps work <strong>73.97&nbsp;%</strong> of the time. So
+          <strong>26.03&nbsp;%</strong> of such journeys meet at least one error. Each step looked
+          nearly perfect. The journey's chance of meeting an error did not.</p>
         </div>
         <div class="cell-r">
           <p class="beat">Beat 3 — a benefit form is a chain</p>
           <h3>You cannot skip a step and still finish</h3>
           <p>Applying for a benefit is a sequence: check eligibility, prove who you are, enter your
           finances, upload documents, sign, confirm.</p>
-          <p>Get stuck at any one of those and you cannot apply. There is no partial credit and no
-          way around it.</p>
-          <p>So the number of steps is not a detail. <strong>Every step is one more chance to
-          lose someone.</strong></p>
+          <p>If any required step has no usable path for you, that route cannot be completed. There
+          is no partial credit.</p>
+          <p>So the number of steps is not a detail. <strong>Every required step is one more place
+          where an error can occur.</strong></p>
         </div>
       </div>
 
@@ -694,14 +710,14 @@
         <div class="cell-l">
           <p class="beat">Beat 4 — combining more than two</p>
           <h3>The same rule, all the way up</h3>
-          <p>The rule does not change as things get bigger. For any number of independent steps,
-          you multiply their chances together.</p>
-          <p>Notice that word <em>independent</em> — each step its own coin. Thirty steps, thirty
-          coins. Whether a real form works that way is the question a later section asks.</p>
-          <p>The more steps, the faster it drops. Going from 99&nbsp;% per step to 99.9&nbsp;% —
-          a ten-fold improvement — lifts the whole 30-step journey from <strong>74&nbsp;%</strong>
-          to <strong>97&nbsp;%</strong>.</p>
-          <p>Fixing the <em>step</em> fixes the <em>journey</em>. That is the leverage.</p>
+          <p>The rule does not change as things get bigger. Multiply the chances of any number
+          of independent steps together.</p>
+          <p>Notice <em>independent</em> — each step its own coin. Thirty steps, thirty coins.
+          Whether a real form works that way is a later question.</p>
+          <p>Going from 99&nbsp;% per step to 99.9&nbsp;% lifts the chance that all 30 steps
+          work from <strong>74&nbsp;%</strong> to <strong>97&nbsp;%</strong>.</p>
+          <p>Fixing a step lowers the chance of meeting an error. It does not by itself give a
+          blocked person a path.</p>
         </div>
         <div class="cell-r">
           <p class="beat">Beat 4 — disability is not one fixed thing</p>
@@ -736,12 +752,12 @@
         <div class="cell-r">
           <p class="beat">Beat 5 — why a green tick fools people</p>
           <h3>Automated tools only check part of the job</h3>
-          <p>Tools like Lighthouse, axe and WAVE are useful — but everyone agrees they only catch
-          <strong>30–40&nbsp;%</strong> of problems. The rest need a human who knows the
-          standard.</p>
+          <p>Tools like Lighthouse, axe and WAVE are useful. But they count different things:
+          success criteria, rules, or detected defects. Reported coverage varies widely with what
+          is counted.</p>
           <p>A perfect score means <em>"nothing this tool knows how to check is broken."</em></p>
-          <p>It does not mean the task works. The walls — keyboard traps, drag-only uploads —
-          are mostly in the part no tool can see.</p>
+          <p>It does not mean the task works, or that an error stops nobody. Some barriers, such as
+          a drag-only upload with no alternative, are outside what the tool tests.</p>
         </div>
       </div>
 
@@ -757,11 +773,12 @@
         </div>
         <div class="cell-r">
           <p class="beat">Beat 6 — so what?</p>
-          <h3>A 99 % score can fail a quarter of your users</h3>
-          <p>Put the two columns together and the conclusion is arithmetic, not opinion:</p>
-          <p class="formula">99 % per step → <span class="hl">74 %</span> of journeys complete</p>
-          <p>And that is before counting the walls that stop people outright while the score
-          never notices.</p>
+          <h3>A 99 % score is not a completion rate</h3>
+          <p>Put the two columns together. Thirty independent steps at 99&nbsp;% each give a
+          <strong>26.03&nbsp;%</strong> chance of meeting at least one error.</p>
+          <p class="formula">0.99³⁰ = 0.7397 → <span class="hl">73.97 %</span> all free of error</p>
+          <p>That is arithmetic about errors, not a score for people. It cannot tell you who is
+          blocked, or whether a person who meets an error recovers.</p>
           <p>Ready for the proof? The next page runs all 30 steps.</p>
         </div>
       </div>
@@ -779,11 +796,12 @@
     <p>
       Reading "0.99³⁰" is abstract. Clicking through it is not. Below is a short journey — a
       benefit application, the same shape as the full 30-step task — where <strong>every step has a
-      1&nbsp;% chance of going wrong</strong>. That is the vendor's number: 99&nbsp;% per component.
+      1&nbsp;% chance of containing an error</strong>. That is a teaching assumption: 99&nbsp;% of
+      required parts would be free of error.
     </p>
     <p>
-      <strong>Press "Attempt step 1" and keep going.</strong> A 1&nbsp;% failure rate will mostly
-      pass. Occasionally it will not — and what happens next depends on what <em>kind</em> of defect
+      <strong>Press "Attempt step 1" and keep going.</strong> At 1&nbsp;%, most attempts pass.
+      Occasionally one does not — and what happens next depends on what <em>kind</em> of defect
       it was, which is the second half of the argument. Watch the running total, and notice that it
       never comes back down.
     </p>
@@ -791,33 +809,39 @@
     <div class="callout" style="margin:.9rem 0 0">
       <p style="margin:0"><strong>The honest note the whole project rests on.</strong> At 1&nbsp;%,
       most single runs pass every step. That is exactly why the problem is invisible to the person
-      checking one page, and invisible to the vendor reporting one number. The injury is not in any
-      single run — it is in the 26&nbsp;% of <em>journeys</em>. Run it a few times and watch the
-      odds turn against you.</p>
+      checking one page, and invisible to a report giving one number. The risk is not visible in any
+      single run — it is in the <strong>26.03&nbsp;%</strong> of journeys that meet at least one
+      error. That is a chance of meeting an error, not a measure of people blocked.</p>
     </div>
 
     <div class="callout warn" style="margin:.7rem 0 0">
       <p style="margin:0 0 .5rem"><strong>What this example is, and is not.</strong></p>
       <ul class="tight" style="margin:0">
         <li><strong>The 1&nbsp;% is illustrative.</strong> It is the industry-standard headline
-        number — "99&nbsp;% accessible" — not a measurement of any real service. No service was
-        audited to produce it.</li>
+        number — "99&nbsp;% accessible" — not a measurement of any real service and not a tool
+        score used as an error rate. No service was audited to produce it.</li>
         <li><strong>The eight steps are illustrative too.</strong> They are the <em>shape</em> of a
         benefit application, written to make the arithmetic visible. They are not a transcript of a
         real journey.</li>
         <li><strong>What is not illustrative</strong> is the arithmetic. Once you fix a per-step
-        failure rate, the compounding is not a matter of opinion — it is the third line of the
-        page, and it holds at any rate you choose.</li>
-        <li><strong>1&nbsp;% is generous, not harsh.</strong> Real pages carry far more than one
-        defect per step. See below.</li>
+        error chance and assume independence, the compounding is not a matter of opinion. Without
+        independence, the chance can be lower or higher. See the bounds below.</li>
+        <li><strong>1&nbsp;% is a stipulation, not a measurement.</strong> An annual crawl finds
+        many detected errors per page. Detected counts are not a per-step error rate. See below.</li>
       </ul>
     </div>
 
+    <p>
+      WCAG's <a href="https://www.w3.org/TR/WCAG22/#cc3">complete processes requirement</a> says
+      that if a sequence of pages is needed to complete an activity, every page in that process
+      must conform. A page score cannot establish that, because it does not test the whole process.
+    </p>
+
     <h3>Why 1&nbsp;% per step is the optimistic case</h3>
     <p>
-      The example above gives every step a 1&nbsp;% chance of failure, and treats each step as a
-      single component. Real services are worse than that on both counts, and the evidence for this
-      is not a model — it is an annual crawl of one million live home pages.
+      The example above gives every step a 1&nbsp;% chance of containing an error, and treats each
+      step as a single component. An annual crawl of one million live home pages shows how many
+      errors automated tools detect. These are counts, not a per-step error rate.
     </p>
     <table class="data">
       <caption>Detected accessibility errors on the top one million home pages
@@ -858,9 +882,9 @@
       </tbody>
     </table>
     <p class="muted" style="font-size:.9rem">
-      These are counts of what automation <em>can see</em>. Roughly 30–40&nbsp;% of issues are
-      reachable by a scanner at all, so the true figures are higher — and the gaps are exactly where
-      the walls live.
+      These are counts of what automation <em>can see</em>. They are not a detection rate, and they
+      do not measure whether a person can finish a task. Tools count different things; see
+      <a href="#h-layers">"99&nbsp;% accessible" — 99&nbsp;% of what?</a>
     </p>
     <p>
       The report's own conclusion is the point of this page, in one line: home pages are getting
@@ -870,8 +894,8 @@
       <em>opportunities per step</em>.
     </p>
     <p>
-      So the running example above is the <em>best</em> case. Set the quality dial to 97&nbsp;% or
-      95&nbsp;% in the simulation and the same compounding runs against a much higher rate. The
+      So the running example above uses a generous stipulation. Set the quality dial to 97&nbsp;% or
+      95&nbsp;% in the simulation and the same compounding runs against a higher error chance. The
       argument does not need the worst case. It only needs the arithmetic and an honest input.
     </p>
 
@@ -884,7 +908,7 @@
           </p>
         </div>
         <div class="runex-odds">
-          <span class="label">Journey failure risk</span>
+          <span class="label">Chance of meeting an error</span>
           <span class="value" id="runExRisk">0.00 %</span>
         </div>
       </div>
@@ -894,7 +918,7 @@
           <span class="bar-fill" id="runExBar" style="width:0%"></span>
         </span>
       </div>
-      <p class="sr-only" id="runExBarLabel">Journey failure risk accumulated so far</p>
+      <p class="sr-only" id="runExBarLabel">Chance of meeting at least one error so far</p>
 
       <ol class="runex-steps" id="runExSteps"></ol>
 
@@ -909,18 +933,19 @@
     </div>
 
     <h3>Where the running example's defects come from</h3>
-    <p>
-      Each step is a real defect class, cited. The <em>probability</em> that any given run hits a
-      particular one is 1&nbsp;%, because the build is "99&nbsp;% accessible" — the point is not
-      that these are likely, it is that a multi-step journey gives failure many chances to happen,
-      and that the three failure <em>types</em> produce completely different endings.
-    </p>
-    <p>
-      That last point is worth sitting with. "How many users failed?" is the number everyone
-      tracks, and it counts only the total blockers. The partial blockers and degraders — the ones
-      that cost minutes, spoons and willingness rather than the whole attempt — never appear in it.
-      <strong>The number everyone reports misses most of the harm.</strong>
-    </p>
+      <p>
+        Each step is a real defect class, cited. The <em>chance</em> that any given run hits a
+        particular one is set to 1&nbsp;% for this illustration. A multi-step journey gives errors
+        many chances to happen, and the hypothetical defect <em>types</em> produce different
+        endings for a person.
+      </p>
+      <p>
+        That last point is worth sitting with. A completion report counts only the people who
+        finish. It does not show the people who finish with extra effort, or the people who were
+        stopped. The partial blockers and degraders — the ones that cost minutes, capacity and
+        willingness — never appear in it. <strong>The number everyone reports misses most of the harm.</strong>
+        These are hypothetical effects, not a measurement of any group.
+      </p>
   </section>
 
   <!-- ============================================================ -->
@@ -976,8 +1001,9 @@
         <div class="l-bar" aria-hidden="true"><span style="width:34%"></span></div>
         <p class="l-note">
           Automation is good at mechanical checks — missing alternative text, contrast values,
-          duplicate IDs. <strong>GSA estimates around 30&nbsp;% of success criteria are fully
-          automatable.</strong> The rest need a person.
+          duplicate IDs. The <a href="https://www.section508.gov/manage/track-report-conformance/">US
+          Section 508 programme</a> says automated scanning tools cover at most 30–35&nbsp;% of
+          accessibility requirements. The rest need a person.
         </p>
       </li>
       <li>
@@ -996,7 +1022,9 @@
 
     <p class="l-note" style="margin-top:.9rem">
       The bar lengths show relative breadth only. No tool or standards body publishes a tested
-      percentage for each layer, so the widths are an illustration, not a measurement.
+      percentage for each layer, so the widths are an illustration, not a measurement. A count of
+      rules, a share of success criteria, a share of detected defects and task completion are
+      different measures. None converts into another.
     </p>
 
     <details>
@@ -1004,8 +1032,8 @@
       <p>
         Layers 3 to 5 are all countable, which is why they end up in dashboards. Layer 1 is not, so
         it usually goes unmeasured. A service can pass layer 5 completely, comply with layer 3 on
-        every criterion a scanner can reach, and still lose layer 1 for the people who needed it
-        most — and report a score that looks excellent.
+        every criterion a scanner can reach, and still leave people unable to finish the task.
+        Whether that happens is learned from people, not from a score.
       </p>
       <p class="muted">
         This is the same distinction the simulation draws between a WCAG failure and a wall: they
@@ -1018,41 +1046,49 @@
   <section class="panel" aria-labelledby="h-shared">
     <h2 id="h-shared">Is it 30 coins, or one coin used 30 times?</h2>
     <p>
-      Beat 4 used the word <em>independent</em>: each step its own coin. That is an assumption, and
-      it is worth showing what it is worth, because this one question changes the answer more than
-      any other input on this site.
+      Beat 4 used the word <em>independent</em>: each step its own coin. That is an assumption.
+      With a 1&nbsp;% chance of an error at each of 30 steps, the chance of meeting at least one
+      error can be as low as <strong>1&nbsp;%</strong> and as high as <strong>30&nbsp;%</strong>,
+      depending on how the errors are related.
     </p>
     <p>
-      Real services reuse things. A footer, a navigation block, a page template, a component from a
-      design system — the same code, on many steps. Shared code can mean a shared defect. No source
-      in this project measures how often that happens, so treat the sharing levels below as
-      illustrations of a question rather than estimates of a real service.
+      If errors tend to occur together, as they can when steps share code, the chance is lower than
+      26.03&nbsp;%. If they tend to fall on different steps, it can reach 30&nbsp;%. Shared code
+      does not guarantee an identical outcome: the same component can fail different people in
+      different ways, and some people may not meet it. No source in this project measures how
+      often real services share components, so the cases below are illustrations, not estimates.
     </p>
 
     <table class="shared-table">
-      <caption>What 1&nbsp;% per step gives at 30 steps, under three readings</caption>
+      <caption>Chance of meeting at least one error at 30 steps, with a 1&nbsp;% marginal chance at
+      each step. The rows illustrate different dependence assumptions, not measurements.</caption>
       <thead>
         <tr>
-          <th scope="col">Reading</th>
-          <th scope="col">Distinct coins</th>
-          <th scope="col">Risk of failing somewhere</th>
+          <th scope="col">Relationship between the 30 steps</th>
+          <th scope="col">Independent risks</th>
+          <th scope="col">Chance of at least one error</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <th scope="row">Every step its own coin <span class="muted">(as published)</span></th>
-          <td class="num">30</td>
-          <td class="num mono">26.03&nbsp;%</td>
+          <th scope="row">All errors coincide <span class="muted">(one shared risk)</span></th>
+          <td class="num">1</td>
+          <td class="num mono">1.00&nbsp;%</td>
         </tr>
         <tr>
-          <th scope="row">10 steps shared, 20 unique</th>
+          <th scope="row">One perfectly correlated block of 10, plus 20 independent steps</th>
           <td class="num">21</td>
           <td class="num mono">19.03&nbsp;%</td>
         </tr>
         <tr>
-          <th scope="row">All 30 steps shared</th>
-          <td class="num">1</td>
-          <td class="num mono">1.00&nbsp;%</td>
+          <th scope="row">Every step independent <span class="muted">(the published baseline)</span></th>
+          <td class="num">30</td>
+          <td class="num mono">26.03&nbsp;%</td>
+        </tr>
+        <tr>
+          <th scope="row">Errors never coincide</th>
+          <td class="num">Not applicable</td>
+          <td class="num mono">30.00&nbsp;%</td>
         </tr>
       </tbody>
     </table>
@@ -1068,10 +1104,10 @@
       <summary>Which reading is right — and what we could not find out</summary>
       <p>
         <strong>We do not know, and neither does anyone else.</strong> No published source states
-        what fraction of a real service's steps are served by shared code, so the number cannot be
-        looked up. That is why the site keeps the more conservative reading: a service that reuses
-        one broken component across 30 steps has not thereby become safer for the person who meets
-        it 30 times.
+        what fraction of a real service's steps share code, so the number cannot be looked up.
+        Independence is not the worst case: it sits between the 1&nbsp;% lower bound and the
+        30&nbsp;% upper bound. The bounds are the standard arithmetic limits for events with a
+        fixed marginal probability. They are not a claim about any real service.
       </p>
       <p>
         <strong>A correction worth recording.</strong> The first version of the arithmetic behind
@@ -1102,12 +1138,12 @@
     <div class="pager">
       <div>
         <a class="btn" href="cumulative-accessibility-risk-simulator.html" style="display:inline-block;text-decoration:none">
-          Continue to the simulation &amp; population model
+          Continue to the simulation &amp; arithmetic
         </a>
       </div>
       <p class="muted" style="margin:0">
-        A 30-step interactive journey with persona controls, and the deterministic population
-        calculation with cited inputs.
+        A 30-step interactive journey with persona controls, and the fixed arithmetic, bounds and
+        limits.
       </p>
     </div>
   </section>
@@ -1121,7 +1157,9 @@
       <li>Microsoft Inclusive Design, Persona Spectrum: permanent, temporary, situational.</li>
       <li>W3C, WCAG 2.2 — the four POUR principles.</li>
       <li>EN&nbsp;301&nbsp;549 — the European standard that adopts WCAG for public-sector and regulated procurement.</li>
-      <li>GSA (≈30&nbsp;% of success criteria automatable) and Deque (≈40&nbsp;% of issues).</li>
+      <li>UK Government Digital Service, <a href="https://alphagov.github.io/accessibility-tool-audit/">Accessibility tools audit</a> (2018): 13 automated tools fully detected between 13&nbsp;% and 40&nbsp;% of 142 planted barriers.</li>
+      <li>Deque, <a href="https://www.deque.com/automated-accessibility-coverage-report/">Automated Accessibility Coverage Report</a> (2021): 57.38&nbsp;% of issues in first-time audits, using Deque's tooling. This counts issues, not success criteria or task completion.</li>
+      <li>US Section 508, <a href="https://www.section508.gov/manage/track-report-conformance/">Track and Report Conformance</a> (reviewed July 2026): automated scanning tools cover at most 30–35&nbsp;% of accessibility requirements.</li>
       <li>WebAIM Million, 2026 (February 2026 crawl): 56.1 detectable errors per home page; 95.9&nbsp;% of home pages with detectable WCAG 2 failures; 1,437 page elements per page on average; pages with ARIA averaged 59.1 errors against 42.0 without.</li>
     </ul>
   </section>
@@ -1285,9 +1323,9 @@
     return d;
   }
 
-  /* The risk reading, stated the same way in the header and in the step log.
-     Both read the SAME arithmetic (1 - 0.99^n over steps attempted), so the
-     two figures can never disagree. Returns null when nothing is attempted yet. */
+  /* The chance reading, stated the same way in the header and in the step log.
+      Both read the SAME arithmetic (1 - 0.99^n over steps attempted), so the
+      two figures can never disagree. Returns null when nothing is attempted yet. */
   function riskNow() {
     var n = run.outcomes.filter(function (o) { return o !== undefined; }).length;
     if (n === 0) return null;
@@ -1304,7 +1342,7 @@
     var delta = (typeof before === "number" && r.n > 1)
       ? " (was " + pct(before) + " before this step)"
       : "";
-    return "<p class='riskline'><strong>Risk of failing somewhere on this journey: " +
+    return "<p class='riskline'><strong>Chance of meeting at least one error on this journey: " +
       pct(r.risk) + "</strong> after " + r.n + " of " + RUN_STEPS.length +
       " steps" + delta + ". Every step raises it, even when the step passes.</p>";
   }
@@ -1402,8 +1440,8 @@
     var r = riskNow();
     if (r) {
       entry.insertAdjacentHTML("beforeend",
-        "<p class='riskline'><strong>Risk at the point the journey stopped: " + pct(r.risk) +
-        "</strong> after " + r.n + " of " + RUN_STEPS.length + " steps. A failed journey at this " +
+        "<p class='riskline'><strong>Chance of meeting an error at the point the journey stopped: " + pct(r.risk) +
+        "</strong> after " + r.n + " of " + RUN_STEPS.length + " steps. Meeting an error at this " +
         "stage is the 1 % per step compounding — no single step was bad.</p>");
     }
   }

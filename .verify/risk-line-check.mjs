@@ -1,10 +1,14 @@
 import fs from "node:fs";
 import { spawn } from "node:child_process";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import WebSocket from "ws";
 const CHROME = process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const NO_SANDBOX = process.env.CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : [];
 if (!fs.existsSync(CHROME)) { console.log("SKIPPED: no Chrome"); process.exit(0); }
 const PORT = 9451; const sleep = ms => new Promise(r => setTimeout(r, ms));
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, "--no-first-run",
+const PAGE = path.resolve(import.meta.dirname, "../index.html");
+const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, "--no-first-run", ...NO_SANDBOX,
   "--user-data-dir=/tmp/oc-rl", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
 async function wsUrl(){for(let i=0;i<80;i++){try{const r=await fetch(`http://127.0.0.1:${PORT}/json/list`);const t=(await r.json()).find(x=>x.type==="page");if(t)return t.webSocketDebuggerUrl;}catch{}await sleep(250);}throw 0;}
 const ws = new WebSocket(await wsUrl()); await new Promise(r=>ws.on("open",r));
@@ -16,7 +20,7 @@ let fails=0; const msgs=new Set();
 const ok=(c,m)=>{ if(!c){fails++;msgs.add(m);} };
 try {
   await send("Runtime.enable"); await send("Page.enable");
-  await send("Page.navigate",{url:"file:///Users/mike.gifford/permutations/index.html"}); await sleep(1400);
+  await send("Page.navigate",{url:pathToFileURL(PAGE).href}); await sleep(1400);
 
   // Force every step to PASS by stubbing Math.random high, so we test the
   // pass path specifically (the case in the report) 8 times.
@@ -51,13 +55,13 @@ try {
     ok(r.header === want, `step ${n}: header reads ${want}, got ${r.header}`);
     ok(r.riskline && r.riskline.includes(want),
        `step ${n}: the log entry states ${want}, got "${r.riskline}"`);
-    ok(r.riskline && /Risk of failing somewhere on this journey/.test(r.riskline),
-       `step ${n}: the log entry carries the risk reading`);
+    ok(r.riskline && /Chance of meeting at least one error on this journey/.test(r.riskline),
+       `step ${n}: the log entry carries the chance reading`);
   });
 
   // Step 8 per the report: 7.73%
   ok(exp(8).toFixed(2)==="7.73", "step 8 is 7.73 % by the published arithmetic");
-  console.log("step-by-step risk (as rendered):");
+  console.log("step-by-step chance of meeting an error (as rendered):");
   rows.forEach((r,i)=>console.log("  step "+(i+1)+"  header "+r.header+"  |  "+(r.riskline||"").slice(0,80)));
 
   // The line must MOVE every step, not repeat.
@@ -81,7 +85,7 @@ try {
 } catch(e){ fails++; msgs.add("harness error: "+e.message); }
 finally { ws.close(); chrome.kill("SIGKILL"); fs.rmSync("/tmp/oc-rl",{recursive:true,force:true}); }
 
-console.log("\n=== risk line in the step log ===");
-console.log(fails===0 ? "ALL RISK-LINE ASSERTIONS PASSED" : fails+" FAILURES:");
+console.log("\n=== chance line in the step log ===");
+console.log(fails===0 ? "ALL CHANCE-LINE ASSERTIONS PASSED" : fails+" FAILURES:");
 [...msgs].forEach(m=>console.log("  -",m));
 if (fails) process.exitCode=1;

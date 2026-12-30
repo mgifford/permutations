@@ -34,9 +34,11 @@ if (!chromePath) {
 const PAGE = path.resolve(import.meta.dirname ?? ".", "../index.html");
 const PORT = 9344;
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), "a11y-runex-"));
+const NO_SANDBOX = process.env.CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : [];
 
 const chrome = spawn(chromePath, [
   "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+  ...NO_SANDBOX,
   `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
   `file://${PAGE}`,
 ], { stdio: "ignore" });

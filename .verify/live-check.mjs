@@ -33,6 +33,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const chrome = spawn(CHROME, [
   "--headless=new", `--remote-debugging-port=${PORT}`,
+  ...(process.env.CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : []),
   "--no-first-run", "--no-default-browser-check",
   "--user-data-dir=/tmp/oc-live-check", "--window-size=1280,900", "about:blank",
 ], { stdio: "ignore" });

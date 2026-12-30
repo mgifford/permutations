@@ -1,8 +1,7 @@
 # Permutations & Digital Accessibility
 
-> A service can report **99 % accessibility** and still fail a quarter of the people who try to
-> use it. This repository exists to show that this is arithmetic, not opinion — and to teach the
-> arithmetic to people who were never shown it.
+> A 99 % score does not mean 99 % of people can complete a service. The score covers what a tool
+> can test on one page. Whether an error stops a person is learned from people, not from the score.
 
 **Live site: <https://mgifford.github.io/permutations/>**
 
@@ -21,32 +20,34 @@ people whose entire mental model of accessibility is a Lighthouse score, a green
 press release. Without the arithmetic behind the claim, it reads as an opinion — and opinions
 about accessibility are cheap.
 
-This project addresses both, in that order.
+This project addresses both, in that order. It teaches the arithmetic. It also states what the
+arithmetic does **not** tell us about people.
 
 ### The argument, in five steps
 
-1. **A permutation is what you get when independent things combine.** The count multiplies.
-   Two coins give four outcomes; ten coins give 1,024. This is a teachable idea in isolation,
-   with no accessibility content at all.
+1. **Counting multiplies.** Two coins give four ordered outcomes. Thirty coins give
+   `2³⁰ = 1,073,741,824` ordered binary sequences. This is the counting principle, and it is
+   teachable with no accessibility content at all. A permutation is an arrangement in a particular
+   order.
 
-2. **Independence means probabilities multiply, not average.** If each of two independent things
-   succeeds with probability `p`, both succeeding together is `p²`. This is also teachable in
-   isolation.
+2. **Independence means probabilities multiply.** If each of two independent things succeeds with
+   probability `p`, both succeed with probability `p²`. If they are not independent, that rule does
+   not apply.
 
-3. **A public-service task is a serial system.** *Applying for an Emergency Heating Assistance
-   Benefit* is 30 interactions across 4 sequential stages. You cannot skip a step and still be
-   approved. The journey works only if every step works — for the person using it.
+3. **A public-service task can require a sequence of steps.** Applying for an Emergency Heating
+   Assistance Benefit is modelled as 30 interactions across 4 stages. A required step with no
+   usable path stops that route for that person. A page score does not test that path.
 
-4. **Therefore the vendor's number and the citizen's experience are different numbers.**
-   Monitoring that checks each step reports **99 %**. The citizen experiences `0.99³⁰ ≈ 0.7397` —
-   **73.97 % completion, 26.03 % failure** — before any disability-specific effect is considered.
+4. **A tool score is not an error rate.** A Lighthouse or axe score is not a measured chance that a
+   required step contains an error. The teaching example instead **assumes** a 1 % chance of an
+   error at each of 30 independent required steps. Then `0.99³⁰ = 73.97 %` of such journeys are
+   free of error and **26.03 %** meet at least one error. That is a chance of meeting an error. It is
+   not the share of people blocked, abandoned a task, or failed WCAG.
 
-5. **Disability turns out to be the normal case, not the edge case.** Roughly 1 in 4 US adults
-   reports a disability (CDC, 28.7 %). Census measures more narrowly and finds 13.6 % of all
-   ages. Prevalence rises with age: 12 % of adults 18–64, 24 % of those 65–74, **46 % of those 75
-   and older**. The population that meets these barriers is not a fixed minority; it is a growing
-   share of everyone, and every person passes through it — temporarily, situationally or
-   permanently.
+5. **Disability is common, and one diagnosis is not a capability test.** Roughly 1 in 4 US adults
+   reports a disability (CDC, 28.7 %). Census measures more narrowly and finds 13.6 % of all ages.
+   Prevalence rises with age. None of those figures tells us whether a particular person can use a
+   particular control, and the project no longer turns them into a population prediction.
 
 ### What we are trying to change
 
@@ -56,15 +57,40 @@ Component-level monitoring answers *"is this page broken?"* It is a good questio
 the question that matters. The question that matters is *"can this person finish the task?"* —
 and that question cannot be answered by a per-page score, because the task has an exponent in it.
 
-The punchline is uncomfortable and it is why the artefacts are built the way they are:
+The other half of the failure is that a tool score is not an error rate. Automated tools check a
+narrow part of the problem. Manual testing and people with disabilities bring evidence that no
+scanner can produce. People with disabilities are experts on where a journey breaks, what it
+costs, which workarounds are used, and what matters most.
 
-> Improving component quality from 99 % to 99.9 % — a **tenfold reduction in defect rate** —
-> moves population-level journey completion by roughly 19 points, and leaves the blind,
-> low-vision and mobility groups in the model at or near **zero completion**.
+Quality improvement cannot reach a person who has no path through a required step. A drag-only
+upload with no keyboard or single-pointer alternative is not a lower score for that person. It is
+a full stop on that route, and no amount of contrast fixing addresses it.
 
-Quality improvement cannot reach the people the walls exclude. A drag-only upload with no
-keyboard path is not a lower score. It is a full stop for a specific group of people, and no
-amount of contrast fixing addresses it.
+---
+
+## What changed in Phase 0
+
+Issue #4 withdrew several claims that the earlier versions of the pages made. The full record,
+with old and new wording, units and source gaps, is in
+[RESOURCES.md § Withdrawal record](RESOURCES.md#12-withdrawal-record-phase-0).
+
+In summary:
+
+- The old headline said a 99 % service "fails a quarter of the people". It now states a 26.03 %
+  **chance of meeting at least one error** under stated assumptions. It does not infer a share of
+  people blocked.
+- The population-weighted completion model was **withdrawn**. It combined overlapping disability
+  categories, assumed removal rates and a tool-coverage quotient that had no source. A selection of
+  group examples remains as explicitly hypothetical scenarios.
+- The quotient `componentP / catchRate` and its derived "true" risk were removed. No replacement
+  adjustment factor was added.
+- The "automated tools find 30–40 % of problems" claim was withdrawn. Sources count different
+  things: success criteria or requirements, issues, planted barriers, or task completion. They are
+  reported separately.
+- Independence is no longer described as the conservative reading. With a 1 % marginal chance of an
+  error at each of 30 steps, the chance of meeting at least one ranges from **1 % to 30 %**,
+  depending on dependence. Independence gives 26.03 %. One perfectly correlated block of ten plus
+  20 independent steps gives **19.03 %**.
 
 ---
 
@@ -72,13 +98,13 @@ amount of contrast fixing addresses it.
 
 | File | What it is |
 |---|---|
-| **[index.html](index.html)** | **The front door — page one.** Teaches the two ideas side by side, beat by beat: permutations on the left, digital accessibility on the right. Each row is the same idea seen twice. Optional to read in full; a knowledgeable reader skips on. |
-| **[cumulative-accessibility-risk-simulator.html](cumulative-accessibility-risk-simulator.html)** | **Page two — the evidence.** An interactive 30-step, 4-stage journey simulation with selectable persona, component quality and difficulty, four distinct defect mechanics, first-class non-WCAG systemic barriers, and a deterministic cited population-level calculation. |
+| **[index.html](index.html)** | **The front door — page one.** Teaches counting, permutations and digital accessibility side by side, beat by beat. Each row is the same idea seen twice. With JavaScript disabled, all six beats are static and readable. |
+| **[cumulative-accessibility-risk-simulator.html](cumulative-accessibility-risk-simulator.html)** | **Page two.** An explicitly illustrative 30-step, 4-stage journey simulation with selectable persona and costs, four defect mechanics, and first-class non-WCAG systemic barriers. It also carries the fixed 30-step arithmetic, the dependence bounds, the shared-element calculation, hypothetical group scenarios and the limits. |
 | [README.md](README.md) | This file — the vision and the argument. |
 | [AGENTS.md](AGENTS.md) | Instructions for AI coding agents working in this repository. |
 | [ACCESSIBILITY.md](ACCESSIBILITY.md) | The project's accessibility commitment: scope, conformance status, testing strategy, known limitations. |
-| [RESOURCES.md](RESOURCES.md) | Sources, standards references, and prior art behind the claims. |
-| [.verify/](.verify/) | Node + jsdom harnesses asserting the pages and the maths actually work. |
+| [RESOURCES.md](RESOURCES.md) | Sources, standards references, prior art, and the withdrawal record behind the claims. |
+| [.verify/](.verify/) | Node + jsdom and real-browser harnesses asserting the pages, the arithmetic and the absence of withdrawn claims. |
 
 Both HTML files are **self-contained**: no build step, no external requests, no server, no
 framework. Open them directly from disk, or from the published site. Nothing about them depends
@@ -91,180 +117,116 @@ on GitHub Pages being available.
 ### Page one — `index.html` (the conceptual page)
 
 Six beats, revealed one at a time, with a "reveal everything" control. **Nothing is withheld** —
-the content follows in order whether or not you press anything.
+the content follows in order whether or not you press anything. With JavaScript disabled the beats
+are all rendered by a `<noscript>` style; the slide deck and the interactive example are hidden
+because they need JavaScript.
 
 The beats can also present as a **full-screen slide deck**, one beat per screen, with a click
 prompt and three ways out (Next/Back, "Skip to the full page", "Skip the intro"). The deck is
 progressive enhancement: the beats exist once in the markup and are moved into it and back, so the
-deck and the page cannot drift apart. With JavaScript unavailable the deck never opens and the page
-renders every beat in order.
+deck and the page cannot drift apart.
 
-**One idea per column, per beat.** Each beat is deliberately small — 33 to 89 words — and written
-for a reader with no maths background. Depth lives in the running example and the simulation,
-both of which are optional; a reader who stops after the beats still has the whole argument.
-This is enforced by harnesses, not by intention (see `.verify/readability.mjs`).
+**One idea per column, per beat.** Each beat is deliberately small and written for a reader with
+no maths background. Depth lives in the running example and the simulation, both optional. This is
+enforced by harnesses, not by intention (see `.verify/readability.mjs`).
 
-**Figures restate, they never introduce.** Beat 1 carries a coin-outcome diagram showing four
-outcomes branching, and five disability pictograms. Both are inline SVG — no external file, no
-font, no CDN. Neither carries information the surrounding prose does not already state, which
-matters because **SVG text does not scale with the reader's browser font-size setting**.
-
-Below the beats, a separate section answers the question the headline number invites:
-**"99 % accessible" — 99 % of what?** It separates five things that get called "accessible" and are
-not the same:
-
-1. what is actually accessible (the only outcome-shaped layer, and nobody puts a percentage on it);
-2. agreed best practice (helpful, not required);
-3. what a standard requires — WCAG 2.2 AA, EN 301 549;
-4. what automated testing can find at all (GSA: ≈ 30 % of success criteria);
-5. what axe actually returns today (it suppresses rules that would produce false positives).
-
-Layers 3–5 are countable, which is why they end up in dashboards; layer 1 is not, so it usually
-goes unmeasured. The bar widths are labelled in the page as an illustration of relative breadth,
-**not a measurement** — no tool or standards body publishes a tested fraction per layer.
-
-| Beat | Permutations — the mathematics | Digital accessibility — the domain |
+| Beat | The mathematics | Digital accessibility |
 |---|---|---|
-| 1 | Each new choice multiplies the possibilities | Accessibility is about people; 1 in 4 US adults, 45.8 million |
-| 2 | **Independence:** `½ × ½ = ¼` | **POUR** — four principles that must all hold — the same "and" |
-| 3 | `0.99³⁰ = 0.7397`, so 26 % of journeys fail | A benefit form is a chain; you cannot skip a step |
-| 4 | The rule scales; 99.9 % lifts the journey to 97 % | Disability is permanent, temporary, or situational |
-| 5 | Not every failure is a wall: three kinds of harm | Tools check only 30–40 % of the job |
-| 6 | Both columns are the same arithmetic | A 99 % score can fail a quarter of your users |
+| 1 | Counting principle: choices multiply. 30 coins give `2³⁰` ordered sequences. A permutation is an arrangement in order. | Accessibility is about people, not checkboxes. Disability is common, not a fixed minority. |
+| 2 | Independence: `½ × ½ = ¼` | POUR names four logical requirements, not four scores to average. |
+| 3 | `0.99³⁰ = 0.7397`, so 26.03 % of such journeys meet at least one error | A benefit form is a sequence of required steps. |
+| 4 | The rule scales; 99.9 % per step raises all-clear from 73.97 % to 97.04 % | Disability is permanent, temporary, or situational. |
+| 5 | Not every error is a wall: three kinds of harm | Automated tools cover different things, and none measures task completion. |
+| 6 | Both columns are the same arithmetic | A 99 % score is not a completion rate. |
 
-Beat 2 is load-bearing. "Two independent things must both happen" and "POUR's four principles must
-all hold" are the same logical shape, and a reader who accepts it has the whole method. Beat 6 then
-names the identity outright — the two columns were the same arithmetic all along — at which point
-"99 % isn't good enough" stops being an opinion and becomes a consequence.
+Below the beats:
 
-After the beats, **the running example** lets a reader click through an eight-step journey at 1 %
-per step and watch the risk accumulate. It states plainly that the 1 % and the eight steps are
-illustrative, that no real service was audited, and that 1 % is the *optimistic* case: the
-WebAIM Million 2026 crawl found 56.1 detectable errors on the average home page, and the report
-attributes the year-on-year worsening to rising page complexity.
+- **A running example with eight steps.** Each step has a 1 % chance of containing an error in
+  this illustration. Flags and log entries say "chance of meeting at least one error", not "risk
+  of failing". The example is labelled as illustrative, and it states that the 1 % and the eight
+  steps are teaching inputs rather than an audit. It also states that WCAG's
+  [complete processes requirement](https://www.w3.org/TR/WCAG22/#cc3) covers a sequence of pages,
+  which a single-page score cannot test.
+- **"99 % accessible" — 99 % of what?** Five layers are separated: actual accessible outcomes,
+  best practice, standards requirements, what automated testing can find at all, and what axe
+  returns. Their bar widths are labelled as illustration, not measurement.
+- **What dependence does.** The table shows the lower bound (1.00 %), a perfectly correlated block
+  of ten plus twenty independent steps (19.03 %), the independent baseline (26.03 %) and the upper
+  bound from disjoint risks (30.00 %). A section below explains why neither independence nor shared
+  code settles what a real service does.
+- **Sources and limits.** Every figure is traceable to
+  [RESOURCES.md](RESOURCES.md), or is labelled as an assumption in the page itself.
 
-**The risk reading appears inside every step entry, not only in the header.** The header holds a
-single running total, so a reader stepping through had to scroll back up to see whether it had
-moved — and the most counter-intuitive fact in the example is that it *moves even when the step
-passes*. Each entry therefore ends with the same sentence, computed from the same helper the
-header uses, so the two figures cannot disagree:
+### Page two — `cumulative-accessibility-risk-simulator.html`
 
-> **Risk of failing somewhere on this journey: 7.73 %** after 8 of 8 steps (was 6.79 % before
-> this step). Every step raises it, even when the step passes.
+Page two separates two kinds of calculation.
 
-The parenthetical is deliberate: it shows the *movement*, not just the new total, because a static
-percentage buried in a log of clear results does not communicate compounding. `risk-line-check.mjs`
-asserts the figure at every one of the eight steps against `1 − 0.99ⁿ`, that it differs at each
-step, and that a failing step states it too.
-
-### The independence assumption, and what happens without it
-
-Beat 4 uses the word *independent* and flags it in passing. The section that follows the beats,
-**"Is it 30 coins, or one coin used 30 times?"**, is where that assumption is examined.
-
-The reason it matters is that it moves the headline figure more than any other input. Every step
-being its own coin gives **26.03 %** at 30 steps and 1 %. Counting a shared element once — the
-common "repeated elements count once" reading — gives **1.00 %** when all 30 steps are shared,
-because there is one distinct thing that can fail rather than thirty. Both are computed by
-`computeSharedElementModel` in page two.
-
-**We do not know which reading describes a real service**, and no source states it. The project
-keeps the conservative reading for its published figure, and says so in
-[RESOURCES.md §7.2](RESOURCES.md#72-shared-versus-unique-elements--a-question-with-no-source).
-
-**A claim was withdrawn here, and the withdrawal is recorded.** An earlier draft of this section
-asserted a *third* reading — that a shared element is worse than independent because it fails on
-every use, taking the all-shared case to 100 %. That is wrong: "counted once" and "same coin used
-repeatedly" are the same algebra, `1 − 0.99^(N − g + 1)`, confirmed against a 200,000-trial
-simulation to within 0.17 percentage points at every level of sharing. The bad number came from
-applying a per-use probability to a single element. It was caught by checking the two expressions
-against each other **before** any of it reached prose, and it is documented rather than deleted,
-because silently removing an error is how the next one gets made.
-
-### Page two — `cumulative-accessibility-risk-simulator.html` (the evidence)
-
-Two distinct models live in this file, and they answer different questions.
-
-**The simulation — the game.** Persona, component quality and recovery difficulty are selectable,
-random by default, with manual override available per capability axis. Defects resolve through
-four different mechanics, because they do not stop people in the same way:
+**The simulation — the illustration.** Persona, component quality and recovery difficulty are
+selectable and random by default. The simulation draws defects at stipulated rates and resolves
+them through four mechanics:
 
 | Mechanic | What it does | Example |
 |---|---|---|
-| **Terminal** | Pass or fail. The journey ends. | Drag-only upload with no single-pointer or keyboard alternative |
-| **Spoon** | Drains a finite capacity pool. Enough of them and the person gives up — an ending no conformance report records. | An unannounced radio-group question that must be re-derived several times |
-| **Effort** | Recoverable, at a price in time, attempts and confidence. | A retryable validation failure with a poor error message |
-| **Friction** | A genuine violation that stops nobody. | Low contrast — the most common failure on the web, and the most survivable |
+| **Terminal** | Pass or fail. The scripted journey ends. | Drag-only upload with no single-pointer or keyboard alternative |
+| **Spoon** | Drains a finite capacity pool. Enough of them and the persona stops. | An unannounced radio-group question that must be re-derived several times |
+| **Effort** | Recoverable, at a cost in time, attempts and confidence. | A retryable validation failure with a poor error message |
+| **Friction** | A genuine violation that stops nobody. | Low contrast |
 
-**The spoon pool is 20, and it was 100 until 2026-10-20.** The change is worth recording because
-the old value quietly disabled the ending the mechanic exists to demonstrate. At 1 % per component
-and 30 steps the expected number of defects per journey is 0.30, so across 600,000 simulated
-journeys the mean draw was **1.8 spoons**, the median was **0**, the 99th percentile was 20 — and
-the pool of 100 was **never emptied once**. The "gave up" ending was unreachable in practice, and
-the gauge sat at `100 / 100` doing nothing, which teaches that capacity is not a constraint: the
-opposite of Spoon Theory.
+The persona is fictional. The weights, spoon costs, minutes, confidence and difficulty
+multipliers are invented to make the mechanics visible. Pinning a persona chooses **who meets** the
+build's defects; it does not change which defects the build has. The simulation's random draw is
+not a sample of people and is never presented as input from people with disabilities.
 
-At 20 the shape is what the mechanic intends. Exhaustion is about **1.5 %** of journeys, so a reader
-clicking through a couple of dozen runs will meet it, while completion stays the normal outcome at
-96.5 % and the two failure endings stay comparable (blocked ≈ 2.0 %) rather than one swallowing the
-other. `verify.mjs` now reports the "gave up" ending in its 250-run sample; before the change it
-almost never appeared.
+**The fixed arithmetic — the part a reader can check.** Section 3 of the page contains static
+tables:
 
-**76 % of journeys still draw no spoons at all**, and that is not fixed by the pool — it is the 1 %
-rate doing exactly what this project says it does. Most journeys meet no defect. That is the claim,
-not a flaw in the gauge. The pool change is confined to the simulator: the population model has no
-spoon pool and no seed, and `spoon-pool-check.mjs` asserts that it is unaffected.
+- the fixed 30-step baseline: all 30 clear 73.97 %, at least one error 26.03 %;
+- the dependence bounds: 1.00 % to 30.00 %, including the 19.03 % correlated-block case;
+- the shared-element illustration: 26.03 %, 19.03 %, 1.00 %;
+- hypothetical group scenarios, with no population totals, presented as possible effects on one
+  person;
+- a list of assumptions that remain in the illustrative simulation.
 
-Barriers that sit **entirely outside WCAG 2.2** are first-class citizens in the model, tagged
+Section 8 separates sources that count different things: US Section 508 programme guidance on
+automated coverage of accessibility requirements, Deque's 57.38 % of issues in first-time audits,
+the UK GDS 13 % to 40 % of 142 planted barriers, and task completion measured with people. None is
+converted into a per-step error probability.
+
+The spoon pool is **20**, and was **100** until 2026-10-20. At the stipulated 1 % per step the
+expected number of defects per 30-step journey is 0.30, so the old pool was never exhausted across
+600,000 simulated journeys. At 20, exhaustion is about 1.5 % of journeys while completion stays the
+normal outcome in the illustration.
+
+Barriers that sit entirely outside WCAG 2.2 are first-class citizens in the simulation, tagged
 `SYSTEMIC`: a phone-only service channel, a mandatory online account, English-only content, a
 service that presumes a smartphone, no authorised-proxy path, a utility bill that must be in the
-applicant's name, a deadline with no extension. No success criterion is violated and the person
-is still stopped. This is the direct answer to *"not all WCAG errors block people, and not all
-things that block people are WCAG errors."*
-
-**The population model — the defensible calculation.** This half contains **no random draw at
-all.** Every figure is either a published statistic with a citation or an explicitly labelled
-assumption with a stated range. Re-running it produces the same answer, so a reviewer can attack
-the inputs rather than argue with a dice roll.
-
-Three severities, each resolving differently in the arithmetic:
-
-- **Total blocker** — no path exists. Removes 100 % of the affected Functional Performance
-  Criteria group. Needs no assumption: the absence of a path is observable.
-- **Partial blocker** — a path exists for part of the group. Removes the share with no
-  alternative route, taken from survey data where one exists.
-- **Degrader** — blocks nobody outright. Raises error and abandonment rate, which compounds
-  through the remaining steps.
+applicant's name, a deadline with no extension.
 
 ---
 
-## Headline results
+## Fixed arithmetic at a glance
 
-Unaffected-user serial reliability (the vendor's figure) versus population completion, computed
-over the Section 508 / EN 301 549 Functional Performance Criteria partition:
+These are derived from the stated assumptions. They are not findings about any service or group.
 
-| Component quality | Unaided users (vendor figure) | Population, 30–50 % automated catch |
+| Quantity | Inputs and assumptions | Result |
 |---|---|---|
-| 99.9 % per component | 2.96 % journey failure | **26.9 – 27.0 % failure** |
-| **99 % per component (the brief's baseline)** | **26.03 % journey failure** | **45.2 – 46.0 % failure** |
-| 97 % per component | 59.90 % journey failure | 70.9 – 71.3 % failure |
-| 95 % per component | 78.54 % journey failure | 84.6 – 84.7 % failure |
+| All 30 steps free of error | `0.99³⁰`, 30 independent steps, 1 % error chance each | **73.97 %** |
+| At least one error | `1 − 0.99³⁰`, same assumptions | **26.03 %** |
+| Lower bound | 30 steps share one 1 % risk | **1.00 %** |
+| One correlated block of 10 plus 20 independent steps | `1 − 0.99²¹` | **19.03 %** |
+| Upper bound | 30 disjoint 1 % risks | **30.00 %** |
+| All 30 steps share one risk and are counted once | `1 − 0.99¹` | **1.00 %** |
 
-Per-group completion at baseline, showing what quality improvement cannot reach:
-
-| FPC group | US adult prevalence | Group completion |
-|---|---|---|
-| Blind / no vision (302.1) | 5.5 % | 13.5 % |
-| Limited vision (302.2) | 18.0 % | 13.5 % |
-| Deaf / no hearing (302.4) | 6.2 % | 15.0 % |
-| Limited manipulation (302.7) | 12.2 % | **none — unrecoverable wall** |
-| Limited cognition (302.9) | 13.9 % | 30.0 % |
+**Reading the table:** 26.03 % is the chance of meeting at least one error under the independence
+assumption. It is not a share of people blocked, and it is not a tool score. With a 1 % marginal
+chance at each step, the chance can be as low as 1 % or as high as 30 % depending on dependence.
 
 ---
 
 ## Running the verification harnesses
 
-`README` claims are cheap. These harnesses run the pages headlessly and assert the numbers.
+`README` claims are cheap. These harnesses run the pages headlessly and assert the numbers and the
+wording.
 
 ```bash
 cd .verify
@@ -275,16 +237,18 @@ npm run all          # every harness, in order
 Individually:
 
 ```bash
-node --expose-gc --max-old-space-size=3000 verify.mjs   # 250 simulated runs + population model
+node --expose-gc --max-old-space-size=3000 verify.mjs   # 250 illustrative runs + page-two static arithmetic checks
 node calib.mjs                                          # quality / difficulty / pinning controls
 node page-one.mjs                                       # page-one reveal mechanics and content
-node popmodel.mjs                                       # population numbers at each quality level
+node arithmetic-check.mjs                               # fixed baseline, bounds, shared-element arithmetic
+node claims-check.mjs                                   # withdrawn claims absent, revised claims present
 node readability.mjs                                    # beat word counts and reading grade
 node layout-check.mjs                                   # real browser: page-one layout geometry
+node nojs-check.mjs                                     # real browser: both pages with JavaScript disabled
 node run-example-check.mjs                              # real browser: the running example
 node deck-check.mjs                                     # real browser: the full-screen slide deck
-node risk-line-check.mjs                                # real browser: risk figure at all 8 steps
-node shared-element-check.mjs                           # both artefacts agree on the shared-element model
+node risk-line-check.mjs                                # real browser: chance line at all 8 steps
+node shared-element-check.mjs                           # both artefacts agree on shared-element arithmetic
 node spoon-pool-check.mjs                               # the shown pool matches the enforced one
 node reflow-check.mjs                                   # real browser: page two at 13 widths
 node a11y-gate.mjs                                      # real browser: axe-core gate
@@ -294,91 +258,73 @@ node live-check.mjs                                     # the DEPLOYED site — 
 `verify.mjs` drives the page's `boot()` explicitly, because jsdom's `runScripts: "outside-only"`
 mode never fires `DOMContentLoaded`.
 
-The last four need a Chrome or Chromium binary and drive it through the DevTools protocol; they
-skip with a clear message if none is found. They exist because jsdom has no layout engine, and a
-previous reveal bug was green in jsdom while being broken in every real browser. `deck-check.mjs`
-also covers something axe cannot: it presses Tab twenty times while the deck is open and requires
-that focus never reaches the page hidden behind the overlay. That failed when the deck was first
-built — axe reported zero violations with the defect live.
+The browser harnesses drive Chrome through the DevTools protocol. They exit with a clear message
+if no Chrome binary is found. Their assertions exist because jsdom has no layout engine.
+In a restricted environment where Chrome's own sandbox cannot start, set `CHROME_NO_SANDBOX=1`
+for the test run. The harnesses leave Chrome's sandbox in place by default.
 
 `live-check.mjs` is kept out of `npm run all` deliberately, because it needs the network and should
 not make the suite fail for reasons unrelated to the change. Run it after a push (`npm run live`).
-It earns its place: a serious `scrollable-region-focusable` violation reached the deployed page
-because the deck-open state was not in any harness's scan set. The offending element was the
-scrolling slide surface, which had `tabindex="-1"` — reachable by mouse scroll, not by keyboard.
-The fix makes it a labelled, Tab-reachable region, and `PageDown` now scrolls a tall slide instead
-of skipping past it. Scanning the deployed page is what found it; testing only the filesystem
-would have missed it indefinitely.
 
-`layout-check.mjs` carries a second lesson. It asserts that no beat extends past the grid box at
-1280, 768, 480, 360 and 320 px. That sounds fussy until you know what it caught: `.formula` uses
-`white-space:pre`, so a long formula's min-content width set a floor of ~404 px on **every** beat
-row, inside a 272 px grid, at a 360 px viewport. The grid's `overflow:hidden` clipped it, so
-`document.scrollWidth` never moved and the page looked fine while 133 px of content was cut off.
-Width alone would not have caught it — the earlier assertion here only required the cells to be
-"wide", and they were. **Fit is what matters, not width.**
+### Some bugs jsdom cannot catch — use a real browser
 
-### Page two had no geometric guard at all, and it showed
+- **"Present in the DOM" is not "rendered".** Assert measured size, not existence.
+- **"No horizontal scrollbar" is not "nothing overflows".** A parent with `overflow: hidden` can
+  clip content silently; compare child rectangles with their container.
+- **Grid and flex items default to `min-width: auto`.** Long tokens, wide tables and SVG intrinsic
+  widths can set a floor on a track.
+- **A `<select>` carries an intrinsic minimum width** from its longest option. The selective fix
+  belongs on the select itself.
+- **The biggest overflow is not the cause.** A working `.table-scroll` can look like the culprit
+  while doing its job.
+- **A width-dependent defect needs width-dependent assertions.** `reflow-check.mjs` samples 13
+  widths from 320 to 1280 px.
 
-Page one was measured; page two was not. So `cumulative-accessibility-risk-simulator.html` scrolled
-sideways at every width below ~820 px — **479 px of document against a 360 px viewport**, an extra
-119 px a phone user meets immediately. Found on 2026-10-20 while checking the spoon panel, and
-confirmed pre-existing by stashing the surrounding change and reproducing it on the committed
-version. `reflow-check.mjs` now guards it at 13 widths.
-
-Two things about that defect are worth keeping, because both would have misled a review:
-
-**The cause was not where it looked.** The widest overflow came from the population table, which was
-entirely innocent: `.table-scroll` had `clientWidth 280` against `scrollWidth 507` — it was doing
-exactly its job. Ranking offenders by overflow width points at whichever *working scroller* contains
-the widest content. The real cause was a `<select>` whose intrinsic width came from its longest
-`<option>`, "Hostile — deadline pressure, no channel (1.6× cost)", and that width propagated up
-through `.setup-row` and `.grid-2`.
-
-**The obvious fix was actively harmful.** `min-width:0` on the `.grid-2` children — the same rule
-that fixed page one — let the grid track shrink while the select inside kept its intrinsic width.
-Overflow at 820 px went from **53 px to 233 px**. The fix belongs on the select, and it is one line:
-`min-width:0; max-width:100%`. No option text is clipped by it (`scrollWidth === clientWidth` on all
-six), and `min-height:40px` is untouched, so SC 2.5.8 Target Size still holds.
-
-The guard asserts **both** the symptom and the cause, deliberately. Checking only
-`document.scrollWidth` would pass a "fix" that moved the overflow elsewhere or deleted the option
-that caused it.
+`layout-check.mjs` also guards page-one geometry at 1280, 768, 480, 360 and 320 px and the coin
+figure at real size. `deck-check.mjs` presses Tab twenty times with the deck open and requires that
+focus never reaches the page behind it.
 
 ---
 
 ## The honest limits
 
-These are stated in the artefacts themselves, not buried here. If you intend to attack the
-conclusion, this is where to aim — the model wants you to.
+These are stated in the artefacts themselves, not buried here.
 
-- **No standards body publishes partial-blocker fractions** — the share of a disability group with
-  no alternative path to a given widget. Every such figure is a labelled assumption with a stated
-  range, marked *Assumption* in the interface. Total blockers need no such assumption: the absence
-  of a path is observable.
-- **The automated-catch-rate range (≈30–50 %)** is carried as a range because it is the widest
-  single lever on the output. GSA puts it near 30 % of success criteria; Deque near 40 % of issues.
-- **Two credible official sources disagree by more than a factor of two** on disability prevalence
-  (28.7 % vs 13.6 %) because they ask different questions. The model states its source and
-  definition for every figure rather than picking the convenient one.
-- **The population model is a model, not a measurement.** It has not been validated against real
-  task-completion data for this or any service. That validation is the obvious next step and it
-  has not been done. See [ACCESSIBILITY.md §13](ACCESSIBILITY.md#13-known-limitations).
+- **The 1 % error chance is a teaching assumption.** It is not a Lighthouse or axe score, not a
+  measured error rate, and not a share of people blocked.
+- **Independence is not the worst case.** With 1 % marginal risk at each of 30 steps the chance of
+  meeting at least one error ranges from 1 % to 30 % depending on dependence. The baseline uses
+  independence explicitly.
+- **The shared-element calculation is not a claim about real services.** No source states what
+  fraction of a service's steps share code. Counting a shared element once answers a different
+  question.
+- **The population-weighted model is withdrawn.** Overlapping categories, assumed removal rates
+  and an unsourced catch-rate quotient do not support a population prediction.
+- **The simulation is illustrative and uncalibrated.** Persona weights, spoon costs, minutes and
+  difficulty multipliers are stipulated, not measured. Never quote a simulated average as a
+  finding.
+- **No standards body publishes a share of a disability group with no alternative path to a given
+  control.** That is a source gap. The page does not fill it with an invented number.
+- **Automated coverage sources count different things.** Reporting 30–35 % of accessibility
+  requirements, 57.38 % of issues, 13–40 % of planted barriers and task completion as one
+  "detection rate" would repeat the error this project is trying to remove.
+- **Prevalence sources disagree by more than 2×** (CDC 28.7 % of adults, Census 13.6 % of all
+  ages). Different definitions produce different counts. Neither tells us who can complete a task.
 - **The journey is a worked example, not an audit.** The 30 interactions and their defects are
-  constructed to be realistic and citable; they are not the result of testing a specific live
-  service.
+  constructed to be realistic and citable, not the output of testing a live service.
 - **SC 2.5.7 Dragging Movements and SC 2.5.8 Target Size (Minimum) have no published ACT rule.**
-  This is a real structural gap in the standardised test surface, cited throughout rather than
-  worked around.
+  This is a structural gap in the standardised test surface.
+- **No evaluation with assistive technology has been completed.** The project's accessibility
+  commitment records that gap and does not claim conformance.
 
 ---
 
 ## Contributing
 
-This is currently a solo-maintained public artefact under AGPL-3.0. Contributions, corrections
-and — especially — **attacks on the model's inputs** are welcome through the issue queue. If you
-have a better source for a partial-blocker fraction, or task-completion data that would let the
-model be calibrated, that is the highest-value contribution available.
+This is currently a solo-maintained public artefact under AGPL-3.0. Contributions, corrections and
+— especially — **attacks on the model's inputs and assumptions** are welcome through the issue
+queue. If you have evidence from people with disabilities about a journey, or task-completion data
+that would let the arithmetic be checked against reality, that is valuable.
 
 Before contributing, read [ACCESSIBILITY.md](ACCESSIBILITY.md) and [AGENTS.md](AGENTS.md).
 
@@ -392,25 +338,26 @@ remembered. A deferral here is a decision, not an oversight.
 ### Planned: Top Tasks presets and a "bureaucracy" toggle
 
 Gerry McGovern's *Top Tasks* framework makes an argument this project's arithmetic can already
-demonstrate: that auditing thousands of low-impact pages while neglecting the primary journey is a
-mathematical error, not merely a prioritisation mistake. Adding non-essential interactions to a
-journey — redundant disclaimers, pre-survey prompts, duplicate address verification — increases the
-exponent in `P = 1 − (1 − p)ⁿ` and therefore the failure rate, without adding a single new defect.
+demonstrate: auditing thousands of low-impact pages while neglecting the primary journey is a
+mathematical error. Adding non-essential interactions to a journey — redundant disclaimers,
+pre-survey prompts, duplicate address verification — increases the exponent in
+`P = 1 − (1 − p)ⁿ` and therefore the chance of meeting an error, without adding a single new
+defect.
 
 Two things are wanted:
 
 - **Presets** across real service archetypes of differing size (micro, low, medium, high
-  complexity), to show that the same per-step rate produces very different journey outcomes
+  complexity), to show that the same per-step chance produces very different journey results
   depending on how many steps the service has.
-- **A clutter toggle** that injects non-essential steps and moves the failure curve live.
+- **A clutter toggle** that injects non-essential steps and moves the curve live.
 
 **Decision: the high-complexity preset uses the existing 30-step model, not 40.** A 40-interaction
-preset was proposed, but the project's headline result — 26.03 % failure at 99 % per step — *is*
-`0.99³⁰`. A 40-step version of the same journey would read **33.10 %**, so publishing both would put
-two contradicting failure figures on the same page. `AGENTS.md` §3.3 states that the step count is a
-published figure rather than a dial. This is expected to be revisited once the presets exist and can
-be judged as built; if the counts do change, every harness assertion built on the 30-step model
-changes with them, openly and in one commit.
+preset was proposed, but the project's headline result — a 26.03 % chance of meeting at least one
+error at 1 % per step — *is* `1 − 0.99³⁰`. A 40-step version would be about 33.10 % (assuming
+independence and the same 1 % step rate), so publishing both would put two competing headline
+figures on the same page. `AGENTS.md` §3.3 states that the step count is a published figure rather
+than a dial. If the counts change, every harness assertion built on the 30-step model changes with
+them, openly and in one commit.
 
 Two citations proposed alongside this work — "Digital Journey Coach" and "Daily DAP" — are **not
 yet sourced**. They cannot appear in an artefact until they have a real, citable reference, per
@@ -433,7 +380,7 @@ count into the compounding model.
    contradicts §2.5 — no external requests, no CDN, each file opens correctly from the local
    filesystem. That property is why a reviewer can open one file and see the whole argument.
 3. **The value is unproven.** The presets above deliver the same teaching — that step count drives
-   failure — with cited inputs and no dependency.
+   the chance of meeting an error — with cited inputs and no dependency.
 
 Revisit only with a validation plan that says what the inference is and is not, and how a reader
 would know which is which.

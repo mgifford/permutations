@@ -79,28 +79,35 @@ for (let i = 0; i < R; i++) {
   const milestone = doc.getElementById("milestoneOut").innerHTML;
   ok(milestone.length > 40, "milestone narrative rendered");
 
-  // Population model: deterministic tables with citations
-  const popIn = doc.querySelectorAll("#popInputsBody tr");
-  ok(popIn.length >= 10, "population inputs table populated: " + popIn.length);
-  let cited = 0, assumed = 0;
-  popIn.forEach(tr => {
-    const k = tr.children[3].textContent.trim();
-    if (k === "Published") cited++;
-    if (k === "Assumption") assumed++;
-  });
-  ok(cited > 0 && assumed > 0, "inputs distinguish published from assumed");
-  const popRes = doc.querySelectorAll("#popResultBody tr");
-  ok(popRes.length === 5, "population result rows for 5 FPC groups: " + popRes.length);
-  popRes.forEach(tr => {
-    const comp = tr.children[3].textContent.trim();
-    ok(/^(\d+\.\d %|none)$/.test(comp), "group completion well formed: " + comp);
-  });
-  const popQ = doc.querySelectorAll("#popQualityBody tr");
-  ok(popQ.length === 4, "quality dial table has 4 rows: " + popQ.length);
-  const sumText = doc.getElementById("popSummaryText").textContent;
-  ok(sumText.length > 200, "population summary populated");
-  ok(/26\.03 %/.test(sumText), "summary cites the vendor failure figure");
-  ok(/no path at all|none/.test(sumText), "summary states absolute loss rather than 0.0 %");
+  // Fixed arithmetic: static, deterministic tables, independent of the random run.
+  const baseline = doc.getElementById("baselineTable");
+  ok(!!baseline, "fixed baseline table present");
+  if (baseline) {
+    const t = baseline.textContent.replace(/\s+/g, " ");
+    ok(/73\.97/.test(t), "baseline states 73.97 % all clear");
+    ok(/26\.03/.test(t), "baseline states 26.03 % chance of at least one error");
+    ok(/0\.99/.test(t), "baseline shows its 0.99^30 input");
+  }
+  const bounds = doc.getElementById("boundsTable");
+  ok(!!bounds, "dependence bounds table present");
+  if (bounds) {
+    const t = bounds.textContent.replace(/\s+/g, " ");
+    ok(/1\.00/.test(t), "bounds include the 1 % lower bound");
+    ok(/19\.03/.test(t), "bounds include the 19.03 % correlated-block case");
+    ok(/26\.03/.test(t), "bounds include the 26.03 % independent baseline");
+    ok(/30\.00/.test(t), "bounds include the 30 % upper bound");
+  }
+  const scenarios = doc.getElementById("scenarioTable");
+  ok(!!scenarios, "hypothetical scenarios table present");
+  if (scenarios) {
+    ok(!/%/.test(scenarios.textContent),
+       "hypothetical scenarios carry no invented percentage");
+  }
+  for (const id of ["popInputsBody", "popResultBody", "popQualityBody", "popSummaryText"]) {
+    ok(!doc.getElementById(id), `withdrawn population output ${id} is gone`);
+  }
+  ok(!/function computePopulationModel|var CATCH_RATE|\btrueP\s*=/.test(scriptSrc),
+     "withdrawn population and catch-rate code is not active");
 
   // P(journey failure) monotone sanity at end
   const pAll = parseFloat(doc.getElementById("mAll").textContent);
@@ -108,6 +115,12 @@ for (let i = 0; i < R; i++) {
 
   window.close();
 }
+
+const renderedBody = new JSDOM(html).window.document.body.textContent;
+ok(!/quarter of the (people|users)/i.test(renderedBody),
+   "withdrawn 'quarter of the people' claim absent");
+ok(!/45\.2|46\.0|true defect rate|catch-rate range/i.test(renderedBody),
+   "withdrawn population figures and catch-rate range absent");
 
 console.log("=== " + R + " runs ===");
 console.log("completed:", outcomes.completed, "| blocked:", outcomes.blocked, "| gave up:", outcomes.exhausted);

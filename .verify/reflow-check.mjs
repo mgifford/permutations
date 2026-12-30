@@ -1,5 +1,7 @@
 import fs from "node:fs";
 import { spawn } from "node:child_process";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
 import WebSocket from "ws";
 
 /* Page two had NO geometric guard until this harness was written, which is why
@@ -42,10 +44,13 @@ if (!bin) {
 }
 
 const PORT = 9531;
+const PAGE = path.resolve(import.meta.dirname, "../cumulative-accessibility-risk-simulator.html");
 const profile = "/tmp/oc-reflow-profile";
+const NO_SANDBOX = process.env.CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const chrome = spawn(bin, [
   "--headless=new", `--remote-debugging-port=${PORT}`, "--no-first-run",
+  ...NO_SANDBOX,
   "--no-default-browser-check", `--user-data-dir=${profile}`,
   "--window-size=1280,900", "about:blank",
 ], { stdio: "ignore" });
@@ -88,7 +93,7 @@ try {
   await send("Runtime.enable");
   await send("Page.enable");
   await send("Page.navigate", {
-    url: "file:///Users/mike.gifford/permutations/cumulative-accessibility-risk-simulator.html",
+    url: pathToFileURL(PAGE).href,
   });
   await sleep(1600);
 

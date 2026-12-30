@@ -18,18 +18,21 @@ const html = fs.readFileSync("../cumulative-accessibility-risk-simulator.html", 
 const scriptSrc = new JSDOM(html).window.document.querySelector("script").textContent;
 const runnable = scriptSrc.replace(
   /if \(document\.readyState === "loading"\) \{[\s\S]*?\}\s*else \{\s*boot\(\);\s*\}/,
-  "window.__h={SPOONS_MAX,state,startRun,advanceOne,computePopulationModel,DEFECTS,N};boot();"
+  "window.__h={SPOONS_MAX,state,startRun,advanceOne,computeSharedElementModel,DEFECTS,N};boot();"
 );
 const dom = new JSDOM(html, { runScripts: "outside-only", pretendToBeVisual: true });
 new dom.window.Function(runnable).call(dom.window);
 const h = dom.window.__h;
 
-/* ---- 1. The pool is the rescale we decided on, and the model is untouched ---- */
+/* ---- 1. The pool is the rescale we decided on, and the fixed arithmetic is untouched ---- */
 ok(h.SPOONS_MAX === 20, `SPOONS_MAX is 20 (got ${h.SPOONS_MAX})`);
 
-const m = h.computePopulationModel(0.01);
-ok(Math.abs(m.unaffectedFailure * 100 - 26.03) < 0.005,
-   `the population model is unaffected by the pool change (26.03 %, got ${(m.unaffectedFailure * 100).toFixed(2)})`);
+const fixed = h.computeSharedElementModel(0.01, 0);
+ok(Math.abs(fixed.independent * 100 - 26.03) < 0.005,
+   `the fixed 30-step arithmetic is unaffected by the pool change (26.03 %, got ${(fixed.independent * 100).toFixed(2)})`);
+const baselineTable = dom.window.document.getElementById("baselineTable");
+ok(!!baselineTable && /26\.03/.test(baselineTable.textContent),
+   "the static baseline table still prints 26.03 %");
 
 /* ---- 2. The displayed pool must be the enforced pool ---- */
 const shown = dom.window.document.getElementById("mSpoons").textContent.trim();
