@@ -20,12 +20,33 @@ import fs from "node:fs";
 import { spawn } from "node:child_process";
 import WebSocket from "ws";
 
-const CHROME = process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME_CANDIDATES = [
+  process.env.CHROME_BIN,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Chromium.app/Contents/MacOS/Chromium",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+].filter(Boolean);
+const CHROME = CHROME_CANDIDATES.find(p => { try { return fs.existsSync(p); } catch { return false; } }) ||
+  CHROME_CANDIDATES[0];
 const URL_ = process.env.LIVE_URL || "https://mgifford.github.io/permutations/";
 
-if (!fs.existsSync(CHROME)) { console.log("SKIPPED: no Chrome/Chromium binary found."); process.exit(0); }
+if (!fs.existsSync(CHROME)) {
+  if (process.env.CI) {
+    console.error("ERROR: no Chrome/Chromium binary found in CI. Set CHROME_BIN.");
+    process.exit(1);
+  }
+  console.log("SKIPPED: no Chrome/Chromium binary found.");
+  process.exit(0);
+}
 if (!fs.existsSync("./node_modules/axe-core/axe.min.js")) {
-  console.log("SKIPPED: axe-core not installed. Run `npm install` first."); process.exit(0);
+  if (process.env.CI) {
+    console.error("ERROR: axe-core is not installed in CI. Run npm ci first.");
+    process.exit(1);
+  }
+  console.log("SKIPPED: axe-core not installed. Run `npm install` first.");
+  process.exit(0);
 }
 
 const PORT = 9431;

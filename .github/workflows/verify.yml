@@ -1,0 +1,36 @@
+name: Verify
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      CI: "true"
+      CHROME_BIN: /usr/bin/google-chrome
+      CHROME_NO_SANDBOX: "1"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: .verify/package-lock.json
+
+      - name: Install verification dependencies
+        working-directory: .verify
+        run: npm ci
+
+      - name: Run all deterministic and browser harnesses
+        working-directory: .verify
+        run: npm run all

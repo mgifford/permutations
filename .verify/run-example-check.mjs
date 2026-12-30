@@ -27,6 +27,10 @@ const CHROME_CANDIDATES = [
 
 const chromePath = CHROME_CANDIDATES.find(p => fs.existsSync(p));
 if (!chromePath) {
+  if (process.env.CI) {
+    console.error("ERROR: no Chrome/Chromium binary found in CI. Set CHROME_BIN.");
+    process.exit(1);
+  }
   console.log("SKIPPED: no Chrome/Chromium binary found. Set CHROME_BIN to run.");
   process.exit(0);
 }

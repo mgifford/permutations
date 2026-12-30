@@ -38,6 +38,10 @@ const CANDIDATES = [
 ];
 const bin = CANDIDATES.find(p => { try { return fs.existsSync(p); } catch { return false; } });
 if (!bin) {
+  if (process.env.CI) {
+    console.error("ERROR: no Chrome/Chromium binary found in CI. Set CHROME_BIN.");
+    process.exit(1);
+  }
   console.log("=== page-two reflow check ===");
   console.log("SKIPPED: no Chrome/Chromium binary found (set CHROME_BIN to override).");
   process.exit(0);
