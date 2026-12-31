@@ -128,4 +128,8 @@ console.log("ledger mechanic tally:", mechCount);
 console.log("runs with systemic barrier:", systemicRuns, "(total fired:", systemicFired + ")");
 console.log("min spoons reached:", minSpoons, "| max minutes:", maxTime);
 if (fails === 0) console.log("\nALL ASSERTIONS PASSED");
-else { console.log("\n" + fails + " FAILURES:"); [...failMsgs].slice(0,12).forEach(m=>console.log("  -",m)); }
+else {
+  console.log("\n" + fails + " FAILURES:");
+  [...failMsgs].slice(0,12).forEach(m=>console.log("  -",m));
+  process.exitCode = 1;
+}

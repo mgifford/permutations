@@ -1507,6 +1507,381 @@
     };
   }
 
+  function isPlainObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function stableDraw(seed, key) {
+    assertStepCount(seed, "seed");
+    assertNonEmptyString(key, "key");
+    var h = 2166136261 >>> 0;
+    var text = "seed:" + String(seed) + ":key:" + key;
+    for (var i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 2246822507);
+    h ^= h >>> 13;
+    h = Math.imul(h, 3266489909);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+
+  function validateJourneyFormat(journey) {
+    if (!isPlainObject(journey)) throw new TypeError("journey must be an object");
+    if (journey.format !== "permutations-journey") {
+      throw new TypeError("journey format must be permutations-journey");
+    }
+    if (journey.version !== "1.0") {
+      throw new RangeError("unsupported journey format version: " + String(journey.version));
+    }
+    assertNonEmptyString(journey.id, "journey.id");
+    assertNonEmptyString(journey.title, "journey.title");
+    assertNonEmptyString(journey.entry, "journey.entry");
+    if (!Array.isArray(journey.steps) || journey.steps.length === 0) {
+      throw new TypeError("journey.steps must be a non-empty array");
+    }
+    var stepById = {};
+    var stepIds = [];
+    for (var s = 0; s < journey.steps.length; s++) {
+      var step = journey.steps[s];
+      if (!isPlainObject(step)) throw new TypeError("each step must be an object");
+      assertNonEmptyString(step.id, "step.id");
+      assertNonEmptyString(step.label, "step.label");
+      if (Object.prototype.hasOwnProperty.call(stepById, step.id)) {
+        throw new RangeError("duplicate step id: " + step.id);
+      }
+      if (step.optional !== undefined && typeof step.optional !== "boolean") {
+        throw new TypeError("step.optional must be boolean when present");
+      }
+      if (step.timeSeconds !== undefined &&
+          (typeof step.timeSeconds !== "number" || !Number.isFinite(step.timeSeconds) ||
+           step.timeSeconds < 0)) {
+        throw new RangeError("step.timeSeconds must be a finite non-negative number");
+      }
+      var maxVisits = step.maxVisits === undefined ? 1 : step.maxVisits;
+      assertStepCount(maxVisits, "step.maxVisits");
+      if (maxVisits < 1) throw new RangeError("step.maxVisits must be at least 1");
+      stepById[step.id] = step;
+      stepIds.push(step.id);
+    }
+    if (!Object.prototype.hasOwnProperty.call(stepById, journey.entry)) {
+      throw new RangeError("journey.entry does not name a step");
+    }
+    for (var t = 0; t < journey.steps.length; t++) {
+      var current = journey.steps[t];
+      var terminal = current.terminal;
+      var transitions = current.transitions;
+      if (terminal !== undefined && terminal !== null) {
+        if (!isPlainObject(terminal)) throw new TypeError("terminal must be an object or null");
+        assertNonEmptyString(terminal.outcome, "terminal.outcome");
+        if (terminal.taskCompleted !== null && typeof terminal.taskCompleted !== "boolean") {
+          throw new TypeError("terminal.taskCompleted must be boolean or null");
+        }
+        if (terminal.confirmationReceived !== null &&
+            typeof terminal.confirmationReceived !== "boolean") {
+          throw new TypeError("terminal.confirmationReceived must be boolean or null");
+        }
+        if (terminal.privacyConsequence !== null &&
+            (typeof terminal.privacyConsequence !== "string" ||
+             terminal.privacyConsequence.length === 0)) {
+          throw new TypeError("terminal.privacyConsequence must be a non-empty string or null");
+        }
+        if (transitions !== undefined && (!Array.isArray(transitions) || transitions.length > 0)) {
+          throw new RangeError("a terminal step must not have transitions");
+        }
+        continue;
+      }
+      if (!Array.isArray(transitions) || transitions.length === 0) {
+        throw new TypeError("non-terminal step " + current.id + " needs at least one transition");
+      }
+      var fallbackCount = 0;
+      var fallbackProbabilitySum = 0;
+      var seenTransitionIds = {};
+      for (var r = 0; r < transitions.length; r++) {
+        var transition = transitions[r];
+        if (!isPlainObject(transition)) throw new TypeError("each transition must be an object");
+        assertNonEmptyString(transition.id, "transition.id");
+        if (Object.prototype.hasOwnProperty.call(seenTransitionIds, transition.id)) {
+          throw new RangeError("duplicate transition id on step " + current.id + ": " + transition.id);
+        }
+        seenTransitionIds[transition.id] = true;
+        assertNonEmptyString(transition.to, "transition.to");
+        if (!Object.prototype.hasOwnProperty.call(stepById, transition.to)) {
+          throw new RangeError("missing destination step: " + transition.to);
+        }
+        var when = transition.when;
+        if (when !== undefined && when !== null) {
+          if (!isPlainObject(when)) throw new TypeError("transition.when must be an object or null");
+          assertNonEmptyString(when.field, "transition.when.field");
+          var eq = when.equals;
+          var eqType = typeof eq;
+          if (eq !== null && eqType !== "string" && eqType !== "number" && eqType !== "boolean") {
+            throw new TypeError("transition.when.equals must be a primitive value");
+          }
+          if (eqType === "number" && !Number.isFinite(eq)) {
+            throw new RangeError("transition.when.equals must be finite when numeric");
+          }
+        } else {
+          fallbackCount += 1;
+        }
+        if (transition.probability !== undefined && transition.probability !== null) {
+          assertProbability(transition.probability, "transition.probability");
+          if (when === undefined || when === null) fallbackProbabilitySum += transition.probability;
+        }
+      }
+      if (fallbackCount === 0) {
+        throw new RangeError("step " + current.id + " needs a fallback transition");
+      }
+      if (fallbackCount === 1) {
+        var only = transitions.filter(function (x) { return !x.when; })[0];
+        if (only.probability !== undefined && only.probability !== null && only.probability !== 1) {
+          throw new RangeError("a single fallback transition must have probability 1 or none");
+        }
+      } else {
+        for (var f = 0; f < transitions.length; f++) {
+          if (!transitions[f].when &&
+              (transitions[f].probability === undefined || transitions[f].probability === null)) {
+            throw new RangeError("multiple fallback transitions need probabilities");
+          }
+        }
+        if (Math.abs(fallbackProbabilitySum - 1) > 1e-9) {
+          throw new RangeError("fallback transition probabilities on " + current.id + " must sum to 1");
+        }
+      }
+    }
+    var adjacency = {};
+    stepIds.forEach(function (id) { adjacency[id] = []; });
+    journey.steps.forEach(function (step) {
+      if (step.terminal) return;
+      step.transitions.forEach(function (transition) {
+        adjacency[step.id].push(transition.to);
+      });
+    });
+    var reachable = {};
+    var stack = [journey.entry];
+    while (stack.length) {
+      var id = stack.pop();
+      if (Object.prototype.hasOwnProperty.call(reachable, id)) continue;
+      reachable[id] = true;
+      adjacency[id].forEach(function (next) {
+        if (!Object.prototype.hasOwnProperty.call(reachable, next)) stack.push(next);
+      });
+    }
+    var reverse = {};
+    stepIds.forEach(function (id) { reverse[id] = []; });
+    journey.steps.forEach(function (step) {
+      if (step.terminal) return;
+      step.transitions.forEach(function (transition) {
+        reverse[transition.to].push(step.id);
+      });
+    });
+    var canReachTerminal = {};
+    var queue = [];
+    journey.steps.forEach(function (step) {
+      if (step.terminal) {
+        canReachTerminal[step.id] = true;
+        queue.push(step.id);
+      }
+    });
+    while (queue.length) {
+      var terminalId = queue.shift();
+      reverse[terminalId].forEach(function (previous) {
+        if (!Object.prototype.hasOwnProperty.call(canReachTerminal, previous)) {
+          canReachTerminal[previous] = true;
+          queue.push(previous);
+        }
+      });
+    }
+    Object.keys(reachable).forEach(function (id) {
+      if (!Object.prototype.hasOwnProperty.call(canReachTerminal, id)) {
+        throw new RangeError("reachable step " + id + " cannot reach a terminal state");
+      }
+    });
+    return journey;
+  }
+
+  function conditionMatches(when, settings) {
+    if (!when) return false;
+    if (!isPlainObject(settings)) return false;
+    if (!Object.prototype.hasOwnProperty.call(settings, when.field)) return false;
+    return settings[when.field] === when.equals;
+  }
+
+  function runBranchingJourney(journey, scenario) {
+    validateJourneyFormat(journey);
+    if (!isPlainObject(scenario)) throw new TypeError("scenario must be an object");
+    if (scenario.mode !== "teaching" && scenario.mode !== "sampling") {
+      throw new RangeError("scenario.mode must be teaching or sampling");
+    }
+    assertStepCount(scenario.seed, "scenario.seed");
+    if (!isPlainObject(scenario.settings)) {
+      throw new TypeError("scenario.settings must be an object");
+    }
+    var settings = scenario.mode === "sampling" ? {} : scenario.settings;
+    var stepById = {};
+    journey.steps.forEach(function (step) { stepById[step.id] = step; });
+    var events = [];
+    var visitCounts = {};
+    var currentId = journey.entry;
+    var totalTimeSeconds = 0;
+    function result(outcome, taskCompleted, confirmationReceived, privacyConsequence, terminalId) {
+      return {
+        journeyId: journey.id,
+        journeyVersion: journey.version,
+        mode: scenario.mode,
+        seed: scenario.seed,
+        events: events,
+        visits: visitCounts,
+        terminalStepId: terminalId,
+        outcome: outcome,
+        taskCompleted: taskCompleted,
+        confirmationReceived: confirmationReceived,
+        privacyConsequence: privacyConsequence,
+        totalTimeSeconds: totalTimeSeconds,
+        skippedOptionalSteps: journey.steps.filter(function (step) {
+          return step.optional === true && !Object.prototype.hasOwnProperty.call(visitCounts, step.id);
+        }).map(function (step) { return step.id; })
+      };
+    }
+    var guard = 0;
+    while (guard++ < 10000) {
+      var step = stepById[currentId];
+      var visit = (visitCounts[currentId] || 0) + 1;
+      var maxVisits = step.maxVisits === undefined ? 1 : step.maxVisits;
+      if (visit > maxVisits) {
+        events.push({
+          event: events.length + 1, stepId: step.id, stepLabel: step.label, visit: visit,
+          kind: "visit-limit", transitionId: null, to: null, draw: null,
+          selection: "visit-limit", timeSeconds: 0, outcome: "visit-limit"
+        });
+        return result("visit-limit", false, false, null, step.id);
+      }
+      visitCounts[currentId] = visit;
+      if (step.terminal) {
+        var terminalTime = step.timeSeconds || 0;
+        totalTimeSeconds += terminalTime;
+        events.push({
+          event: events.length + 1, stepId: step.id, stepLabel: step.label, visit: visit,
+          kind: "terminal", transitionId: null, to: null, draw: null,
+          selection: "terminal", timeSeconds: terminalTime, outcome: step.terminal.outcome
+        });
+        return result(step.terminal.outcome, step.terminal.taskCompleted,
+          step.terminal.confirmationReceived, step.terminal.privacyConsequence, step.id);
+      }
+      var chosen = null;
+      for (var i = 0; i < step.transitions.length; i++) {
+        if (conditionMatches(step.transitions[i].when, settings)) {
+          chosen = { transition: step.transitions[i], draw: null, selection: "condition" };
+          break;
+        }
+      }
+      if (!chosen) {
+        var fallbacks = step.transitions.filter(function (t) { return !t.when; });
+        if (fallbacks.length === 1) {
+          chosen = { transition: fallbacks[0], draw: null, selection: "fallback" };
+        } else {
+          var draw = stableDraw(scenario.seed,
+            "journey:" + journey.id + ":step:" + step.id + ":visit:" + visit + ":transition");
+          var cumulative = 0;
+          var picked = fallbacks[fallbacks.length - 1];
+          for (var j = 0; j < fallbacks.length; j++) {
+            cumulative += fallbacks[j].probability;
+            if (draw < cumulative) { picked = fallbacks[j]; break; }
+          }
+          chosen = { transition: picked, draw: draw, selection: "probability" };
+        }
+      }
+      var stepTime = step.timeSeconds || 0;
+      totalTimeSeconds += stepTime;
+      events.push({
+        event: events.length + 1, stepId: step.id, stepLabel: step.label, visit: visit,
+        kind: "transition", transitionId: chosen.transition.id, to: chosen.transition.to,
+        draw: chosen.draw, selection: chosen.selection, timeSeconds: stepTime, outcome: null
+      });
+      currentId = chosen.transition.to;
+    }
+    throw new RangeError("journey exceeded the hard event guard");
+  }
+
+  function validateScenarioExport(scenario) {
+    if (!isPlainObject(scenario)) throw new TypeError("scenario export must be an object");
+    var allowed = ["format", "formatVersion", "journeyId", "journeyVersion", "mode", "seed", "settings"];
+    Object.keys(scenario).forEach(function (key) {
+      if (allowed.indexOf(key) === -1) {
+        throw new RangeError("unexpected scenario export field: " + key);
+      }
+    });
+    if (scenario.format !== "permutations-journey-scenario") {
+      throw new TypeError("scenario format must be permutations-journey-scenario");
+    }
+    if (scenario.formatVersion !== "1.0") {
+      throw new RangeError("unsupported scenario format version: " + String(scenario.formatVersion));
+    }
+    assertNonEmptyString(scenario.journeyId, "journeyId");
+    if (scenario.journeyVersion !== "1.0") {
+      throw new RangeError("unsupported journey version: " + String(scenario.journeyVersion));
+    }
+    if (scenario.mode !== "teaching" && scenario.mode !== "sampling") {
+      throw new RangeError("mode must be teaching or sampling");
+    }
+    assertStepCount(scenario.seed, "seed");
+    if (!isPlainObject(scenario.settings)) throw new TypeError("settings must be an object");
+    var allowedSettings = {
+      auth: ["success", "recover"],
+      evidence: ["upload", "skip"],
+      validation: ["pass", "retry"],
+      saveResume: ["yes", "no"],
+      expiry: ["none", "expire"],
+      confirmation: ["received", "failed"]
+    };
+    Object.keys(scenario.settings).forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(allowedSettings, key)) {
+        throw new RangeError("unexpected scenario setting: " + key);
+      }
+      if (allowedSettings[key].indexOf(scenario.settings[key]) === -1) {
+        throw new RangeError("invalid value for scenario setting " + key);
+      }
+    });
+    Object.keys(allowedSettings).forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(scenario.settings, key)) {
+        throw new RangeError("missing scenario setting: " + key);
+      }
+    });
+    return {
+      format: scenario.format,
+      formatVersion: scenario.formatVersion,
+      journeyId: scenario.journeyId,
+      journeyVersion: scenario.journeyVersion,
+      mode: scenario.mode,
+      seed: scenario.seed,
+      settings: {
+        auth: scenario.settings.auth,
+        evidence: scenario.settings.evidence,
+        validation: scenario.settings.validation,
+        saveResume: scenario.settings.saveResume,
+        expiry: scenario.settings.expiry,
+        confirmation: scenario.settings.confirmation
+      }
+    };
+  }
+
+  function exportScenarioJson(scenario) {
+    return JSON.stringify(validateScenarioExport(scenario));
+  }
+
+  function parseScenarioJson(text) {
+    if (typeof text !== "string") throw new TypeError("scenario JSON must be a string");
+    var parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      throw new TypeError("scenario JSON could not be parsed");
+    }
+    return validateScenarioExport(parsed);
+  }
+
   function chanceSharedBlock(sharedRisks, independentRisks) {
     var shared = assertProbabilityList(sharedRisks, "sharedRisks");
     var independent = assertProbabilityList(independentRisks, "independentRisks");
