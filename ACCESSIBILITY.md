@@ -28,7 +28,7 @@ here: where something has not been tested, this file says so.
 | Public accessibility statement | Not applicable — this file is the commitment, and is not a conformance claim |
 | Target standard | WCAG 2.2 Level AA |
 | Additional requirements | None claimed. Not represented as conforming to Section 508, EN 301 549, ADA, or any procurement requirement. Those standards are *discussed* in the content, which is not the same as being assessed against them. |
-| Last reviewed | 2026-12-30 |
+| Last reviewed | 2026-12-31 |
 | Next review due | On any change to either HTML artefact, or 2027-06-30, whichever comes first |
 
 ---
@@ -376,6 +376,7 @@ single tool or score establishes conformance.
 | `.verify/a11y-gate.mjs` | axe-core 4.14 in Chrome | Automated WCAG-relevant rules; fails on critical/serious | Both pages, including the open slide deck and populated states | `npm run a11y` / `npm run all` | Maintainer |
 | `.verify/verify.mjs` | jsdom | Functional assertion, not WCAG | 250 illustrative runs + page-two static arithmetic checks + absence of withdrawn claims | Manual | Maintainer |
 | `.verify/calib.mjs` | jsdom | Functional assertion, not WCAG | Quality, difficulty, persona-pinning controls | Manual | Maintainer |
+| `.verify/persona-check.mjs` | jsdom | Functional assertion, not WCAG | Curated persona scenarios, rare multiple permanent constraints, relatable temporary/situational examples, active-domain rates and narrative | Manual | Maintainer |
 | `.verify/page-one.mjs` | jsdom | Functional assertion, not WCAG | Page-one reveal mechanics and content | Manual | Maintainer |
 | `.verify/arithmetic-check.mjs` | Node | Functional assertion, not WCAG | Reliability-core block sync, unit tests, validation, precision, inverse targets and displayed arithmetic | Manual | Maintainer |
 | `.verify/phase2-check.mjs` | jsdom + Node | Functional assertion, not WCAG | Overlap models, conditional completion, zero entrants, shared causes and the overlapping cohort fixture | Manual | Maintainer |
@@ -442,7 +443,7 @@ Chosen by risk. Given the subject matter, these are the priority areas:
 | Step through the full-screen six-beat intro | Medium | `deck-check.mjs` — real Chrome: open, advance by click and by arrow key, back, finish, both skip exits, no focus leak, background inert, scroll region Tab-reachable, reflow at 360 px. **`a11y-gate.mjs` and `live-check.mjs` scan the deck-open state** | **Partial** — focus containment, background exposure and scroll reachability measured in real Chrome; *not* checked with a screen reader | None | 2026-10-20 | `deck-check.mjs`, `live-check.mjs` |
 | Read the coin figure and disability pictograms | Low | `layout-check.mjs` — real Chrome: real size, accessible name, no label under 14 px | None | None | 2026-10-20 | `layout-check.mjs` |
 | Understand the five-layer distinction | Medium | `layout-check.mjs` — five layers render; text present in `page-one.mjs` | None | None | 2026-10-20 | `layout-check.mjs` |
-| Configure the run settings (quality, difficulty, persona) | Medium | `calib.mjs` | None | None | — | — |
+| Configure the run settings (quality, difficulty, persona) | Medium | `calib.mjs`, `persona-check.mjs` | None | None | — | — |
 | Complete a full 30-step simulated journey | **High** | `verify.mjs`, 250 runs | None | None | — | — |
 | Interpret the fixed arithmetic and bounds tables | **High** | `arithmetic-check.mjs`, `verify.mjs` static-table assertions, `shared-element-check.mjs` | None | None | — | — |
 | Use the conditional completion inputs and read the overlap/cohort tables | **High** | `phase2-check.mjs`; `nojs-check.mjs` for the static table fallback; `a11y-gate.mjs` for automated checks | None | None | — | — |
@@ -571,6 +572,7 @@ because a project about honest measurement must record its own.
 | **The population-weighted model was withdrawn (2026-12-30).** | No population completion figure is published. The active figures are fixed arithmetic, bounds and illustrative scenarios. | Overlapping categories, assumed removal rates and an unsourced catch-rate quotient did not support a population prediction. The withdrawal record is in `RESOURCES.md` §12. |
 | **Automated coverage sources count different things.** | US Section 508 reports 30–35 % of accessibility requirements; Deque reports 57.38 % of issues; the UK GDS audit found 13–40 % of planted barriers. | None is a task-completion rate and they cannot be combined into one detection percentage. |
 | **Prevalence sources disagree by more than 2×** (CDC 28.7 % of adults vs Census 13.6 % of all ages). | Prevalence is not used to predict completion. It shows that disability is common and that definitions matter. | Different definitions produce different counts. The disagreement is presented as the first lesson of page one rather than resolved silently. |
+| **Persona scenarios are illustrative, not prevalence data.** | Random persona generation uses a curated set of single and combined teaching situations. It favours single, temporary and situational examples; multiple permanent constraints appear rarely; and an unpinned nudge never adds a second permanent constraint. | The scenario mix and weights are invented teaching choices. They must not be read as estimates of how common any disability, diagnosis, combination or support need is. |
 | **The simulation is illustrative and not calibrated against real task-completion data.** | The fixed arithmetic is conditional on its stated assumptions. The persona weights, spoon costs, minutes and difficulty multipliers are stipulated. | This is the single most important limitation. The model has not been validated and does not claim to have been. |
 | **The journey is a worked example, not an audit.** | The 30 interactions and their defects are constructed to be realistic and citable. | They are not the output of testing a specific live service, and are not presented as such. |
 | **SC 2.5.7 and SC 2.5.8 have no published ACT rule.** | The two criteria most relevant to this project's terminal blockers are the least testable. | A real structural gap in the standardised test surface. Cited throughout rather than worked around. |
@@ -594,7 +596,7 @@ grounds that doing so would contradict its argument.
 | Critical tasks manually evaluated | Not aggregated | Rows in §9 with manual coverage recorded; no aggregate is published | §9 test inventory | 2026-12-30 | Maintainer |
 | Screen reader combinations evaluated | 0 | Distinct platform / browser / AT combinations with a dated result | §5 matrix | 2026-10-20 | Maintainer |
 | Automated accessibility checks configured | 1 | axe-core 4.14 in `.verify/a11y-gate.mjs`; fails on critical/serious; not a conformance claim | §9 automated checks | 2026-12-30 | Maintainer |
-| Harness assertions passing | 18 of 18 suites | `npm run all` in `.verify/` exiting clean (Chrome sandbox opt-in may be needed in restricted environments) | `cd .verify && npm run all` | 2026-12-31 | Maintainer |
+| Harness assertions passing | 19 of 19 suites | `npm run all` in `.verify/` exiting clean (Chrome sandbox opt-in may be needed in restricted environments) | `cd .verify && npm run all` | 2026-12-31 | Maintainer |
 
 > **Deliberately absent:** an "accessibility score" for this repository. Publishing one would
 > endorse exactly the practice the artefacts criticise. A reader wanting a summary should read
@@ -672,6 +674,7 @@ Review this file:
 | 2026-12-30 | Phase 2 examples added: 1,000-person overlap comparison, conditional completion controls with zero-entrant handling, shared-cause versus repeat-exposure explanation, and an overlapping 11-person cohort fixture | Issue #6. `phase2-check.mjs` added; `nojs-check.mjs` extended for the new static tables; `layout-check.mjs` still guards page-two reflow. Human review, assistive-technology testing and browser zoom remain outstanding | Maintainer |
 | 2026-12-30 | Phase 3 examples added: separate encounter fields, outcome categories, task completion versus confirmation and privacy consequences, terminated step histories, equal-completion effort comparison, and a toggle to disable illustrative fatigue/capacity costs | Issue #7. `phase3-check.mjs` added; `nojs-check.mjs` extended for the static Phase 3 tables. Human review, assistive-technology testing and browser zoom remain outstanding | Maintainer |
 | 2026-12-31 | Phase 4 branching fixture added: versioned journey format 1.0, bounded validation retry, optional evidence upload, authentication recovery, expiry, save/resume, submission/confirmation, stable seeded pairs and strict scenario export/restore | Issue #8. `phase4-check.mjs` added; `nojs-check.mjs` extended for the static route/pair tables. `verify.mjs` now exits non-zero on assertion failures, and `run-example-check.mjs` accepts either an early stop or a clean eight-step run. The original 30-step example remains. Human review, assistive-technology testing and browser zoom remain outstanding | Maintainer |
+| 2026-12-31 | Persona generation changed from independent four-axis draws to curated single and combined teaching situations | The change responds to maintainer review of an implausible four-condition persona. The teaching draw now includes one or two active constraints, favours single, temporary and situational examples, includes multiple permanent constraints rarely, and adds the new-parent presentation and senior head-cold examples. The unpinned nudge never adds a second permanent constraint. `persona-check.mjs` added; `phase3-check.mjs` now pins the motor domain for its fatigue-toggle test. The scenario weights are invented teaching choices, not prevalence estimates. Human review and assistive-technology testing remain outstanding | Maintainer |
 
 ---
 

@@ -151,6 +151,11 @@ the conclusion. Read the code comments before altering any of:
 - The **`resolvePersona` nudge**. Pinning a persona must not re-aim the build's defects at that
   persona. Manual selection chooses *who meets* the defects, not *which defects exist*. Removing
   this makes persona pinning a guaranteed-block cheat code and destroys the model's integrity.
+- **The persona draw is a teaching set, not a prevalence sample.** Random generation uses curated
+  single and combined situations with one or two active constraints. Multiple permanent
+  constraints are rare by design, and the unpinned nudge must never add a second permanent
+  constraint. Scenario weights and combinations are invented teaching choices; never describe
+  them as population prevalence or turn a simulated persona into a prevalence claim.
 - **`resolveDefect` gating on both** `runSeedCache[stepNumber]` and exposure. Gating on exposure
   alone roughly doubles the observed defect rate.
 - `BARRIER_STEP_P = 0.004` per barrier per step. A higher rate made systemic barriers dominate
@@ -245,6 +250,7 @@ Individually, if you need to isolate a failure:
 ```bash
 node --expose-gc --max-old-space-size=3000 verify.mjs   # or: npm run verify
 node calib.mjs                                          # npm run calib
+node persona-check.mjs                                  # npm run persona
 node page-one.mjs                                       # npm run page-one
 node arithmetic-check.mjs                               # npm run arithmetic
 node phase2-check.mjs                                   # npm run phase2
@@ -260,6 +266,9 @@ node deck-check.mjs                                     # npm run deck
 - `verify.mjs` — 250 simulated runs plus page-two static arithmetic assertions and checks that
   withdrawn table outputs and active population/catch-rate code are gone.
 - `calib.mjs` — confirms the quality, difficulty and pinning controls behave.
+- `persona-check.mjs` — tests the curated single and combined persona scenarios, rare multiple
+  permanent constraints, relatable temporary and situational examples, active-domain-only rates
+  and narrative, manual overrides, and the non-permanent unpinned nudge.
 - `page-one.mjs` — page-one reveal mechanics, content, and the running example's arithmetic.
 - `arithmetic-check.mjs` — recomputes the fixed baseline, 1 % to 30 % bounds, correlated-block
   case and shared-element arithmetic, checks that both pages carry identical reliability-core

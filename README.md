@@ -172,10 +172,14 @@ them through four mechanics:
 | **Effort** | Recoverable, at a cost in time, attempts and confidence. | A retryable validation failure with a poor error message |
 | **Friction** | A genuine violation that stops nobody. | Low contrast |
 
-The persona is fictional. The weights, spoon costs, minutes, confidence and difficulty
-multipliers are invented to make the mechanics visible. Pinning a persona chooses **who meets** the
-build's defects; it does not change which defects the build has. The simulation's random draw is
-not a sample of people and is never presented as input from people with disabilities.
+The persona is fictional. The underlying teaching draw contains one or two active constraints,
+using single and combined situations from the four Persona Spectrum domains. It favours single,
+temporary and situational situations and includes multiple permanent constraints rarely; manual
+pinning can add further constraints. The scenario mix, weights, spoon costs, minutes, confidence
+and difficulty multipliers are invented to make the mechanics visible, not prevalence estimates.
+Pinning a persona chooses **who meets** the build's defects; it does not change which defects the
+build has. The simulation's random draw is not a sample of people and is never presented as input
+from people with disabilities.
 
 **The fixed arithmetic — the part a reader can check.** Section 3 of the page contains static
 tables:
@@ -336,6 +340,7 @@ Individually:
 ```bash
 node --expose-gc --max-old-space-size=3000 verify.mjs   # 250 illustrative runs + page-two static arithmetic checks
 node calib.mjs                                          # quality / difficulty / pinning controls
+node persona-check.mjs                                  # curated persona scenarios and active-domain rates
 node page-one.mjs                                       # page-one reveal mechanics and content
 node arithmetic-check.mjs                               # fixed baseline, bounds, shared-element arithmetic
 node phase2-check.mjs                                   # conditional completion, overlap and cohort fixture

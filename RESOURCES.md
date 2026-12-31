@@ -132,6 +132,12 @@ The spectrum shows that a barrier met permanently by some people is also met tem
 situationally by others. The simulation's personas are **fictional teaching cases**, not research
 participants and not input from people with disabilities.
 
+The current persona draw uses a curated set of single and combined teaching situations. Its mix
+favours single, temporary and situational examples and includes multiple permanent constraints
+rarely. The weights and combinations are invented teaching choices. They are not prevalence
+estimates and do not claim how common any combination, diagnosis or support need is in the
+population.
+
 ---
 
 ## 4. Automated coverage — different questions, different denominators
