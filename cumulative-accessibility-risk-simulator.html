@@ -1026,11 +1026,179 @@
 (function () {
   "use strict";
 
+  /* === RELIABILITY CORE START ===
+     Pure reliability arithmetic shared by both pages.
+     Keep this block byte-for-byte identical in index.html and
+     cumulative-accessibility-risk-simulator.html. .verify/arithmetic-check.mjs
+     compares them and tests every function here.
+
+     Units
+     - Probabilities are numbers in [0, 1], not percentages. Convert only for display.
+     - Step counts are non-negative integers.
+     - "Chance of at least one error" is the probability that at least one required
+       step contains an error. It is not the probability that a person is blocked.
+     - Independence is an explicit assumption of the independent-risk functions.
+
+     Denominators
+     - Equal-risk functions take one probability per step and a number of steps.
+     - Unequal-risk functions take an array of per-step probabilities.
+     - Conditional success takes success probabilities among the people who reached
+       each step. It is exact by the chain rule and needs no independence.
+     - Shared-block functions take one perfectly dependent block with equal marginal
+       risk per step, plus independent steps. Unequal risks within one perfectly
+       dependent block collapse to the largest risk, matching the union of nested
+       events; callers that need a different dependence assumption must not use it.
+     - Bounds are the Fréchet lower bound and Boole upper bound for events with the
+       given marginal probabilities.
+
+     Invalid input throws. Nothing is clamped, rounded, coerced or defaulted.
+     ==================================================================== */
+  var JOURNEY_STEPS = 30;
+
+  function assertProbability(value, name) {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new TypeError((name || "value") + " must be a finite probability");
+    }
+    if (value < 0 || value > 1) {
+      throw new RangeError((name || "value") + " must be between 0 and 1");
+    }
+    return value;
+  }
+
+  function assertStepCount(value, name) {
+    if (typeof value !== "number" || !Number.isFinite(value) || Math.floor(value) !== value) {
+      throw new TypeError((name || "value") + " must be a non-negative integer");
+    }
+    if (value < 0) {
+      throw new RangeError((name || "value") + " must be non-negative");
+    }
+    return value;
+  }
+
+  function assertProbabilityList(values, name) {
+    if (!Array.isArray(values)) {
+      throw new TypeError((name || "values") + " must be an array of probabilities");
+    }
+    return values.map(function (value, index) {
+      return assertProbability(value, (name || "values") + "[" + index + "]");
+    });
+  }
+
+  function chanceOfAtLeastOneErrorEqual(probability, steps) {
+    assertProbability(probability, "probability");
+    assertStepCount(steps, "steps");
+    if (steps === 0 || probability === 0) return 0;
+    return -Math.expm1(steps * Math.log1p(-probability));
+  }
+
+  function allClearProbabilityEqual(probability, steps) {
+    assertProbability(probability, "probability");
+    assertStepCount(steps, "steps");
+    if (steps === 0) return 1;
+    if (probability === 1) return 0;
+    return Math.exp(steps * Math.log1p(-probability));
+  }
+
+  function chanceOfAtLeastOneErrorUnequal(probabilities) {
+    var list = assertProbabilityList(probabilities, "probabilities");
+    if (list.length === 0) return 0;
+    var logClear = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] === 1) return 1;
+      logClear += Math.log1p(-list[i]);
+    }
+    return -Math.expm1(logClear);
+  }
+
+  function allClearProbabilityUnequal(probabilities) {
+    var list = assertProbabilityList(probabilities, "probabilities");
+    if (list.length === 0) return 1;
+    var logClear = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] === 1) return 0;
+      logClear += Math.log1p(-list[i]);
+    }
+    return Math.exp(logClear);
+  }
+
+  function completionFromConditionalSuccess(successRates) {
+    var list = assertProbabilityList(successRates, "successRates");
+    if (list.length === 0) return 1;
+    var logSuccess = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] === 0) return 0;
+      logSuccess += Math.log(list[i]);
+    }
+    return Math.exp(logSuccess);
+  }
+
+  function chanceSharedBlock(sharedRisks, independentRisks) {
+    var shared = assertProbabilityList(sharedRisks, "sharedRisks");
+    var independent = assertProbabilityList(independentRisks, "independentRisks");
+    var logClear = 0;
+    if (shared.length > 0) {
+      var blockRisk = Math.max.apply(null, shared);
+      if (blockRisk === 1) return 1;
+      logClear += Math.log1p(-blockRisk);
+    }
+    for (var i = 0; i < independent.length; i++) {
+      if (independent[i] === 1) return 1;
+      logClear += Math.log1p(-independent[i]);
+    }
+    return -Math.expm1(logClear);
+  }
+
+  function sharedElementModel(probability, totalSteps, sharedSteps) {
+    assertProbability(probability, "probability");
+    assertStepCount(totalSteps, "totalSteps");
+    assertStepCount(sharedSteps, "sharedSteps");
+    if (sharedSteps > totalSteps) {
+      throw new RangeError("sharedSteps cannot exceed totalSteps");
+    }
+    var uniqueSteps = totalSteps - sharedSteps;
+    var chanceIndependent = chanceOfAtLeastOneErrorEqual(probability, totalSteps);
+    var independentRisks = sharedSteps === 0 ? totalSteps : uniqueSteps + 1;
+    var chanceSharedCountedOnce = sharedSteps === 0
+      ? chanceIndependent
+      : chanceOfAtLeastOneErrorEqual(probability, independentRisks);
+    return {
+      totalSteps: totalSteps,
+      sharedSteps: sharedSteps,
+      uniqueSteps: uniqueSteps,
+      independentRisks: independentRisks,
+      chanceIndependent: chanceIndependent,
+      chanceSharedCountedOnce: chanceSharedCountedOnce,
+      spread: chanceIndependent - chanceSharedCountedOnce
+    };
+  }
+
+  function errorRiskBoundsEqual(probability, steps) {
+    assertProbability(probability, "probability");
+    assertStepCount(steps, "steps");
+    if (steps === 0) return { lower: 0, upper: 0 };
+    return { lower: probability, upper: Math.min(1, probability * steps) };
+  }
+
+  function errorRiskBoundsUnequal(probabilities) {
+    var list = assertProbabilityList(probabilities, "probabilities");
+    if (list.length === 0) return { lower: 0, upper: 0 };
+    var sum = 0;
+    for (var i = 0; i < list.length; i++) sum += list[i];
+    return { lower: Math.max.apply(null, list), upper: Math.min(1, sum) };
+  }
+
+  function perStepReliabilityForTarget(targetSuccess, steps) {
+    assertProbability(targetSuccess, "targetSuccess");
+    assertStepCount(steps, "steps");
+    if (steps === 0) return null;
+    return Math.exp(Math.log(targetSuccess) / steps);
+  }
+  /* === RELIABILITY CORE END === */
   /* ------------------------------------------------------------------ *
    * 0. Model constants
    * ------------------------------------------------------------------ */
   var P_BASE = 0.01;          // teaching assumption: 1% chance a required step has an error
-  var N      = 30;
+  var N      = JOURNEY_STEPS;
 
   /* Three failure mechanics. Each defect declares which one it uses.
      This is the heart of the model: a defect is not automatically a wall. */
@@ -1660,83 +1828,13 @@
    * ------------------------------------------------------------------ */
 
   /* ------------------------------------------------------------------ *
-   * 1b. Shared elements — the same coin, flipped many times
+   * 1b. Shared elements
    *
-   * STATED LIMIT, read this before quoting any number below.
-   *
-   * The fixed 30-step baseline treats all N steps as independent draws. That
-   * is a modelling choice, not a measurement: no data exists on what fraction
-   * of a service's interaction steps are served by shared elements (a footer,
-   * a nav block, a template, a component library). This function answers a
-   * different question: what changes if some of the N steps hit the SAME
-   * element?
-   *
-   * A CORRECTION, RECORDED DELIBERATELY.
-   * A first version of this function claimed a 99-point spread between two
-   * readings — "counted once" and "the same coin is worse because it fails on
-   * every use". That claim was wrong. Both cases reduce to the same algebra,
-   * 1 − (1 − p)^(N − g + 1), and a 200,000-trial simulation agrees with the
-   * closed form to within 0.17 percentage points at every g. Correlation
-   * between the repeated uses adds nothing once the shared element is counted
-   * as one coin; the two are the same statement. The earlier figure came from
-   * a formula that applied a per-use probability to a single element, which
-   * measures a different quantity. It was caught by checking the two
-   * expressions against each other before any of it reached prose.
-   *
-   * WHAT ACTUALLY DIFFERS is the COUNT of distinct coins, and nothing else:
-   *
-   *   INDEPENDENT (as published) — every step is its own coin, so N coins
-   *     and a chance of meeting at least one error of 1 − (1 − p)^N. This is
-   *     what the page reports. It is neither the worst case nor the best case:
-   *     with 1 % marginal risk per step the bounds are 1 % to 30 %.
-   *
-   *   COUNTED ONCE — a shared element is ONE coin however many times it is
-   *     used, so N − g + 1 coins and 1 − (1 − p)^(N − g + 1). This is the
-   *     reading behind "repeated elements count once". It is correct as a
-   *     count of distinct failing things, and it LOWERS the chance-of-error
-   *     figure substantially: at 1 % per step, all 30 steps shared gives 1.00 %
-   *     against the published 26.03 %.
-   *
-   * Neither is "the" answer. They answer different questions: "how many
-   * distinct things can fail?" versus "how many chances does this journey
-   * give an error a chance to occur?". The published figure takes the second reading,
-   * because a service that reuses one broken component across 30 steps has not
-   * thereby become safer for the person who meets it 30 times.
-   *
-   * The open question — and it is genuinely open, not a modelling choice we
-   * can resolve from the literature — is what value of g a real service has.
-   * No source states it. See RESOURCES.md; this is listed as an assumption
-   * with no measurement behind it.
+   * The shared-element calculation lives in the marked RELIABILITY CORE block
+   * near the top of this script, as sharedElementModel(). Both pages carry the
+   * same block; arithmetic-check.mjs compares the blocks and the displayed
+   * figures.
    * ------------------------------------------------------------------ */
-  function computeSharedElementModel(p, sharedSteps) {
-    var g = Math.max(0, Math.min(N, Math.round(sharedSteps)));
-    var unique = N - g;
-
-    /* Reading 1 — counted once. A shared element is ONE coin however many
-       times it is used, so 1 + unique distinct coins. With no shared steps
-       the shared bucket does not exist at all, and this reduces to the
-       published model rather than adding a phantom coin. */
-    var countedOnce = g === 0
-      ? 1 - Math.pow(1 - p, N)
-      : 1 - Math.pow(1 - p, 1 + unique);
-
-    /* Reading 2 — the published model. Every step is its own draw. */
-    var independent = 1 - Math.pow(1 - p, N);
-
-    return {
-      sharedSteps: g,
-      uniqueSteps: unique,
-      /* Distinct coins under each reading. */
-      coinsCounted: g === 0 ? N : 1 + unique,
-      coinsIndependent: N,
-      countedOnce: countedOnce,
-      independent: independent,
-      /* How far the two readings are apart, in percentage points. Grows with
-         how much of the service is shared. Not a range to be averaged: it is
-         the size of the disagreement between two different questions. */
-      spread: independent - countedOnce
-    };
-  }
 
   var MILESTONES = [1, 5, 10, 20, 30];
   var MILESTONE_NAMES = { 1: "Step 1", 5: "Step 5", 10: "Step 10", 20: "Step 20", 30: "Step 30" };
@@ -1748,7 +1846,6 @@
     if (dp === undefined) dp = 2;
     return (x * 100).toFixed(dp) + " %";
   }
-  function cumulativeFailure(p, n) { return 1 - Math.pow(1 - p, n); }
   function clampP(p) { return Math.max(0, Math.min(0.5, p)); }
 
   function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
@@ -1981,8 +2078,8 @@
   function updateMetrics() {
     var n = state.cursor;
     var q = currentQuality();
-    var generalFail = cumulativeFailure(q.p, n);
-    var personaFail = cumulativeFailure(state.pPersona, n);
+    var generalFail = chanceOfAtLeastOneErrorEqual(q.p, n);
+    var personaFail = chanceOfAtLeastOneErrorEqual(state.pPersona, n);
 
     el.mStep.textContent = n + " / " + N;
     el.mStage.textContent = n === 0
@@ -2041,8 +2138,8 @@
     var body = el.completionBody;
     body.innerHTML = "";
     [5, 10, 15, 20, 30, 50, 100].forEach(function (n) {
-      var g = cumulativeFailure(currentQuality().p, n);
-      var pr = cumulativeFailure(state.pPersona, n);
+      var g = chanceOfAtLeastOneErrorEqual(currentQuality().p, n);
+      var pr = chanceOfAtLeastOneErrorEqual(state.pPersona, n);
       var tr = document.createElement("tr");
       if (n === 30) tr.className = "hit";
       if (MILESTONES.indexOf(n) !== -1) tr.classList.add("milestone");
@@ -2093,8 +2190,8 @@
     var mech = outcome.mech || def.mech;
     var mb = mechanicBadge(mech);
     var ob = originBadge(def.origin);
-    var generalFail = cumulativeFailure(currentQuality().p, stepNumber);
-    var personaFail = cumulativeFailure(state.pPersona, stepNumber);
+    var generalFail = chanceOfAtLeastOneErrorEqual(currentQuality().p, stepNumber);
+    var personaFail = chanceOfAtLeastOneErrorEqual(state.pPersona, stepNumber);
 
     var html = "";
     html += "<div class='record " + mb.cls + "'>";
@@ -2238,8 +2335,8 @@
     var step = STEPS[stepNumber - 1];
     var def = defectAt(stepNumber);
     var q = currentQuality();
-    var g = cumulativeFailure(q.p, stepNumber);
-    var p = cumulativeFailure(state.pPersona, stepNumber);
+    var g = chanceOfAtLeastOneErrorEqual(q.p, stepNumber);
+    var p = chanceOfAtLeastOneErrorEqual(state.pPersona, stepNumber);
     var mb = def ? mechanicBadge(def.mech) : null;
     var ob = def ? originBadge(def.origin) : null;
 
@@ -2647,8 +2744,8 @@
   function renderExecutiveSummary() {
     var n = state.cursor;
     var q = currentQuality();
-    var g = cumulativeFailure(q.p, n);
-    var p = cumulativeFailure(state.pPersona, n);
+    var g = chanceOfAtLeastOneErrorEqual(q.p, n);
+    var p = chanceOfAtLeastOneErrorEqual(state.pPersona, n);
     var completed = n === N && state.endedAt === null;
     var dif = currentDifficulty();
 
@@ -2664,10 +2761,10 @@
     var html = "";
 
     html += "<div class='callout'><p style='margin:0'><strong>The arithmetic, stated plainly.</strong> " +
-      "With 30 independent required steps and a " + baselinePct + "&nbsp;% chance that each step contains an error, " +
-      "the chance that all 30 are free of error is <span class='mono'>(" + baselineDec + ")³⁰ = " +
-      pct(Math.pow(1 - q.p, 30), 2) + "</span>. The chance of meeting at least one error is " +
-      "<span class='mono'>" + pct(cumulativeFailure(q.p, 30)) + "</span>. That is a chance of meeting an error, not a " +
+      "With " + N + " independent required steps and a " + baselinePct + "&nbsp;% chance that each step contains an error, " +
+      "the chance that all " + N + " are free of error is <span class='mono'>(" + baselineDec + ")&#94;" + N + " = " +
+      pct(allClearProbabilityEqual(q.p, N), 2) + "</span>. The chance of meeting at least one error is " +
+      "<span class='mono'>" + pct(chanceOfAtLeastOneErrorEqual(q.p, N)) + "</span>. That is a chance of meeting an error, not a " +
       "share of people blocked, and not a WCAG score.</p></div>";
 
     html += "<h3>What happened in this illustrative run</h3>";

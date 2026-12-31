@@ -68,7 +68,7 @@
   .formula {
     font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     background:#0e1116; color:#dbe7ff; padding:.7rem .9rem; border-radius:8px;
-    font-size:.86rem; overflow-x:auto; white-space:pre; margin:.6rem 0 0;
+    font-size:.86rem; white-space:pre-wrap; overflow-wrap:anywhere; margin:.6rem 0 0;
   }
   .formula .hl { color:#7fe3c0; }
   ul.tight { margin:.5rem 0 .2rem; padding-left:1.15rem; }
@@ -115,15 +115,9 @@
   .beatrow[hidden] { display:none; }
 
   /* Grid items default to min-width:auto, so an unbreakable child sets a floor
-     on the whole column. The .formula blocks use white-space:pre, and a long
-     one ("0.99 × 0.99 × ... 30 times = 0.7397") has a min-content width of
-     ~319px — which pushed every beat row to ~404px inside a 272px grid at a
-     360px viewport. The overflow was clipped by the grid's overflow:hidden, so
-     document scrollWidth never moved and nothing looked broken.
-
-     min-width:0 lets the column shrink to the available space, and the
-     formula's own overflow-x:auto then scrolls it. Without this, the column
-     grows instead of the formula scrolling. */
+     on the whole column. The .formula blocks wrap with pre-wrap, so they no
+     longer need a horizontal scroller. min-width:0 still lets the column
+     shrink to the available space instead of forcing the grid wider. */
   .thegrid > *, .beatrow > * { min-width:0; }
 
   .beatrow > .cell-r { border-left:1px solid var(--line); }
@@ -1170,6 +1164,174 @@
 (function () {
   "use strict";
 
+  /* === RELIABILITY CORE START ===
+     Pure reliability arithmetic shared by both pages.
+     Keep this block byte-for-byte identical in index.html and
+     cumulative-accessibility-risk-simulator.html. .verify/arithmetic-check.mjs
+     compares them and tests every function here.
+
+     Units
+     - Probabilities are numbers in [0, 1], not percentages. Convert only for display.
+     - Step counts are non-negative integers.
+     - "Chance of at least one error" is the probability that at least one required
+       step contains an error. It is not the probability that a person is blocked.
+     - Independence is an explicit assumption of the independent-risk functions.
+
+     Denominators
+     - Equal-risk functions take one probability per step and a number of steps.
+     - Unequal-risk functions take an array of per-step probabilities.
+     - Conditional success takes success probabilities among the people who reached
+       each step. It is exact by the chain rule and needs no independence.
+     - Shared-block functions take one perfectly dependent block with equal marginal
+       risk per step, plus independent steps. Unequal risks within one perfectly
+       dependent block collapse to the largest risk, matching the union of nested
+       events; callers that need a different dependence assumption must not use it.
+     - Bounds are the Fréchet lower bound and Boole upper bound for events with the
+       given marginal probabilities.
+
+     Invalid input throws. Nothing is clamped, rounded, coerced or defaulted.
+     ==================================================================== */
+  var JOURNEY_STEPS = 30;
+
+  function assertProbability(value, name) {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new TypeError((name || "value") + " must be a finite probability");
+    }
+    if (value < 0 || value > 1) {
+      throw new RangeError((name || "value") + " must be between 0 and 1");
+    }
+    return value;
+  }
+
+  function assertStepCount(value, name) {
+    if (typeof value !== "number" || !Number.isFinite(value) || Math.floor(value) !== value) {
+      throw new TypeError((name || "value") + " must be a non-negative integer");
+    }
+    if (value < 0) {
+      throw new RangeError((name || "value") + " must be non-negative");
+    }
+    return value;
+  }
+
+  function assertProbabilityList(values, name) {
+    if (!Array.isArray(values)) {
+      throw new TypeError((name || "values") + " must be an array of probabilities");
+    }
+    return values.map(function (value, index) {
+      return assertProbability(value, (name || "values") + "[" + index + "]");
+    });
+  }
+
+  function chanceOfAtLeastOneErrorEqual(probability, steps) {
+    assertProbability(probability, "probability");
+    assertStepCount(steps, "steps");
+    if (steps === 0 || probability === 0) return 0;
+    return -Math.expm1(steps * Math.log1p(-probability));
+  }
+
+  function allClearProbabilityEqual(probability, steps) {
+    assertProbability(probability, "probability");
+    assertStepCount(steps, "steps");
+    if (steps === 0) return 1;
+    if (probability === 1) return 0;
+    return Math.exp(steps * Math.log1p(-probability));
+  }
+
+  function chanceOfAtLeastOneErrorUnequal(probabilities) {
+    var list = assertProbabilityList(probabilities, "probabilities");
+    if (list.length === 0) return 0;
+    var logClear = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] === 1) return 1;
+      logClear += Math.log1p(-list[i]);
+    }
+    return -Math.expm1(logClear);
+  }
+
+  function allClearProbabilityUnequal(probabilities) {
+    var list = assertProbabilityList(probabilities, "probabilities");
+    if (list.length === 0) return 1;
+    var logClear = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] === 1) return 0;
+      logClear += Math.log1p(-list[i]);
+    }
+    return Math.exp(logClear);
+  }
+
+  function completionFromConditionalSuccess(successRates) {
+    var list = assertProbabilityList(successRates, "successRates");
+    if (list.length === 0) return 1;
+    var logSuccess = 0;
+    for (var i = 0; i < list.length; i++) {
+      if (list[i] === 0) return 0;
+      logSuccess += Math.log(list[i]);
+    }
+    return Math.exp(logSuccess);
+  }
+
+  function chanceSharedBlock(sharedRisks, independentRisks) {
+    var shared = assertProbabilityList(sharedRisks, "sharedRisks");
+    var independent = assertProbabilityList(independentRisks, "independentRisks");
+    var logClear = 0;
+    if (shared.length > 0) {
+      var blockRisk = Math.max.apply(null, shared);
+      if (blockRisk === 1) return 1;
+      logClear += Math.log1p(-blockRisk);
+    }
+    for (var i = 0; i < independent.length; i++) {
+      if (independent[i] === 1) return 1;
+      logClear += Math.log1p(-independent[i]);
+    }
+    return -Math.expm1(logClear);
+  }
+
+  function sharedElementModel(probability, totalSteps, sharedSteps) {
+    assertProbability(probability, "probability");
+    assertStepCount(totalSteps, "totalSteps");
+    assertStepCount(sharedSteps, "sharedSteps");
+    if (sharedSteps > totalSteps) {
+      throw new RangeError("sharedSteps cannot exceed totalSteps");
+    }
+    var uniqueSteps = totalSteps - sharedSteps;
+    var chanceIndependent = chanceOfAtLeastOneErrorEqual(probability, totalSteps);
+    var independentRisks = sharedSteps === 0 ? totalSteps : uniqueSteps + 1;
+    var chanceSharedCountedOnce = sharedSteps === 0
+      ? chanceIndependent
+      : chanceOfAtLeastOneErrorEqual(probability, independentRisks);
+    return {
+      totalSteps: totalSteps,
+      sharedSteps: sharedSteps,
+      uniqueSteps: uniqueSteps,
+      independentRisks: independentRisks,
+      chanceIndependent: chanceIndependent,
+      chanceSharedCountedOnce: chanceSharedCountedOnce,
+      spread: chanceIndependent - chanceSharedCountedOnce
+    };
+  }
+
+  function errorRiskBoundsEqual(probability, steps) {
+    assertProbability(probability, "probability");
+    assertStepCount(steps, "steps");
+    if (steps === 0) return { lower: 0, upper: 0 };
+    return { lower: probability, upper: Math.min(1, probability * steps) };
+  }
+
+  function errorRiskBoundsUnequal(probabilities) {
+    var list = assertProbabilityList(probabilities, "probabilities");
+    if (list.length === 0) return { lower: 0, upper: 0 };
+    var sum = 0;
+    for (var i = 0; i < list.length; i++) sum += list[i];
+    return { lower: Math.max.apply(null, list), upper: Math.min(1, sum) };
+  }
+
+  function perStepReliabilityForTarget(targetSuccess, steps) {
+    assertProbability(targetSuccess, "targetSuccess");
+    assertStepCount(steps, "steps");
+    if (steps === 0) return null;
+    return Math.exp(Math.log(targetSuccess) / steps);
+  }
+  /* === RELIABILITY CORE END === */
   /* ==================================================================
    * A. THE RUNNING EXAMPLE
    *
@@ -1293,11 +1455,11 @@
 
     /* ---- running arithmetic ---- */
     var n = run.outcomes.filter(function (o) { return o !== undefined; }).length;
-    var clear = Math.pow(1 - P, n);
+    var clear = allClearProbabilityEqual(P, n);
     e.count.textContent = (run.ended ? "Ended" : "In progress") +
       " — " + n + " of " + RUN_STEPS.length + " steps attempted";
     e.formula.textContent = "P(all clear so far) = 0.99^" + n + " = " + pct(clear);
-    var risk = 1 - clear;
+    var risk = chanceOfAtLeastOneErrorEqual(P, n);
     e.risk.textContent = pct(risk);
     e.bar.style.width = Math.min(100, risk * 100).toFixed(2) + "%";
 
@@ -1329,7 +1491,7 @@
   function riskNow() {
     var n = run.outcomes.filter(function (o) { return o !== undefined; }).length;
     if (n === 0) return null;
-    return { n: n, clear: Math.pow(1 - P, n), risk: 1 - Math.pow(1 - P, n) };
+    return { n: n, clear: allClearProbabilityEqual(P, n), risk: chanceOfAtLeastOneErrorEqual(P, n) };
   }
 
   /* One line, appended to every outcome, so a reader stepping through can see

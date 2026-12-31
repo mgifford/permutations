@@ -234,9 +234,17 @@ All figures are **derived arithmetic** from stated inputs, not measurements.
 | All 30 steps independent, shared element counted once | `26.03 %` (30 distinct risks) | probability | Derived |
 | 10 steps share one element, 20 unique, counted once | `19.03 %` (21 distinct risks) | probability | Derived |
 | All 30 steps share one element, counted once | `1.00 %` (1 distinct risk) | probability | Derived |
+| Per-step success for 99 % overall over 30 independent steps | `0.99^(1/30) = 99.966504 %` | probability per step | Derived |
+| Per-step success guaranteeing 99 % overall under any dependence (Boole) | `1 − 0.01/30 = 99.966667 %` | probability per step | Derived |
 
 `26.03 %` is the chance of **meeting at least one error** in the model. It is not the chance that a
 person is blocked, not the share of journeys abandoned, and not a WCAG score.
+
+The two per-step targets differ by less than 0.0002 percentage points. The independent target
+assumes equal independent steps; the Boole target uses only the union bound and does not assume
+independence. Both are arithmetic, not measurements of a service. The functions are implemented in
+the marked `RELIABILITY CORE` block shared by both HTML files; API examples and validation rules
+are in [README.md](README.md#the-reliability-core-api).
 
 ### 7.2 Shared versus unique elements — a question with no source
 
@@ -247,7 +255,7 @@ project searched and did not find one. It is listed as an **unresolved assumptio
 The question matters because it changes the arithmetic materially. If every step is its own
 independent draw, 30 steps at 1 % give **26.03 %**. If a shared element is counted once, the same
 service gives **1.00 %** when all 30 steps are shared, because there is one distinct thing that can
-fail instead of thirty. Both are computed by `computeSharedElementModel`.
+fail instead of thirty. Both are computed by `sharedElementModel`.
 
 **The old "conservative" claim is withdrawn.** Independence is not the worst case. With a 1 %
 marginal chance at each step, the chance of meeting at least one error is at least 1 % and at most

@@ -223,6 +223,56 @@ chance at each step, the chance can be as low as 1 % or as high as 30 % dependin
 
 ---
 
+## The reliability core API
+
+Both HTML files carry the same marked `RELIABILITY CORE` block. It is pure arithmetic with no DOM,
+narration or random draws. `.verify/arithmetic-check.mjs` extracts the block from both files,
+checks that the two blocks are byte-for-byte identical, and tests every function. There is no build
+step and no external request.
+
+Units: probabilities are numbers in `[0, 1]`, not percentages. Step counts are non-negative
+integers. Invalid input throws instead of being coerced, clamped, rounded or turned into zero.
+
+```js
+// Chance of meeting at least one error, equal independent risks.
+chanceOfAtLeastOneErrorEqual(0.01, 30)       // 0.2602996266 (26.03 %)
+allClearProbabilityEqual(0.01, 30)           // 0.7397003734 (73.97 %)
+
+// Unequal independent risks. The four-system example from issue #11:
+chanceOfAtLeastOneErrorUnequal([
+  0.005, 0.005, 0.005, 0.005, 0.005,        // 5 eligibility steps at 0.5 %
+  0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, // 8 identity steps at 1 %
+  0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, // 12 upload steps at 5 %
+  0.02, 0.02, 0.02, 0.02, 0.02              // 5 declaration steps at 2 %
+])                                           // 0.5604476539 (56.04 %)
+
+// Conditional success among people who reached each step. Exact by the chain rule;
+// no independence assumption. These rates must come from research with people,
+// not from an error rate or a tool score.
+completionFromConditionalSuccess([0.9, 0.8]) // 0.72
+
+// Shared block. Shared steps are one perfectly dependent risk; independent steps stay separate.
+chanceSharedBlock([0.01, 0.05], [])          // 0.05
+sharedElementModel(0.01, 30, 10)             // independentRisks: 21, chanceSharedCountedOnce: 0.1902721318
+sharedElementModel(0.01, 30, 30)             // independentRisks: 1,  chanceSharedCountedOnce: 0.01
+
+// Bounds with fixed marginal risks.
+errorRiskBoundsEqual(0.01, 30)               // { lower: 0.01, upper: 0.30 }
+errorRiskBoundsUnequal([0.1, 0.2])           // { lower: 0.2, upper: 0.3 }
+
+// Inverse target reliability for equal independent steps.
+perStepReliabilityForTarget(0.99, 30)        // 0.9996650449 (99.9665 % per step)
+perStepReliabilityForTarget(0.99, 0)         // null: a zero-step journey has no per-step target
+```
+
+`JOURNEY_STEPS = 30` is the single code source for the 30-step baseline. Page one's running example
+is deliberately an eight-step illustration; it uses the same functions with its own step count.
+`sharedElementModel` rejects negative, fractional or oversized shared counts rather than clamping
+them. A perfectly dependent block with unequal marginal risks uses the largest risk; callers with a
+different dependence assumption must not use that function.
+
+---
+
 ## Running the verification harnesses
 
 `README` claims are cheap. These harnesses run the pages headlessly and assert the numbers and the
@@ -233,6 +283,11 @@ cd .verify
 npm install
 npm run all          # every harness, in order
 ```
+
+CI runs the same suite on every push to `main` and every pull request using
+[`.github/workflows/verify.yml`](.github/workflows/verify.yml), `npm ci`, and the committed
+`.verify/package-lock.json`. The lockfile is now tracked; the existing `.gitignore` entry was left
+unchanged.
 
 Individually:
 

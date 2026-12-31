@@ -17,29 +17,53 @@
  * critical or serious axe violation appears in any state, including the deck.
  */
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { spawn } from "node:child_process";
 import WebSocket from "ws";
 
-const CHROME = process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME_CANDIDATES = [
+  process.env.CHROME_BIN,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Chromium.app/Contents/MacOS/Chromium",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+].filter(Boolean);
+const CHROME = CHROME_CANDIDATES.find(p => { try { return fs.existsSync(p); } catch { return false; } }) ||
+  CHROME_CANDIDATES[0];
 const URL_ = process.env.LIVE_URL || "https://mgifford.github.io/permutations/";
 
-if (!fs.existsSync(CHROME)) { console.log("SKIPPED: no Chrome/Chromium binary found."); process.exit(0); }
+if (!fs.existsSync(CHROME)) {
+  if (process.env.CI) {
+    console.error("ERROR: no Chrome/Chromium binary found in CI. Set CHROME_BIN.");
+    process.exit(1);
+  }
+  console.log("SKIPPED: no Chrome/Chromium binary found.");
+  process.exit(0);
+}
 if (!fs.existsSync("./node_modules/axe-core/axe.min.js")) {
-  console.log("SKIPPED: axe-core not installed. Run `npm install` first."); process.exit(0);
+  if (process.env.CI) {
+    console.error("ERROR: axe-core is not installed in CI. Run npm ci first.");
+    process.exit(1);
+  }
+  console.log("SKIPPED: axe-core not installed. Run `npm install` first.");
+  process.exit(0);
 }
 
 const PORT = 9431;
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "oc-live-check-"));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const chrome = spawn(CHROME, [
-  "--headless=new", `--remote-debugging-port=${PORT}`,
+  "--headless=new", "--disable-dev-shm-usage", `--remote-debugging-port=${PORT}`,
   ...(process.env.CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : []),
   "--no-first-run", "--no-default-browser-check",
-  "--user-data-dir=/tmp/oc-live-check", "--window-size=1280,900", "about:blank",
+  `--user-data-dir=${profile}`, "--window-size=1280,900", "about:blank",
 ], { stdio: "ignore" });
 
 async function wsUrl() {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 160; i++) {
     try {
       const r = await fetch(`http://127.0.0.1:${PORT}/json/list`);
       const t = (await r.json()).find(x => x.type === "page");
@@ -124,7 +148,7 @@ try {
   fails++; msgs.add("harness error: " + e.message);
 } finally {
   ws.close(); chrome.kill("SIGKILL");
-  try { fs.rmSync("/tmp/oc-live-check", { recursive: true, force: true }); } catch {}
+  try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
 }
 
 console.log("\n=== deployed site check ===");

@@ -1,16 +1,34 @@
 import fs from "node:fs";
+import os from "node:os";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import WebSocket from "ws";
-const CHROME = process.env.CHROME_BIN || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const CHROME_CANDIDATES = [
+  process.env.CHROME_BIN,
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "/Applications/Chromium.app/Contents/MacOS/Chromium",
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+].filter(Boolean);
+const CHROME = CHROME_CANDIDATES.find(p => { try { return fs.existsSync(p); } catch { return false; } }) ||
+  CHROME_CANDIDATES[0];
 const NO_SANDBOX = process.env.CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : [];
-if (!fs.existsSync(CHROME)) { console.log("SKIPPED: no Chrome"); process.exit(0); }
+if (!fs.existsSync(CHROME)) {
+  if (process.env.CI) {
+    console.error("ERROR: no Chrome/Chromium binary found in CI. Set CHROME_BIN.");
+    process.exit(1);
+  }
+  console.log("SKIPPED: no Chrome");
+  process.exit(0);
+}
 const PORT = 9451; const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PAGE = path.resolve(import.meta.dirname, "../index.html");
-const chrome = spawn(CHROME, ["--headless=new", `--remote-debugging-port=${PORT}`, "--no-first-run", ...NO_SANDBOX,
-  "--user-data-dir=/tmp/oc-rl", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
-async function wsUrl(){for(let i=0;i<80;i++){try{const r=await fetch(`http://127.0.0.1:${PORT}/json/list`);const t=(await r.json()).find(x=>x.type==="page");if(t)return t.webSocketDebuggerUrl;}catch{}await sleep(250);}throw 0;}
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "oc-rl-"));
+const chrome = spawn(CHROME, ["--headless=new", "--disable-dev-shm-usage", `--remote-debugging-port=${PORT}`, "--no-first-run", ...NO_SANDBOX,
+  `--user-data-dir=${profile}`, "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
+async function wsUrl(){for(let i=0;i<160;i++){try{const r=await fetch(`http://127.0.0.1:${PORT}/json/list`);const t=(await r.json()).find(x=>x.type==="page");if(t)return t.webSocketDebuggerUrl;}catch{}await sleep(250);}throw new Error("Chrome did not expose a debugging target");}
 const ws = new WebSocket(await wsUrl()); await new Promise(r=>ws.on("open",r));
 let id=0; const pend=new Map();
 ws.on("message",m=>{const g=JSON.parse(m);if(g.id&&pend.has(g.id)){pend.get(g.id)(g);pend.delete(g.id);}});
@@ -83,7 +101,11 @@ try {
   ok(!!failing.riskline, `a failing step also states the risk ("${failing.who}")`);
   await ev("window.__restore(); void 0;");
 } catch(e){ fails++; msgs.add("harness error: "+e.message); }
-finally { ws.close(); chrome.kill("SIGKILL"); fs.rmSync("/tmp/oc-rl",{recursive:true,force:true}); }
+finally {
+  try { ws.close(); } catch {}
+  chrome.kill("SIGKILL");
+  try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
+}
 
 console.log("\n=== chance line in the step log ===");
 console.log(fails===0 ? "ALL CHANCE-LINE ASSERTIONS PASSED" : fails+" FAILURES:");

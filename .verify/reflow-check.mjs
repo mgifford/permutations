@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -38,6 +39,10 @@ const CANDIDATES = [
 ];
 const bin = CANDIDATES.find(p => { try { return fs.existsSync(p); } catch { return false; } });
 if (!bin) {
+  if (process.env.CI) {
+    console.error("ERROR: no Chrome/Chromium binary found in CI. Set CHROME_BIN.");
+    process.exit(1);
+  }
   console.log("=== page-two reflow check ===");
   console.log("SKIPPED: no Chrome/Chromium binary found (set CHROME_BIN to override).");
   process.exit(0);
@@ -45,18 +50,18 @@ if (!bin) {
 
 const PORT = 9531;
 const PAGE = path.resolve(import.meta.dirname, "../cumulative-accessibility-risk-simulator.html");
-const profile = "/tmp/oc-reflow-profile";
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "oc-reflow-"));
 const NO_SANDBOX = process.env.CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const chrome = spawn(bin, [
-  "--headless=new", `--remote-debugging-port=${PORT}`, "--no-first-run",
+  "--headless=new", "--disable-dev-shm-usage", `--remote-debugging-port=${PORT}`, "--no-first-run",
   ...NO_SANDBOX,
   "--no-default-browser-check", `--user-data-dir=${profile}`,
   "--window-size=1280,900", "about:blank",
 ], { stdio: "ignore" });
 
 async function wsUrl() {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 160; i++) {
     try {
       const r = await fetch(`http://127.0.0.1:${PORT}/json/list`);
       const t = (await r.json()).find(x => x.type === "page");

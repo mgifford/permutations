@@ -54,6 +54,9 @@ The pattern:
 5. Merge once reviewed. After merge, run `npm run live` deliberately — it is the only check that
    scans what is actually deployed.
 
+CI runs the same suite on pushes to `main` and pull requests through
+`.github/workflows/verify.yml`.
+
 The single exception is an emergency fix to a live accessibility failure, where the choice is
 between an unreviewed fix and a broken public page. Land it directly, then say so in the commit
 message and record it in the `ACCESSIBILITY.md` change log.
@@ -115,6 +118,11 @@ CSS and vanilla JavaScript can solve.
 
 No analytics. No fonts fetched remotely. No images fetched remotely. No tracking of any kind.
 
+Both HTML files carry the same marked `RELIABILITY CORE` block for the pure reliability arithmetic.
+Keep the two blocks byte-for-byte identical. Do not add a build step to generate them; the
+`arithmetic-check.mjs` harness fails if they drift. `JOURNEY_STEPS = 30` is the single code source
+for the 30-step baseline; page one's eight-step running example is the labelled exception.
+
 ### 2.6 The maths is load-bearing — do not "simplify" it
 
 Several values are the result of deliberate, reasoned decisions. Changing them silently changes
@@ -132,6 +140,11 @@ the conclusion. Read the code comments before altering any of:
   error) is separate from the weighted random draws in the simulation. With unequal weights the
   expected count matches, but the chance of at least one error is slightly different. Never present
   a simulated average as the published arithmetic.
+- The **reliability core** functions in the marked inline block are the single implementation of
+  the arithmetic. Keep the `-Math.expm1(n * Math.log1p(-p))` form for precision near zero, validate
+  input types and ranges instead of coercing or clamping, reject invalid shared counts, and return
+  `null` for the inverse at zero steps. Never reintroduce `Math.pow(1 - p, n)` as a replacement
+  formula.
 - The **two orthogonal axes**: a WCAG failure is not necessarily a wall (low contrast hurts, it
   does not stop anyone), and a wall is not necessarily a WCAG failure (a phone-only channel
   violates no success criterion).
@@ -246,11 +259,13 @@ node deck-check.mjs                                     # npm run deck
 - `calib.mjs` — confirms the quality, difficulty and pinning controls behave.
 - `page-one.mjs` — page-one reveal mechanics, content, and the running example's arithmetic.
 - `arithmetic-check.mjs` — recomputes the fixed baseline, 1 % to 30 % bounds, correlated-block
-  case and shared-element arithmetic, and asserts both pages print the same figures.
+  case and shared-element arithmetic, checks that both pages carry identical reliability-core
+  blocks, tests invalid inputs, precision near zero, the zero-step inverse and round trips, and
+  asserts both pages print the same figures.
 - `claims-check.mjs` — asserts withdrawn claims are absent and the revised claims are present in
   both pages and the documentation. It is the regression guard for the Phase 0 withdrawal.
 - `layout-check.mjs` — **real browser.** Asserts measured geometry for the page-one reveal. Requires
-  Chrome/Chromium (override with `CHROME_BIN`); skips cleanly if absent.
+  Chrome/Chromium (override with `CHROME_BIN`); skips locally if absent, fails when `CI` is set.
 - `nojs-check.mjs` — **real browser.** Disables script execution and asserts that all six page-one
   beats are rendered, the placeholder and JavaScript-only running example are hidden, and page
   two's arithmetic and scenario tables are readable. Catches a `hidden` attribute that CSS only
@@ -263,11 +278,12 @@ node deck-check.mjs                                     # npm run deck
   the example's most counter-intuitive fact is that the chance rises on steps that pass, and the
   header alone did not show that without scrolling back.
 - `shared-element-check.mjs` — reads **both** artefacts and asserts they agree: the page-one
-  comparison table must print the figures `computeSharedElementModel` in page two actually
-  derives, the published 30-step figure must still be 26.03 %, the bounds include 1 % and 30 %, and
-  the withdrawn 100 % reading must not reappear. It exists because the page prints a number whose
-  derivation lives in another file, and a page that prints a figure its own model no longer
-  produces is the precise failure this repository warns about.
+  comparison table must print the figures `sharedElementModel` in the reliability core actually
+  derives, the published 30-step figure must still be 26.03 %, shared counts 0, 1, 10 and 30 are
+  checked, the bounds include 1 % and 30 %, and the withdrawn 100 % reading must not reappear.
+  It exists because the page prints a number whose derivation lives in another file, and a page
+  that prints a figure its own model no longer produces is the precise failure this repository
+  warns about.
 - `spoon-pool-check.mjs` — asserts the shown spoon pool is the enforced one, that the fixed
   arithmetic is untouched by it, and that the "gave up" ending is **reachable**. It exists because
   the pool was 100 against a mean draw of 1.8, so exhaustion could not be reached at all and the
@@ -354,7 +370,8 @@ harness was green.
 
 Whenever a change depends on **layout, geometry, stacking, overflow, or visibility as rendered**,
 assert it in `layout-check.mjs` or `run-example-check.mjs`, not in jsdom. These are skipped
-gracefully when no Chrome binary is present, so a machine without one still runs the rest.
+gracefully when no Chrome binary is present locally, so a machine without one still runs the rest.
+When `CI` is set, a missing Chrome binary is a failure, not a skip.
 
 **Two more lessons from the same family, learned later:**
 
@@ -366,6 +383,11 @@ gracefully when no Chrome binary is present, so a machine without one still runs
   `white-space:pre` set a ~404 px min-content floor on every beat row inside a 272 px grid at a
   360 px viewport. Compare each child's `getBoundingClientRect().right` against its container's
   `right`; do not ask whether the page scrolls.
+- **A horizontal scroller is a keyboard access question.** The formulas now wrap with
+  `white-space:pre-wrap` and `overflow-wrap:anywhere` rather than becoming scroll regions. Axe
+  flagged the old scroller under Linux font metrics. `layout-check.mjs` asserts that no formula
+  has internal horizontal overflow; do not reintroduce a formula scroller or add a tab stop to
+  every formula as a shortcut.
 - **Grid and flex items default to `min-width:auto`**, so one unbreakable descendant — a long
   token, a `<pre>`, a wide table, an SVG's intrinsic width — sets a floor on the whole track. If a
   column refuses to shrink, this is the first thing to check.

@@ -36,6 +36,10 @@ const CHROME_CANDIDATES = [
 
 const chromePath = CHROME_CANDIDATES.find(p => fs.existsSync(p));
 if (!chromePath) {
+  if (process.env.CI) {
+    console.error("ERROR: no Chrome/Chromium binary found in CI. Set CHROME_BIN.");
+    process.exit(1);
+  }
   console.log("SKIPPED: no Chrome/Chromium binary found.");
   console.log("Set CHROME_BIN to run the real-browser layout check.");
   process.exit(0);
@@ -49,7 +53,7 @@ const profile = fs.mkdtempSync(path.join(os.tmpdir(), "a11y-layout-"));
 const NO_SANDBOX = process.env.CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : [];
 
 const chrome = spawn(chromePath, [
-  "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check",
+  "--headless=new", "--disable-gpu", "--disable-dev-shm-usage", "--no-first-run", "--no-default-browser-check",
   ...NO_SANDBOX,
   `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`,
   `file://${PAGE}`,
@@ -58,7 +62,7 @@ const chrome = spawn(chromePath, [
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function waitForDevtools() {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 120; i++) {
     try {
       const r = await fetch(`http://127.0.0.1:${PORT}/json/version`);
       if (r.ok) return;
@@ -251,13 +255,16 @@ try {
      "the second cell stacks below the first at 360px");
 
   /* No beat may extend past the grid box, at any width.
-     This was broken for a long time and nothing noticed: .formula uses
+     This was broken for a long time and nothing noticed: .formula used
      white-space:pre, so a long formula's min-content width set a floor of
      ~404px on every beat row inside a 272px grid at 360px. The grid's
      overflow:hidden clipped it, so document scrollWidth never moved and the
-     page looked fine while the content was cut off. Width alone did not catch
-     it — the earlier assertion here only required the cells to be "wide".
-     Fit, not width, is what matters. */
+     page looked fine while the content was cut off. Formulas now wrap with
+     pre-wrap, so they also need no horizontal scroll region (the axe gate
+     caught a scrollable-region-focusable failure under Linux font metrics).
+     Width alone did not catch it — the earlier assertion here only required
+     the cells to be "wide". Fit, and no internal formula scroll, is what
+     matters. */
   const widths = [1280, 768, 480, 360, 320];
   for (const W of widths) {
     await send("Emulation.setDeviceMetricsOverride", {
@@ -270,14 +277,21 @@ try {
       var rows = [].slice.call(grid.querySelectorAll('.beatrow[data-beat]'));
       var worst = 0;
       rows.forEach(function(r){ worst = Math.max(worst, r.getBoundingClientRect().right); });
+      var formulas = [].slice.call(document.querySelectorAll('.formula'));
+      var formulaOverflow = Math.max.apply(null, formulas.map(function(f){
+        return Math.max(0, f.scrollWidth - f.clientWidth);
+      }).concat([0]));
       return { vw: window.innerWidth,
                docScroll: document.documentElement.scrollWidth,
-               past: Math.round(worst - gb.right) };
+               past: Math.round(worst - gb.right),
+               formulaOverflow: formulaOverflow };
     })()`);
     ok(fit.past <= 1,
        `at ${W}px no beat extends past the grid box (overflows by ${fit.past}px)`);
     ok(fit.docScroll <= fit.vw + 1,
        `at ${W}px the page does not scroll horizontally (${fit.docScroll} vs ${fit.vw})`);
+    ok(fit.formulaOverflow <= 1,
+       `at ${W}px formulas wrap instead of creating a horizontal scroll region (overflow ${fit.formulaOverflow}px)`);
   }
   await send("Emulation.clearDeviceMetricsOverride");
 

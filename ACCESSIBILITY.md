@@ -135,7 +135,7 @@ scanner knows how to check is broken. It would not establish that the argument i
 
 | Artefact | Automated | Keyboard | Zoom / reflow | Contrast | Screen reader | Status |
 |---|---|---|---|---|---|---|
-| `index.html` | **axe-core 4.14, 0 violations** (critical/serious; scanned as loaded, with all beats revealed, and **with the slide deck open**) | Partially — `details`/`summary` and button activation driven in jsdom (`page-one.mjs`) and in real Chrome (`layout-check.mjs`, `run-example-check.mjs`, `risk-line-check.mjs`, `deck-check.mjs`); the deployed page is scanned by `live-check.mjs` | Partially — no beat overflows the grid at 1280/768/480/360/**320** px in real Chrome (`layout-check.mjs`); 200 % zoom **not tested** | Not tested manually | **Not tested** | No claim. Two defects found and fixed: a serious `scrollable-region-focusable` violation on the **deployed** page with the deck open (scrolling slide surface not keyboard-reachable), and an unbreakable `.formula` forcing every beat row 133 px past the grid box at 360 px (clipped, so invisible). Both now guarded. The running example's chance-of-meeting-an-error reading is stated in every step entry as text, so it is never colour-only. The shared-element table uses `<caption>`, `scope="col"` and `scope="row"` |
+| `index.html` | **axe-core 4.14, 0 violations** (critical/serious; scanned as loaded, with all beats revealed, and **with the slide deck open**) | Partially — `details`/`summary` and button activation driven in jsdom (`page-one.mjs`) and in real Chrome (`layout-check.mjs`, `run-example-check.mjs`, `risk-line-check.mjs`, `deck-check.mjs`); the deployed page is scanned by `live-check.mjs` | Partially — no beat overflows the grid at 1280/768/480/360/**320** px in real Chrome (`layout-check.mjs`), and formulas wrap instead of creating an internal horizontal scroller; 200 % zoom **not tested** | Not tested manually | **Not tested** | No claim. Two defects found and fixed: a serious `scrollable-region-focusable` violation on the **deployed** page with the deck open (scrolling slide surface not keyboard-reachable), and an unbreakable `.formula` forcing every beat row 133 px past the grid box at 360 px (clipped, so invisible). Formulas now use `white-space:pre-wrap`; layout-check asserts no internal formula scroll. The running example's chance-of-meeting-an-error reading is stated in every step entry as text, so it is never colour-only. The shared-element table uses `<caption>`, `scope="col"` and `scope="row"` |
 | `cumulative-accessibility-risk-simulator.html` | **axe-core 4.14, 0 violations** (critical/serious; scanned as loaded and with the arithmetic and scenario tables present) | Partially — programmatic activation of controls in jsdom (`verify.mjs`) | **Not tested** | Not tested manually | **Not tested** | No claim |
 
 The automated results above are produced by `.verify/a11y-gate.mjs`. **They are evidence, not a
@@ -377,7 +377,7 @@ single tool or score establishes conformance.
 | `.verify/verify.mjs` | jsdom | Functional assertion, not WCAG | 250 illustrative runs + page-two static arithmetic checks + absence of withdrawn claims | Manual | Maintainer |
 | `.verify/calib.mjs` | jsdom | Functional assertion, not WCAG | Quality, difficulty, persona-pinning controls | Manual | Maintainer |
 | `.verify/page-one.mjs` | jsdom | Functional assertion, not WCAG | Page-one reveal mechanics and content | Manual | Maintainer |
-| `.verify/arithmetic-check.mjs` | Node | Functional assertion, not WCAG | Fixed baseline, bounds and shared-element arithmetic | Manual | Maintainer |
+| `.verify/arithmetic-check.mjs` | Node | Functional assertion, not WCAG | Reliability-core block sync, unit tests, validation, precision, inverse targets and displayed arithmetic | Manual | Maintainer |
 | `.verify/claims-check.mjs` | Node | Functional assertion, not WCAG | Withdrawn claims absent and revised claims present in both pages and docs | Manual | Maintainer |
 | `.verify/readability.mjs` | Node | Content limits, not WCAG | Beat word counts, sentence length and reading grade | Manual | Maintainer |
 | `.verify/layout-check.mjs` | Chrome | Geometry assertion, not WCAG | Page-one layout geometry | Manual | Maintainer |
@@ -389,6 +389,7 @@ single tool or score establishes conformance.
 | `.verify/spoon-pool-check.mjs` | Node | Functional assertion, not WCAG | Shown spoon pool matches the enforced value | Manual | Maintainer |
 | `.verify/reflow-check.mjs` | Chrome | Geometry assertion, not WCAG | Page two at 13 widths, 320 to 1280 px | Manual | Maintainer |
 | `.verify/live-check.mjs` | Chrome + axe-core | Deployed-site scan, not a conformance claim | Deployed site, all states | Deliberate after push | Maintainer |
+| `.github/workflows/verify.yml` | GitHub Actions, Ubuntu, Node 22 | Runs `npm ci` and `npm run all`; missing Chrome fails when `CI` is set | Both pages and all harnesses | Push to `main` and pull requests | Maintainer |
 
 > [!WARNING]
 > **The `.verify/` harnesses are not accessibility tests.** They assert that the pages run and
@@ -396,9 +397,10 @@ single tool or score establishes conformance.
 > assistive-technology exposure, so a passing harness says nothing about accessibility. Any claim
 > to the contrary would be precisely the category error this project exists to criticise.
 
-An automated axe-core gate now exists (`.verify/a11y-gate.mjs`) and is part of `npm run all`. There
-is still no CI workflow running it automatically. The project argues that automated coverage is
-necessary and insufficient; the gate is evidence, not a conformance claim.
+An automated axe-core gate now exists (`.verify/a11y-gate.mjs`) and is part of `npm run all`.
+`.github/workflows/verify.yml` runs the suite in CI with `npm ci` and the committed lockfile. The
+project argues that automated coverage is necessary and insufficient; the gate is evidence, not a
+conformance claim.
 
 Automated checks must:
 
@@ -459,10 +461,11 @@ A change to either artefact is ready when:
 - no new interactive component lacks a keyboard path;
 - the pages remain self-contained (no build step, no external request).
 
-The automated accessibility gate is `.verify/a11y-gate.mjs`. It runs in `npm run all` but there is
-no CI workflow enforcing that the suite runs on every push. A change could therefore still be
-released with an accessibility regression if the local suite is skipped. That remains a known
-weakness and is recorded rather than hidden.
+The automated accessibility gate is `.verify/a11y-gate.mjs`. It runs in `npm run all`, and
+`.github/workflows/verify.yml` runs that suite on pushes to `main` and pull requests. The repository
+has no branch protection, so a failing run is visible but does not mechanically block a merge. A
+change could therefore still be released with an accessibility regression if a failing check is
+merged anyway. That remains a known weakness and is recorded rather than hidden.
 
 ### Exception record
 
@@ -546,7 +549,7 @@ this project, disclosing it *is* the point.
 |---|---|---|---|---|---|---|---|
 | No dark, high-contrast or forced-colour mode | Both artefacts, all tasks | Users who require forced colours or increased contrast (SC 1.4.3, 1.4.11, and user-preference needs) get the default light presentation. Content remains readable, but the preference is not honoured. | Use OS-level or browser high-contrast modes; content is already light-on-dark-capable in structure | Not yet filed | Maintainer | Unscheduled | 2026-10-20 |
 | No screen reader evaluation | Both artefacts, all tasks | Unknown — reading order, live-region announcement and table navigation are designed but unverified | None | Not yet filed | Maintainer | Unscheduled | 2026-10-20 |
-| Reflow at 320 CSS px — **found and fixed 2026-10-20** | `index.html` | **Resolved.** A beat row overflowed the grid by 133 px at 360 px and by 173 px at 320 px. Cause: `.formula` uses `white-space:pre`, so a long formula's min-content width set a floor on every row, and the grid's `overflow:hidden` clipped the result, so nothing looked wrong. Fixed with `min-width:0` on grid children; the formula scrolls instead of the column growing | Regression test in `layout-check.mjs` asserts fit at 1280/768/480/360/320 px | Fixed, no issue filed | Maintainer | Done | 2026-10-20 |
+| Reflow at 320 CSS px — **found and fixed 2026-10-20; formulas wrapped 2026-12-30** | `index.html` | **Resolved.** A beat row overflowed the grid by 133 px at 360 px and by 173 px at 320 px. Cause: `.formula` used `white-space:pre`, so a long formula's min-content width set a floor on every row, and the grid's `overflow:hidden` clipped the result. Fixed with `min-width:0` on grid children. On 2026-12-30 formulas also changed to `white-space:pre-wrap` so they create no horizontal scroll region (which axe flagged under Linux font metrics) and add no extra Tab stops | Regression test in `layout-check.mjs` asserts fit and no internal formula scroll at 1280/768/480/360/320 px | Fixed, no issue filed | Maintainer | Done | 2026-12-30 |
 | 200 % / 400 % browser zoom | Both artefacts | Unknown — measured at CSS pixel widths, not with browser zoom applied. These are not equivalent, because zoom also scales text and may trigger different wrapping | Browser zoom | Not yet filed | Maintainer | Unscheduled | 2026-10-20 |
 | Contrast ratios not measured | Both artefacts | Unknown — palette is believed compliant but unmeasured | None | Not yet filed | Maintainer | Unscheduled | 2026-10-20 |
 | The fixed-arithmetic tables are dense | `cumulative-accessibility-risk-simulator.html`, interpreting the bounds and hypothetical scenarios | On narrow viewports the tables scroll horizontally; some cell text is long | Horizontal scroll within `.table-scroll`; each table has a caption and row headers | Not yet filed | Maintainer | Unscheduled | 2026-12-30 |
@@ -659,6 +662,7 @@ Review this file:
 | 2026-10-20 | Spoon pool rescaled from 100 to 20 in the simulator | Measured: mean draw 1.8 of 100 across 600,000 journeys, exhaustion 0 %. `spoon-pool-check.mjs` added; the population model then in the file was verified unaffected (that model was later withdrawn on 2026-12-30) | Maintainer |
 | 2026-10-20 | Reflow failure fixed in `cumulative-accessibility-risk-simulator.html` | At 360 px the page scrolled sideways by 119 px. Root cause: a `<select>` intrinsic width floor propagating through `.setup-row` and `.grid-2`. Clean at 13 widths, 320–1280 px. `reflow-check.mjs` added | Maintainer |
 | 2026-12-30 | Phase 0 claims corrected: population-weighted model and catch-rate quotient withdrawn; headline restated as 26.03 % chance of meeting an error under stated assumptions; tool-coverage sources separated; no-JS beat fallback added | Issue #4 and #11. `arithmetic-check.mjs`, `claims-check.mjs` and `nojs-check.mjs` added; `popmodel.mjs` removed; browser harnesses accept `CHROME_NO_SANDBOX=1` for restricted environments. Human review and assistive-technology testing remain outstanding | Maintainer |
+| 2026-12-30 | Phase 1 reliability core extracted as one marked inline block in both pages; pure equal/unequal risk, conditional success, shared block, bounds and inverse-target functions with validation; CI workflow and lockfile added; formulas wrap instead of scrolling | Issue #5 and the formula finding in #11. `arithmetic-check.mjs` expanded into unit tests and block-sync checks; `layout-check.mjs` guards no internal formula scroll; CI uses `npm ci` and fails in CI when Chrome is missing; headless Chrome uses `--disable-dev-shm-usage` in CI. Human review, assistive-technology testing and browser zoom remain outstanding | Maintainer |
 
 ---
 
