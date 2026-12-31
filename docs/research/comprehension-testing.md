@@ -32,6 +32,9 @@ The review asks whether a reader can explain:
   recruit, simulate, invent or report participant feedback.
 - **Issue #9:** later technical and participant validation of the journey model. This protocol is
   about understanding the communication, not calibrating the probability model.
+- **Phase 5 journey protocol:** [`journey-validation-protocol.md`](journey-validation-protocol.md)
+  applies the same consent, compensation, access and privacy principles to controlled Goose tasks
+  and records technical and participant evidence separately.
 
 ## Participation and access
 

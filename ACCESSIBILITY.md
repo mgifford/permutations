@@ -377,6 +377,7 @@ single tool or score establishes conformance.
 | `.verify/verify.mjs` | jsdom | Functional assertion, not WCAG | 250 illustrative runs + page-two static arithmetic checks + absence of withdrawn claims | Manual | Maintainer |
 | `.verify/calib.mjs` | jsdom | Functional assertion, not WCAG | Quality, difficulty, persona-pinning controls | Manual | Maintainer |
 | `.verify/persona-check.mjs` | jsdom | Functional assertion, not WCAG | Curated persona scenarios, rare multiple permanent constraints, relatable temporary/situational examples, active-domain rates and narrative | Manual | Maintainer |
+| `.verify/goose-fixture-check.mjs` | Node | Fixture and arithmetic assertion, not WCAG | Pinned Goose snapshot, seven validation conditions, stable barrier IDs and illustrative predictions; explicitly no observed human outcomes | Manual | Maintainer |
 | `.verify/page-one.mjs` | jsdom | Functional assertion, not WCAG | Page-one reveal mechanics and content | Manual | Maintainer |
 | `.verify/arithmetic-check.mjs` | Node | Functional assertion, not WCAG | Reliability-core block sync, unit tests, validation, precision, inverse targets and displayed arithmetic | Manual | Maintainer |
 | `.verify/phase2-check.mjs` | jsdom + Node | Functional assertion, not WCAG | Overlap models, conditional completion, zero entrants, shared causes and the overlapping cohort fixture | Manual | Maintainer |
@@ -596,7 +597,7 @@ grounds that doing so would contradict its argument.
 | Critical tasks manually evaluated | Not aggregated | Rows in §9 with manual coverage recorded; no aggregate is published | §9 test inventory | 2026-12-30 | Maintainer |
 | Screen reader combinations evaluated | 0 | Distinct platform / browser / AT combinations with a dated result | §5 matrix | 2026-10-20 | Maintainer |
 | Automated accessibility checks configured | 1 | axe-core 4.14 in `.verify/a11y-gate.mjs`; fails on critical/serious; not a conformance claim | §9 automated checks | 2026-12-30 | Maintainer |
-| Harness assertions passing | 19 of 19 suites | `npm run all` in `.verify/` exiting clean (Chrome sandbox opt-in may be needed in restricted environments) | `cd .verify && npm run all` | 2026-12-31 | Maintainer |
+| Harness assertions passing | 20 of 20 suites | `npm run all` in `.verify/` exiting clean (Chrome sandbox opt-in may be needed in restricted environments) | `cd .verify && npm run all` | 2026-12-31 | Maintainer |
 
 > **Deliberately absent:** an "accessibility score" for this repository. Publishing one would
 > endorse exactly the practice the artefacts criticise. A reader wanting a summary should read
@@ -676,6 +677,7 @@ Review this file:
 | 2026-12-31 | Phase 4 branching fixture added: versioned journey format 1.0, bounded validation retry, optional evidence upload, authentication recovery, expiry, save/resume, submission/confirmation, stable seeded pairs and strict scenario export/restore | Issue #8. `phase4-check.mjs` added; `nojs-check.mjs` extended for the static route/pair tables. `verify.mjs` now exits non-zero on assertion failures, and `run-example-check.mjs` accepts either an early stop or a clean eight-step run. The original 30-step example remains. Human review, assistive-technology testing and browser zoom remain outstanding | Maintainer |
 | 2026-12-31 | Persona generation changed from independent four-axis draws to curated single and combined teaching situations | The change responds to maintainer review of an implausible four-condition persona. The teaching draw now includes one or two active constraints, favours single, temporary and situational examples, includes multiple permanent constraints rarely, and adds the new-parent presentation and senior head-cold examples. The unpinned nudge never adds a second permanent constraint. `persona-check.mjs` added; `phase3-check.mjs` now pins the motor domain for its fatigue-toggle test. The scenario weights are invented teaching choices, not prevalence estimates. Human review and assistive-technology testing remain outstanding | Maintainer |
 | 2026-12-31 | Phase 0B plain-language, numeracy and cognitive-accessibility review | Issue #17, related to #11 and #12. The opening now begins with a benefit-application example; lesson and simulator labels use everyday language; approximate quantities precede exact figures; calculations and evidence are progressively disclosed; readability verification covers both pages, controls, captions and representative generated/error states and separates hard limits from advisory diagnostics; `docs/content/plain-language-review.md` and `docs/research/comprehension-testing.md` added. Human comprehension testing and expert accessibility evaluation remain outstanding | Maintainer |
+| 2026-12-31 | Phase 5 journey-validation protocol and Goose fixture checks added | Issue #9. Pinned Record a Goose Sighting commit `7f78923ec5c593bf96dbe1d16519850295bafabd`; seven comparable conditions specified with stable barrier IDs and explicit fixture gaps; Chrome 159/macOS 27.3 technical checks recorded with axe results and a keyboard Tab observation; the Enter-on-radio alternative was not reproduced and is marked contested; `goose-fixture-check.mjs` added and the deterministic suite is 20 suites. No participant research was conducted; human validation remains outstanding | Maintainer |
 
 ---
 
@@ -724,6 +726,12 @@ local testing), [#12](https://github.com/mgifford/permutations/issues/12) (peopl
 as paid experts and wording reviewers) and
 [#17](https://github.com/mgifford/permutations/issues/17) (plain language, numeracy and cognitive
 accessibility).
+
+The separate Phase 5 protocol in `docs/research/journey-validation-protocol.md` coordinates with
+issue #12 and the comprehension protocol. It defines a voluntary, compensated participant session
+for comparing seven controlled Goose journey conditions. Its technical checks are recorded in
+`docs/research/goose-technical-checks.md`, and its discrepancy log in
+`docs/research/goose-discrepancy-log.md`. No participant sessions have been conducted.
 
 ### Limits
 

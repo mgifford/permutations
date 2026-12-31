@@ -113,6 +113,25 @@ Issue #17 reviewed plain language, numeracy and cognitive accessibility across b
   issues. `docs/research/comprehension-testing.md` is a protocol only: no participants, findings or
   claims of understanding exist yet.
 
+### What changed in Phase 5
+
+Issue #9 asks the project to compare journey predictions with controlled tasks in
+[Record a Goose Sighting](https://github.com/mgifford/record-a-goose-sighting), while keeping
+technical checks separate from participant evidence.
+
+- The protocol pins Goose commit `7f78923ec5c593bf96dbe1d16519850295bafabd` and defines seven
+  comparable conditions: clean baseline, one blocker, five recoverable barriers, one repeated five
+  times, five distinct barriers, accessible alternative and shortened route.
+- The conditions name stable Goose barrier IDs and predictions from the project’s illustrative
+  assumptions. Missing controlled fixtures are recorded as missing, not treated as available.
+- A 2026-12-31 Chrome 159 technical run records axe results for the six JRN-001 routes, the
+  `tabindex="-1"` keyboard blocker and a Tab walk that did not reach Continue.
+- The suggested Enter-on-radio alternative did not reproduce in Chrome 159 and is marked contested.
+- No participant sessions have been run. All observed human outcome fields remain blank, and
+  issue #9 stays open.
+- `.verify/goose-fixture-check.mjs` validates the pinned snapshot, the seven condition definitions,
+  the stable barrier IDs and the illustrative arithmetic. It does not claim human validation.
+
 ---
 
 ## What is in this repository
@@ -127,6 +146,9 @@ Issue #17 reviewed plain language, numeracy and cognitive accessibility across b
 | [RESOURCES.md](RESOURCES.md) | Sources, standards references, prior art, and the withdrawal record behind the claims. |
 | [docs/content/plain-language-review.md](docs/content/plain-language-review.md) | Phase 0B editorial audit, before/after decisions, and unresolved wording or model issues. |
 | [docs/research/comprehension-testing.md](docs/research/comprehension-testing.md) | Protocol for voluntary, compensated comprehension testing with participants. No findings yet. |
+| [docs/research/journey-validation-protocol.md](docs/research/journey-validation-protocol.md) | Phase 5 protocol for comparing journey predictions with Record a Goose Sighting fixtures. |
+| [docs/research/goose-technical-checks.md](docs/research/goose-technical-checks.md) | Pinned Goose technical checks, browser versions and fixture gaps. No human outcomes. |
+| [docs/research/goose-discrepancy-log.md](docs/research/goose-discrepancy-log.md) | Predicted-versus-observed comparison template and current technical discrepancies. |
 | [.verify/](.verify/) | Node + jsdom and real-browser harnesses asserting the pages, the arithmetic and the absence of withdrawn claims. |
 
 Both HTML files are **self-contained**: no build step, no external requests, no server, no
@@ -364,6 +386,7 @@ Individually:
 node --expose-gc --max-old-space-size=3000 verify.mjs   # 250 illustrative runs + page-two static arithmetic checks
 node calib.mjs                                          # quality / difficulty / pinning controls
 node persona-check.mjs                                  # curated persona scenarios and active-domain rates
+node goose-fixture-check.mjs                            # pinned Goose snapshot and seven validation conditions
 node page-one.mjs                                       # page-one reveal mechanics and content
 node arithmetic-check.mjs                               # fixed baseline, bounds, shared-element arithmetic
 node phase2-check.mjs                                   # conditional completion, overlap and cohort fixture

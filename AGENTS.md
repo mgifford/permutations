@@ -252,6 +252,7 @@ Individually, if you need to isolate a failure:
 node --expose-gc --max-old-space-size=3000 verify.mjs   # or: npm run verify
 node calib.mjs                                          # npm run calib
 node persona-check.mjs                                  # npm run persona
+node goose-fixture-check.mjs                            # npm run goose-fixture
 node page-one.mjs                                       # npm run page-one
 node arithmetic-check.mjs                               # npm run arithmetic
 node phase2-check.mjs                                   # npm run phase2
@@ -270,6 +271,9 @@ node deck-check.mjs                                     # npm run deck
 - `persona-check.mjs` — tests the curated single and combined persona scenarios, rare multiple
   permanent constraints, relatable temporary and situational examples, active-domain-only rates
   and narrative, manual overrides, and the non-permanent unpinned nudge.
+- `goose-fixture-check.mjs` — validates the pinned Record a Goose Sighting snapshot, the seven
+  controlled validation conditions in `docs/research/goose-conditions.json`, their stable barrier
+  IDs, the illustrative arithmetic and the explicit absence of observed human outcomes.
 - `page-one.mjs` — page-one reveal mechanics, content, and the running example's arithmetic.
 - `arithmetic-check.mjs` — recomputes the fixed baseline, 1 % to 30 % bounds, correlated-block
   case and shared-element arithmetic, checks that both pages carry identical reliability-core
