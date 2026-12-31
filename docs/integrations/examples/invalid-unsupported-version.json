@@ -1,0 +1,373 @@
+{
+  "schemaVersion": "permutations-journey-evidence/2",
+  "documentId": "DSL-ACCORDION-001",
+  "journey": {
+    "id": "DSL-JOURNEY-ACCORDION-001",
+    "title": "Design System Lab accordion icon comparison",
+    "version": "1.0.0",
+    "objective": "Compare the shared accordion disclosure before and after the icon remediation.",
+    "entryPoint": "https://mgifford.github.io/design-system-lab/compare.html?component=accordion",
+    "requiredInformation": [
+      "Use the accordion comparison fixture",
+      "Read the visible button state and icon",
+      "Do not treat an automated scan as task completion"
+    ],
+    "alternativeRoutes": [
+      {
+        "id": "fixture-direct",
+        "description": "Open fixture/accordion-experiment.html directly for the themed accordion states."
+      }
+    ],
+    "provenanceId": "prov-pr12"
+  },
+  "steps": [
+    {
+      "id": "DSL-S01",
+      "order": 1,
+      "instruction": "Open the accordion comparison page.",
+      "expectedState": "The comparison page and the shared accordion component are available.",
+      "componentIds": [
+        "cmp-accordion"
+      ],
+      "provenanceId": "prov-pr12"
+    },
+    {
+      "id": "DSL-S02",
+      "order": 2,
+      "instruction": "Find the first collapsed accordion button and inspect its icon.",
+      "expectedState": "The button has the expected plus icon in the current theme.",
+      "componentIds": [
+        "cmp-accordion"
+      ],
+      "provenanceId": "prov-test"
+    },
+    {
+      "id": "DSL-S03",
+      "order": 3,
+      "instruction": "Press Enter to expand the accordion and inspect the icon and expanded state.",
+      "expectedState": "The panel expands, focus stays on the button, aria-expanded is true and a minus icon is shown.",
+      "componentIds": [
+        "cmp-accordion"
+      ],
+      "provenanceId": "prov-test"
+    },
+    {
+      "id": "DSL-S04",
+      "order": 4,
+      "instruction": "Press Space to collapse the accordion and inspect the icon and focus.",
+      "expectedState": "The panel collapses, focus stays on the button, aria-expanded is false and the plus icon returns.",
+      "componentIds": [
+        "cmp-accordion"
+      ],
+      "provenanceId": "prov-test"
+    },
+    {
+      "id": "DSL-S05",
+      "order": 5,
+      "instruction": "Review residual manual, cross-browser and assistive-technology checks.",
+      "expectedState": "The scope and limits of the automatic evidence are visible; no human task outcome is inferred.",
+      "componentIds": [
+        "cmp-accordion"
+      ],
+      "provenanceId": "prov-pr12"
+    }
+  ],
+  "components": [
+    {
+      "id": "cmp-accordion",
+      "name": "Accordion disclosure (USWDS 3.14.0 with laboratory theme)",
+      "version": "3.14.0+design-system-lab-theme",
+      "source": "USWDS 3.14.0 and design-system-lab fixture styles",
+      "shared": true,
+      "usedByStepIds": [
+        "DSL-S01",
+        "DSL-S02",
+        "DSL-S03",
+        "DSL-S04",
+        "DSL-S05"
+      ],
+      "provenanceId": "prov-pr12"
+    }
+  ],
+  "defects": [
+    {
+      "id": "DEF-DSL-ACCORDION-ICON",
+      "title": "Accordion plus and minus icon missing in the laboratory theme",
+      "description": "The prototype kept USWDS icon padding but erased its background image, so the shared accordion disclosure lost the plus and minus state cue.",
+      "category": "visual-affordance",
+      "rootCause": "Shared disclosure CSS overrode the background image instead of using background-color; dark-mode icons needed the bundled white SVGs.",
+      "provenanceId": "prov-pr12"
+    },
+    {
+      "id": "DEF-DSL-ACCORDION-RESIDUAL",
+      "title": "Residual verification gap for the accordion remediation",
+      "description": "The focused browser test does not cover every browser, manual review or assistive-technology session.",
+      "category": "verification-gap",
+      "rootCause": "PR #12 ran focused Playwright icon checks and reported that full build, suite, Firefox, WebKit, MCP, Guidepup and human assistive-technology checks were not run.",
+      "provenanceId": "prov-pr12"
+    }
+  ],
+  "occurrences": [
+    {
+      "id": "OCC-DSL-BEFORE-S02",
+      "defectId": "DEF-DSL-ACCORDION-ICON",
+      "stepId": "DSL-S02",
+      "componentId": "cmp-accordion",
+      "runId": "before",
+      "testingContextId": "CTX-DSL-FOCUSED",
+      "tool": {
+        "name": "Playwright icon assertion",
+        "version": "Playwright 1.64.1 / Chromium 158.0.8127.0",
+        "ruleId": "accordion-icons.spec.mjs"
+      },
+      "outcome": "reported-failure",
+      "sourceOutcome": "first new assertion failed: no background image",
+      "manualReviewStatus": null,
+      "notes": "The original CSS failed the new icon assertion in PR #12. The PR reports this on the modified prototype.",
+      "provenanceId": "prov-pr12",
+      "rawEvidenceRef": "PR #12 verification section"
+    },
+    {
+      "id": "OCC-DSL-BEFORE-S03",
+      "defectId": "DEF-DSL-ACCORDION-ICON",
+      "stepId": "DSL-S03",
+      "componentId": "cmp-accordion",
+      "runId": "before",
+      "testingContextId": "CTX-DSL-FOCUSED",
+      "tool": {
+        "name": "Playwright icon assertion",
+        "version": "Playwright 1.64.1 / Chromium 158.0.8127.0",
+        "ruleId": "accordion-icons.spec.mjs"
+      },
+      "outcome": "reported-failure",
+      "sourceOutcome": "icon state assertion failed before the fix",
+      "manualReviewStatus": null,
+      "notes": "The before run is grouped under the same root defect as the other affected accordion steps.",
+      "provenanceId": "prov-pr12",
+      "rawEvidenceRef": "PR #12 verification section"
+    },
+    {
+      "id": "OCC-DSL-BEFORE-S04",
+      "defectId": "DEF-DSL-ACCORDION-ICON",
+      "stepId": "DSL-S04",
+      "componentId": "cmp-accordion",
+      "runId": "before",
+      "testingContextId": "CTX-DSL-FOCUSED",
+      "tool": {
+        "name": "Playwright icon assertion",
+        "version": "Playwright 1.64.1 / Chromium 158.0.8127.0",
+        "ruleId": "accordion-icons.spec.mjs"
+      },
+      "outcome": "reported-failure",
+      "sourceOutcome": "icon state assertion failed before the fix",
+      "manualReviewStatus": null,
+      "notes": "One root defect has three before encounters; the encounters are retained.",
+      "provenanceId": "prov-pr12",
+      "rawEvidenceRef": "PR #12 verification section"
+    },
+    {
+      "id": "OCC-DSL-AFTER-S02",
+      "defectId": "DEF-DSL-ACCORDION-ICON",
+      "stepId": "DSL-S02",
+      "componentId": "cmp-accordion",
+      "runId": "after",
+      "testingContextId": "CTX-DSL-FOCUSED",
+      "tool": {
+        "name": "Playwright icon assertion",
+        "version": "Playwright 1.64.1 / Chromium 158.0.8127.0",
+        "ruleId": "accordion-icons.spec.mjs"
+      },
+      "outcome": "reported-pass",
+      "sourceOutcome": "all four icon cases passed after the fix",
+      "manualReviewStatus": null,
+      "notes": "The after run checks the filename of the decoded SVG before and after Enter and Space, including hover.",
+      "provenanceId": "prov-test",
+      "rawEvidenceRef": "tests/browser/accordion-icons.spec.mjs"
+    },
+    {
+      "id": "OCC-DSL-AFTER-S03",
+      "defectId": "DEF-DSL-ACCORDION-ICON",
+      "stepId": "DSL-S03",
+      "componentId": "cmp-accordion",
+      "runId": "after",
+      "testingContextId": "CTX-DSL-FOCUSED",
+      "tool": {
+        "name": "Playwright icon assertion",
+        "version": "Playwright 1.64.1 / Chromium 158.0.8127.0",
+        "ruleId": "accordion-icons.spec.mjs"
+      },
+      "outcome": "reported-pass",
+      "sourceOutcome": "icon and aria-expanded checks passed after the fix",
+      "manualReviewStatus": null,
+      "notes": "This is a reported-pass occurrence, not a measured human task outcome.",
+      "provenanceId": "prov-test",
+      "rawEvidenceRef": "tests/browser/accordion-icons.spec.mjs"
+    },
+    {
+      "id": "OCC-DSL-AFTER-S04",
+      "defectId": "DEF-DSL-ACCORDION-ICON",
+      "stepId": "DSL-S04",
+      "componentId": "cmp-accordion",
+      "runId": "after",
+      "testingContextId": "CTX-DSL-FOCUSED",
+      "tool": {
+        "name": "Playwright icon assertion",
+        "version": "Playwright 1.64.1 / Chromium 158.0.8127.0",
+        "ruleId": "accordion-icons.spec.mjs"
+      },
+      "outcome": "reported-pass",
+      "sourceOutcome": "icon and focus-return checks passed after the fix",
+      "manualReviewStatus": null,
+      "notes": "The passing scan does not establish task completion for any person.",
+      "provenanceId": "prov-test",
+      "rawEvidenceRef": "tests/browser/accordion-icons.spec.mjs"
+    },
+    {
+      "id": "OCC-DSL-AFTER-S05-MANUAL",
+      "defectId": "DEF-DSL-ACCORDION-RESIDUAL",
+      "stepId": "DSL-S05",
+      "componentId": "cmp-accordion",
+      "runId": "after",
+      "testingContextId": "CTX-DSL-FOCUSED",
+      "tool": {
+        "name": "manual review status",
+        "version": null,
+        "ruleId": null
+      },
+      "outcome": "manual-review",
+      "sourceOutcome": "manual review pending",
+      "manualReviewStatus": "pending",
+      "notes": "PR #12 says pending human review. No human review was completed in this pilot.",
+      "provenanceId": "prov-pr12",
+      "rawEvidenceRef": "PR #12 verification section"
+    },
+    {
+      "id": "OCC-DSL-AFTER-S05-UNTESTED",
+      "defectId": "DEF-DSL-ACCORDION-RESIDUAL",
+      "stepId": "DSL-S05",
+      "componentId": "cmp-accordion",
+      "runId": "after",
+      "testingContextId": "CTX-DSL-FOCUSED",
+      "tool": {
+        "name": "cross-browser and assistive-technology evidence",
+        "version": null,
+        "ruleId": null
+      },
+      "outcome": "untested",
+      "sourceOutcome": "not run locally",
+      "manualReviewStatus": null,
+      "notes": "Full build and suite, Firefox, WebKit, MCP, Guidepup and human assistive-technology checks were not run.",
+      "provenanceId": "prov-pr12",
+      "rawEvidenceRef": "PR #12 verification section"
+    }
+  ],
+  "testingContexts": [
+    {
+      "id": "CTX-DSL-FOCUSED",
+      "browser": {
+        "name": "Chromium via Playwright",
+        "version": "158.0.8127.0"
+      },
+      "os": "not recorded in PR #12",
+      "viewport": null,
+      "inputMethod": "keyboard Enter and Space; pointer hover",
+      "assistiveTechnology": {
+        "name": "none",
+        "version": null
+      },
+      "conditions": {
+        "colourScheme": "light, dark, system light and system dark cases",
+        "forcedColours": "not recorded in PR #12",
+        "reducedMotion": "not recorded in PR #12"
+      },
+      "capturedAt": null
+    }
+  ],
+  "runs": [
+    {
+      "id": "before",
+      "label": "Before remediation",
+      "description": "Original laboratory theme CSS; the new icon assertion failed because no background image was present.",
+      "provenanceIds": [
+        "prov-pr12"
+      ],
+      "taskOutcome": {
+        "status": "not-measured",
+        "denominator": null,
+        "independentCompletion": null,
+        "assistedCompletion": null,
+        "blocked": null,
+        "voluntaryAbandonment": null,
+        "unknown": null,
+        "notes": "No participant task outcome was measured. The records are automated icon assertions."
+      }
+    },
+    {
+      "id": "after",
+      "label": "After remediation",
+      "description": "PR #12 reports all four icon cases passed after the shared theme fix.",
+      "provenanceIds": [
+        "prov-pr12",
+        "prov-test"
+      ],
+      "taskOutcome": {
+        "status": "not-measured",
+        "denominator": null,
+        "independentCompletion": null,
+        "assistedCompletion": null,
+        "blocked": null,
+        "voluntaryAbandonment": null,
+        "unknown": null,
+        "notes": "A passing icon assertion is not a measured completion rate and does not establish WCAG conformance."
+      }
+    }
+  ],
+  "remediation": [
+    {
+      "id": "REM-DSL-ACCORDION-ICON",
+      "defectIds": [
+        "DEF-DSL-ACCORDION-ICON"
+      ],
+      "status": "remediated-pending-human-review",
+      "beforeRunId": "before",
+      "afterRunId": "after",
+      "description": "Use background-color on the shared disclosure rule. Use the bundled white SVGs only on accordion headings in explicit or system dark mode. USWDS retains control of positioning and forced colours.",
+      "evidenceProvenanceIds": [
+        "prov-pr12",
+        "prov-test"
+      ],
+      "residualRisks": [
+        "Manual human review was pending in PR #12.",
+        "Full build and suite, Firefox, WebKit, MCP, Guidepup and human assistive-technology checks were not run.",
+        "Forced-colours and native screen-reader behaviour were not evaluated for this pilot.",
+        "Passing automated icon assertions do not establish task completion or WCAG conformance."
+      ]
+    }
+  ],
+  "provenance": [
+    {
+      "id": "prov-pr12",
+      "type": "pull-request",
+      "uri": "https://github.com/mgifford/design-system-lab/pull/12",
+      "title": "Restore accordion plus and minus icons in the lab theme",
+      "retrievedAt": "2026-12-31",
+      "commit": "e68aad73e7e9c2f4f3f62ae797e6f27afe477cb2",
+      "notes": "PR body is the source for the before/after description and the stated verification limits."
+    },
+    {
+      "id": "prov-test",
+      "type": "repository",
+      "uri": "https://github.com/mgifford/design-system-lab/blob/e68aad73e7e9c2f4f3f62ae797e6f27afe477cb2/tests/browser/accordion-icons.spec.mjs",
+      "title": "Accordion icon browser test",
+      "retrievedAt": "2026-12-31",
+      "commit": "e68aad73e7e9c2f4f3f62ae797e6f27afe477cb2",
+      "notes": "Test decodes the SVG and checks the filename before and after Enter and Space, including hover."
+    }
+  ],
+  "validationLimits": [
+    "Phase 5 human validation is outstanding. Most controlled journey fixtures are missing, participant sessions have not run, and no completion outcome is measured here.",
+    "The PR #12 evidence is automated icon checking in one focused browser context. It is not a human task outcome, not a full accessibility evaluation and not a WCAG conformance claim.",
+    "Manual review, full build and suite, Firefox, WebKit, MCP, Guidepup and human assistive-technology checks were not run.",
+    "A passing scan does not imply that a person can complete a task."
+  ]
+}

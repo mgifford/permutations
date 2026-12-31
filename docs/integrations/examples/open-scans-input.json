@@ -1,0 +1,185 @@
+{
+  "schemaVersion": "a11y-observation/1",
+  "generatedAt": "2026-12-31T12:00:00.000Z",
+  "issueNumber": 0,
+  "scanTitle": "Synthetic offline import example",
+  "scan": {
+    "scannedAt": "2026-12-31T11:55:00.000Z",
+    "scanContext": {
+      "viewport": { "width": 1280, "height": 800 },
+      "viewportPreset": "desktop",
+      "colorScheme": "light",
+      "browser": "chromium"
+    },
+    "enginesRequested": ["axe", "alfa"],
+    "engineVersions": { "axe": "4.14.0", "alfa": "0.84.2" }
+  },
+  "documents": [],
+  "observations": [
+    {
+      "schemaVersion": "a11y-observation/1",
+      "observationId": "OS-OBS-0001",
+      "engine": {
+        "name": "axe",
+        "version": "4.14.0",
+        "ruleId": "color-contrast",
+        "originalOutcome": "failed",
+        "originalMessage": "Elements must meet minimum color contrast ratio thresholds"
+      },
+      "outcome": "failed",
+      "url": "https://example.gov/apply",
+      "testContext": {
+        "browser": "chromium",
+        "viewport": { "width": 1280, "height": 800 },
+        "colorScheme": "light"
+      },
+      "target": {
+        "nativeLocator": "#site-header a",
+        "locatorType": "css",
+        "matchedElements": 1
+      },
+      "fingerprints": {
+        "occurrence": { "displayId": "A11Y-OCC-HEADER-0001" },
+        "pattern": { "displayId": "A11Y-PAT-HEADERCONTRAST" }
+      },
+      "executionStatus": "executed",
+      "rawEvidenceRef": "report.json#/results/0/axe/failures/0"
+    },
+    {
+      "schemaVersion": "a11y-observation/1",
+      "observationId": "OS-OBS-0002",
+      "engine": {
+        "name": "axe",
+        "version": "4.14.0",
+        "ruleId": "color-contrast",
+        "originalOutcome": "failed",
+        "originalMessage": "Elements must meet minimum color contrast ratio thresholds"
+      },
+      "outcome": "failed",
+      "url": "https://example.gov/apply/details",
+      "testContext": {
+        "browser": "chromium",
+        "viewport": { "width": 1280, "height": 800 },
+        "colorScheme": "light"
+      },
+      "target": {
+        "nativeLocator": "#site-header a",
+        "locatorType": "css",
+        "matchedElements": 1
+      },
+      "fingerprints": {
+        "occurrence": { "displayId": "A11Y-OCC-HEADER-0002" },
+        "pattern": { "displayId": "A11Y-PAT-HEADERCONTRAST" }
+      },
+      "executionStatus": "executed",
+      "rawEvidenceRef": "report.json#/results/1/axe/failures/0"
+    },
+    {
+      "schemaVersion": "a11y-observation/1",
+      "observationId": "OS-OBS-0003",
+      "engine": {
+        "name": "alfa",
+        "version": "0.84.2",
+        "ruleId": "https://act-rules.github.io/rules/97a4e1",
+        "originalOutcome": "cantTell",
+        "originalMessage": "Button has non-empty accessible name"
+      },
+      "outcome": "cantTell",
+      "url": "https://example.gov/apply/upload",
+      "testContext": {
+        "browser": "chromium",
+        "viewport": { "width": 1280, "height": 800 },
+        "colorScheme": "light"
+      },
+      "target": {
+        "nativeLocator": "button[data-upload]",
+        "locatorType": "css",
+        "matchedElements": 1
+      },
+      "fingerprints": {
+        "occurrence": { "displayId": "A11Y-OCC-UPLOAD-0001" },
+        "pattern": { "displayId": "A11Y-PAT-UPLOADNAME" }
+      },
+      "executionStatus": "executed",
+      "rawEvidenceRef": "report.json#/results/2/alfa/failures/0"
+    },
+    {
+      "schemaVersion": "a11y-observation/1",
+      "observationId": "OS-OBS-0004",
+      "engine": {
+        "name": "alfa",
+        "version": "0.84.2",
+        "ruleId": "https://act-rules.github.io/rules/97a4e1",
+        "originalOutcome": "cantTell",
+        "originalMessage": "Button has non-empty accessible name"
+      },
+      "outcome": "cantTell",
+      "url": "https://example.gov/apply/upload",
+      "testContext": {
+        "browser": "chromium",
+        "viewport": { "width": 1280, "height": 800 },
+        "colorScheme": "light"
+      },
+      "target": {
+        "nativeLocator": "button[data-upload]",
+        "locatorType": "css",
+        "matchedElements": 1
+      },
+      "fingerprints": {
+        "occurrence": { "displayId": "A11Y-OCC-UPLOAD-0002" },
+        "pattern": { "displayId": "A11Y-PAT-UPLOADNAME" }
+      },
+      "manualReview": { "status": "pending", "reviewer": null },
+      "executionStatus": "executed",
+      "rawEvidenceRef": "report.json#/results/2/alfa/failures/1"
+    },
+    {
+      "schemaVersion": "a11y-observation/1",
+      "observationId": "OS-OBS-0005",
+      "engine": {
+        "name": "axe",
+        "version": "4.14.0",
+        "ruleId": "focus-order-semantics",
+        "originalOutcome": null,
+        "originalMessage": null
+      },
+      "outcome": null,
+      "url": "https://example.gov/apply/review",
+      "testContext": {
+        "browser": "chromium",
+        "viewport": { "width": 1280, "height": 800 },
+        "colorScheme": "light"
+      },
+      "fingerprints": {
+        "occurrence": { "displayId": "A11Y-OCC-REVIEW-0001" },
+        "pattern": { "displayId": "A11Y-PAT-REVIEWFOCUS" }
+      },
+      "executionStatus": "skipped",
+      "rawEvidenceRef": null
+    },
+    {
+      "schemaVersion": "a11y-observation/1",
+      "observationId": "OS-OBS-0006",
+      "engine": {
+        "name": "axe",
+        "version": "4.14.0",
+        "ruleId": "focus-order-semantics",
+        "originalOutcome": null,
+        "originalMessage": null
+      },
+      "outcome": null,
+      "url": "https://example.gov/apply/review",
+      "testContext": {
+        "browser": "chromium",
+        "viewport": { "width": 1280, "height": 800 },
+        "colorScheme": "light"
+      },
+      "fingerprints": {
+        "occurrence": { "displayId": "A11Y-OCC-REVIEW-0002" },
+        "pattern": { "displayId": "A11Y-PAT-REVIEWFOCUS" }
+      },
+      "executionStatus": "failed",
+      "rawEvidenceRef": null
+    }
+  ]
+}
