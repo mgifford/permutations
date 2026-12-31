@@ -430,6 +430,19 @@ The project does not modify the Goose repository. The seven conditions in
 Goose fixtures. The 2026-12-31 technical checks record browser versions, route-level axe results
 and fixture gaps. They record no participant outcomes and no human validation.
 
+### 8.2 Phase 6 downstream evidence sources
+
+| Source | Version and licence | Use and limits |
+|---|---|---|
+| [Open Scans](https://github.com/mgifford/open-scans) | Commit `c5280f58788031d4912e6d138dc470a9d045f087`; AGPL-3.0 | Observation shape (`a11y-observation/1`) used by the offline importer. The import example is synthetic; no Open Scans code was modified. |
+| [Vital Core](https://github.com/mgifford/vital-core) | Commit `28b1c6138c18f41afe07bbed04dc20bc35fae715`; AGPL-3.0 | Target of the documented mapping only. No adapter is implemented. Its snapshot lacks per-page browser, OS, input, assistive-technology and task-outcome evidence, so those stay unknown. |
+| [Design System Lab PR #12](https://github.com/mgifford/design-system-lab/pull/12) | Commit `e68aad73e7e9c2f4f3f62ae797e6f27afe477cb2`; MIT | Shared accordion icon remediation example. Evidence is the PR's focused automated check and stated verification limits, not a participant study or conformance claim. |
+| [Drupal Core Lab](https://github.com/mgifford/drupal-core-lab) | Commit `1abcf0e160c5ef2c6c925cef08ab151e6081b56c`; GPL-3.0 | Related before/after evidence infrastructure; cited in downstream adoption instructions. No Drupal Core Lab file was changed. |
+
+The Phase 6 examples keep scan outcomes separate from measured task outcomes. They preserve
+unknown, untested and manual-review states. Phase 5 participant validation is outstanding, so none
+of these sources establishes that a person can complete a task.
+
 ---
 
 ## 9. Machine-readable and structured standards

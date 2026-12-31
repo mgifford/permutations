@@ -1,0 +1,16 @@
+{
+  "runId": "os-import",
+  "defaultProvenanceId": "prov-open-scans-input",
+  "urlToStepId": {
+    "https://example.gov/apply": "IMP-S01",
+    "https://example.gov/apply/details": "IMP-S02",
+    "https://example.gov/apply/upload": "IMP-S03",
+    "https://example.gov/apply/review": "IMP-S04"
+  },
+  "urlToComponentId": {
+    "https://example.gov/apply": "cmp-header",
+    "https://example.gov/apply/details": "cmp-header",
+    "https://example.gov/apply/upload": "cmp-upload",
+    "https://example.gov/apply/review": "cmp-form"
+  }
+}

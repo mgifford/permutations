@@ -132,6 +132,27 @@ technical checks separate from participant evidence.
 - `.verify/goose-fixture-check.mjs` validates the pinned snapshot, the seven condition definitions,
   the stable barrier IDs and the illustrative arithmetic. It does not claim human validation.
 
+### What changed in Phase 6
+
+Issue #10 asks for a pilot integrating journey evidence with scanners, design systems and
+procurement without converting scores into probabilities of exclusion.
+
+- Added the versioned `permutations-journey-evidence/1` JSON Schema and a local validator.
+- Added good and bad fixtures, including unsupported versions, missing provenance and unknown
+  outcomes.
+- Added an offline Open Scans observations importer. It deduplicates root defects by source pattern,
+  retains every encounter and preserves needs-review, manual-review, untested and unknown states.
+- Documented the equivalent Vital Core mapping without implementing an adapter.
+- Added a shared-component before/after example from Design System Lab PR #12: three before
+  failures, three after passes, pending human review and untested cross-browser and
+  assistive-technology work.
+- Added a procurement teaching exercise with a required task, alternative route, manual checks,
+  evidence expectations and a review rubric that keeps WCAG conformance separate from measured task
+  outcomes.
+- Added an accessible static HTML pilot and a Phase 6 harness. No downstream repository was modified.
+- Phase 5 human validation remains outstanding; no task-completion outcome is inferred from a
+  passing scan.
+
 ---
 
 ## What is in this repository
@@ -149,6 +170,7 @@ technical checks separate from participant evidence.
 | [docs/research/journey-validation-protocol.md](docs/research/journey-validation-protocol.md) | Phase 5 protocol for comparing journey predictions with Record a Goose Sighting fixtures. |
 | [docs/research/goose-technical-checks.md](docs/research/goose-technical-checks.md) | Pinned Goose technical checks, browser versions and fixture gaps. No human outcomes. |
 | [docs/research/goose-discrepancy-log.md](docs/research/goose-discrepancy-log.md) | Predicted-versus-observed comparison template and current technical discrepancies. |
+| [docs/integrations/README.md](docs/integrations/README.md) | Phase 6 journey-evidence schema, offline import examples, shared-component comparison and procurement exercise. |
 | [.verify/](.verify/) | Node + jsdom and real-browser harnesses asserting the pages, the arithmetic and the absence of withdrawn claims. |
 
 Both HTML files are **self-contained**: no build step, no external requests, no server, no
@@ -387,6 +409,7 @@ node --expose-gc --max-old-space-size=3000 verify.mjs   # 250 illustrative runs 
 node calib.mjs                                          # quality / difficulty / pinning controls
 node persona-check.mjs                                  # curated persona scenarios and active-domain rates
 node goose-fixture-check.mjs                            # pinned Goose snapshot and seven validation conditions
+node phase6-check.mjs                                   # journey-evidence schema, Open Scans import and integration examples
 node page-one.mjs                                       # page-one reveal mechanics and content
 node arithmetic-check.mjs                               # fixed baseline, bounds, shared-element arithmetic
 node phase2-check.mjs                                   # conditional completion, overlap and cohort fixture

@@ -1,0 +1,323 @@
+{
+  "schemaVersion": "permutations-journey-evidence/1",
+  "documentId": "IMP-OPEN-SCANS-001",
+  "journey": {
+    "id": "IMP-JRN-001",
+    "title": "Illustrative benefits application",
+    "version": "1.0.0",
+    "objective": "Submit a fictional benefit application and reach confirmation.",
+    "entryPoint": "https://example.gov/apply",
+    "requiredInformation": [
+      "Fictional name",
+      "Fictional income",
+      "Fictional proof of address"
+    ],
+    "alternativeRoutes": [
+      {
+        "id": "assisted",
+        "description": "Use a telephone or in-person assistance route."
+      }
+    ],
+    "provenanceId": "prov-fixture"
+  },
+  "steps": [
+    {
+      "id": "IMP-S01",
+      "order": 1,
+      "instruction": "Open the application start page.",
+      "expectedState": "The purpose of the application and the next action are clear.",
+      "componentIds": [
+        "cmp-header",
+        "cmp-form"
+      ],
+      "provenanceId": "prov-fixture"
+    },
+    {
+      "id": "IMP-S02",
+      "order": 2,
+      "instruction": "Enter fictional personal details.",
+      "expectedState": "Every field has a persistent label and the form can be submitted.",
+      "componentIds": [
+        "cmp-header",
+        "cmp-form"
+      ],
+      "provenanceId": "prov-fixture"
+    },
+    {
+      "id": "IMP-S03",
+      "order": 3,
+      "instruction": "Upload fictional supporting evidence.",
+      "expectedState": "The upload has a named control and a usable single-pointer alternative.",
+      "componentIds": [
+        "cmp-header",
+        "cmp-upload"
+      ],
+      "provenanceId": "prov-fixture"
+    },
+    {
+      "id": "IMP-S04",
+      "order": 4,
+      "instruction": "Review the answers and submit the application.",
+      "expectedState": "The submit action is operable by the participant's chosen input method.",
+      "componentIds": [
+        "cmp-header",
+        "cmp-form"
+      ],
+      "provenanceId": "prov-fixture"
+    }
+  ],
+  "components": [
+    {
+      "id": "cmp-header",
+      "name": "Shared site header",
+      "version": "2.3.0",
+      "source": "Synthetic design system",
+      "shared": true,
+      "usedByStepIds": [
+        "IMP-S01",
+        "IMP-S02",
+        "IMP-S03",
+        "IMP-S04"
+      ],
+      "provenanceId": "prov-fixture"
+    },
+    {
+      "id": "cmp-form",
+      "name": "Application form",
+      "version": "1.4.0",
+      "source": "Synthetic service",
+      "shared": false,
+      "usedByStepIds": [
+        "IMP-S01",
+        "IMP-S02",
+        "IMP-S04"
+      ],
+      "provenanceId": "prov-fixture"
+    },
+    {
+      "id": "cmp-upload",
+      "name": "Evidence upload",
+      "version": "1.1.0",
+      "source": "Synthetic service",
+      "shared": false,
+      "usedByStepIds": [
+        "IMP-S03"
+      ],
+      "provenanceId": "prov-fixture"
+    }
+  ],
+  "defects": [
+    {
+      "id": "A11Y-PAT-HEADERCONTRAST",
+      "title": "Elements must meet minimum color contrast ratio thresholds",
+      "description": "Elements must meet minimum color contrast ratio thresholds",
+      "category": "color-contrast",
+      "rootCause": "axe:color-contrast",
+      "provenanceId": "prov-open-scans-input"
+    },
+    {
+      "id": "A11Y-PAT-UPLOADNAME",
+      "title": "Button has non-empty accessible name",
+      "description": "Button has non-empty accessible name",
+      "category": "https://act-rules.github.io/rules/97a4e1",
+      "rootCause": "alfa:https://act-rules.github.io/rules/97a4e1",
+      "provenanceId": "prov-open-scans-input"
+    },
+    {
+      "id": "A11Y-PAT-REVIEWFOCUS",
+      "title": "Unlabelled engine observation",
+      "description": "Unlabelled engine observation",
+      "category": "focus-order-semantics",
+      "rootCause": "axe:focus-order-semantics",
+      "provenanceId": "prov-open-scans-input"
+    }
+  ],
+  "occurrences": [
+    {
+      "id": "A11Y-OCC-HEADER-0001",
+      "defectId": "A11Y-PAT-HEADERCONTRAST",
+      "stepId": "IMP-S01",
+      "componentId": "cmp-header",
+      "runId": "os-import",
+      "testingContextId": "CTX-OS-6c52e62e",
+      "tool": {
+        "name": "axe",
+        "version": "4.14.0",
+        "ruleId": "color-contrast"
+      },
+      "outcome": "reported-failure",
+      "sourceOutcome": "failed",
+      "manualReviewStatus": null,
+      "notes": "Imported offline from Open Scans-shaped observations. URL: https://example.gov/apply; executionStatus: executed.",
+      "provenanceId": "prov-open-scans-input",
+      "rawEvidenceRef": "report.json#/results/0/axe/failures/0"
+    },
+    {
+      "id": "A11Y-OCC-HEADER-0002",
+      "defectId": "A11Y-PAT-HEADERCONTRAST",
+      "stepId": "IMP-S02",
+      "componentId": "cmp-header",
+      "runId": "os-import",
+      "testingContextId": "CTX-OS-6c52e62e",
+      "tool": {
+        "name": "axe",
+        "version": "4.14.0",
+        "ruleId": "color-contrast"
+      },
+      "outcome": "reported-failure",
+      "sourceOutcome": "failed",
+      "manualReviewStatus": null,
+      "notes": "Imported offline from Open Scans-shaped observations. URL: https://example.gov/apply/details; executionStatus: executed.",
+      "provenanceId": "prov-open-scans-input",
+      "rawEvidenceRef": "report.json#/results/1/axe/failures/0"
+    },
+    {
+      "id": "A11Y-OCC-UPLOAD-0001",
+      "defectId": "A11Y-PAT-UPLOADNAME",
+      "stepId": "IMP-S03",
+      "componentId": "cmp-upload",
+      "runId": "os-import",
+      "testingContextId": "CTX-OS-6c52e62e",
+      "tool": {
+        "name": "alfa",
+        "version": "0.84.2",
+        "ruleId": "https://act-rules.github.io/rules/97a4e1"
+      },
+      "outcome": "needs-review",
+      "sourceOutcome": "cantTell",
+      "manualReviewStatus": null,
+      "notes": "Imported offline from Open Scans-shaped observations. URL: https://example.gov/apply/upload; executionStatus: executed.",
+      "provenanceId": "prov-open-scans-input",
+      "rawEvidenceRef": "report.json#/results/2/alfa/failures/0"
+    },
+    {
+      "id": "A11Y-OCC-UPLOAD-0002",
+      "defectId": "A11Y-PAT-UPLOADNAME",
+      "stepId": "IMP-S03",
+      "componentId": "cmp-upload",
+      "runId": "os-import",
+      "testingContextId": "CTX-OS-6c52e62e",
+      "tool": {
+        "name": "alfa",
+        "version": "0.84.2",
+        "ruleId": "https://act-rules.github.io/rules/97a4e1"
+      },
+      "outcome": "manual-review",
+      "sourceOutcome": "cantTell; manualReview=pending",
+      "manualReviewStatus": "pending",
+      "notes": "Imported offline from Open Scans-shaped observations. URL: https://example.gov/apply/upload; executionStatus: executed.",
+      "provenanceId": "prov-open-scans-input",
+      "rawEvidenceRef": "report.json#/results/2/alfa/failures/1"
+    },
+    {
+      "id": "A11Y-OCC-REVIEW-0001",
+      "defectId": "A11Y-PAT-REVIEWFOCUS",
+      "stepId": "IMP-S04",
+      "componentId": "cmp-form",
+      "runId": "os-import",
+      "testingContextId": "CTX-OS-6c52e62e",
+      "tool": {
+        "name": "axe",
+        "version": "4.14.0",
+        "ruleId": "focus-order-semantics"
+      },
+      "outcome": "untested",
+      "sourceOutcome": "executionStatus=skipped",
+      "manualReviewStatus": null,
+      "notes": "Imported offline from Open Scans-shaped observations. URL: https://example.gov/apply/review; executionStatus: skipped.",
+      "provenanceId": "prov-open-scans-input",
+      "rawEvidenceRef": null
+    },
+    {
+      "id": "A11Y-OCC-REVIEW-0002",
+      "defectId": "A11Y-PAT-REVIEWFOCUS",
+      "stepId": "IMP-S04",
+      "componentId": "cmp-form",
+      "runId": "os-import",
+      "testingContextId": "CTX-OS-6c52e62e",
+      "tool": {
+        "name": "axe",
+        "version": "4.14.0",
+        "ruleId": "focus-order-semantics"
+      },
+      "outcome": "unknown",
+      "sourceOutcome": "executionStatus=failed",
+      "manualReviewStatus": null,
+      "notes": "Imported offline from Open Scans-shaped observations. URL: https://example.gov/apply/review; executionStatus: failed.",
+      "provenanceId": "prov-open-scans-input",
+      "rawEvidenceRef": null
+    }
+  ],
+  "testingContexts": [
+    {
+      "id": "CTX-OS-6c52e62e",
+      "browser": {
+        "name": "chromium",
+        "version": null
+      },
+      "os": null,
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "inputMethod": null,
+      "assistiveTechnology": {
+        "name": "unknown",
+        "version": null
+      },
+      "conditions": {
+        "colourScheme": "light",
+        "forcedColours": null,
+        "reducedMotion": null
+      },
+      "capturedAt": "2026-12-31T11:55:00.000Z"
+    }
+  ],
+  "runs": [
+    {
+      "id": "os-import",
+      "label": "Offline Open Scans import",
+      "description": "Synthetic Open Scans-shaped observations imported without a network request.",
+      "provenanceIds": [
+        "prov-open-scans-input"
+      ],
+      "taskOutcome": {
+        "status": "not-measured",
+        "denominator": null,
+        "independentCompletion": null,
+        "assistedCompletion": null,
+        "blocked": null,
+        "voluntaryAbandonment": null,
+        "unknown": null,
+        "notes": "A scan result is not a measured task-completion outcome."
+      }
+    }
+  ],
+  "remediation": [],
+  "provenance": [
+    {
+      "id": "prov-fixture",
+      "type": "fixture",
+      "uri": "docs/integrations/examples/open-scans-base.json",
+      "title": "Synthetic base journey for offline import",
+      "retrievedAt": null,
+      "commit": null,
+      "notes": "No real service or participant data are represented."
+    },
+    {
+      "id": "prov-open-scans-input",
+      "type": "fixture",
+      "uri": "docs/integrations/examples/open-scans-input.json",
+      "title": "Synthetic Open Scans-shaped observations",
+      "retrievedAt": "2026-12-31",
+      "commit": "c5280f58788031d4912e6d138dc470a9d045f087",
+      "notes": "Modelled on Open Scans a11y-observation/1 and its engine, testContext, target, fingerprint and rawEvidenceRef fields. The data are synthetic."
+    }
+  ],
+  "validationLimits": [
+    "Phase 5 participant validation is outstanding. No human completion, assistance, effort or abandonment evidence exists.",
+    "This Open Scans example is synthetic and does not describe a real service or real users.",
+    "An automated scan result is not task completion and is not a WCAG conformance result.",
+    "Unknown, untested and manual-review states are preserved rather than converted into pass or fail."
+  ]
+}

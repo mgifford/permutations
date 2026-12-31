@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mgifford.github.io/permutations/docs/integrations/journey-evidence.schema.json",
+  "title": "Permutations journey evidence",
+  "description": "Versioned exchange format for journey, step, shared component, defect, occurrence, testing context, tool, provenance and remediation evidence. It preserves unknown, untested and manual-review states. A scan outcome is not a task-completion outcome.",
+  "type": "object",
+  "required": [
+    "schemaVersion", "documentId", "journey", "steps", "components", "defects",
+    "occurrences", "testingContexts", "runs", "remediation", "provenance", "validationLimits"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "permutations-journey-evidence/1" },
+    "documentId": { "type": "string", "minLength": 1 },
+    "journey": { "$ref": "#/$defs/journey" },
+    "steps": { "type": "array", "items": { "$ref": "#/$defs/step" } },
+    "components": { "type": "array", "items": { "$ref": "#/$defs/component" } },
+    "defects": { "type": "array", "items": { "$ref": "#/$defs/defect" } },
+    "occurrences": { "type": "array", "items": { "$ref": "#/$defs/occurrence" } },
+    "testingContexts": { "type": "array", "items": { "$ref": "#/$defs/testingContext" } },
+    "runs": { "type": "array", "items": { "$ref": "#/$defs/run" } },
+    "remediation": { "type": "array", "items": { "$ref": "#/$defs/remediation" } },
+    "provenance": { "type": "array", "items": { "$ref": "#/$defs/provenance" } },
+    "validationLimits": {
+      "type": "array", "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "journey": {
+      "type": "object",
+      "required": ["id", "title", "version", "objective", "entryPoint", "requiredInformation", "alternativeRoutes", "provenanceId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "objective": { "type": "string", "minLength": 1 },
+        "entryPoint": { "type": "string", "minLength": 1 },
+        "requiredInformation": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "alternativeRoutes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "description"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "description": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "provenanceId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "step": {
+      "type": "object",
+      "required": ["id", "order", "instruction", "expectedState", "componentIds", "provenanceId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "order": { "type": "integer", "minimum": 1 },
+        "instruction": { "type": "string", "minLength": 1 },
+        "expectedState": { "type": "string", "minLength": 1 },
+        "componentIds": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "provenanceId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "component": {
+      "type": "object",
+      "required": ["id", "name", "version", "source", "shared", "usedByStepIds", "provenanceId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 },
+        "source": { "type": "string", "minLength": 1 },
+        "shared": { "type": "boolean" },
+        "usedByStepIds": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "provenanceId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "defect": {
+      "type": "object",
+      "required": ["id", "title", "description", "category", "rootCause", "provenanceId"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "category": { "type": "string", "minLength": 1 },
+        "rootCause": { "type": "string", "minLength": 1 },
+        "provenanceId": { "type": "string", "minLength": 1 }
+      }
+    },
+    "occurrence": {
+      "type": "object",
+      "required": [
+        "id", "defectId", "stepId", "componentId", "runId", "testingContextId",
+        "tool", "outcome", "sourceOutcome", "manualReviewStatus", "notes",
+        "provenanceId", "rawEvidenceRef"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "defectId": { "type": "string", "minLength": 1 },
+        "stepId": { "type": "string", "minLength": 1 },
+        "componentId": { "type": ["string", "null"], "minLength": 0 },
+        "runId": { "type": "string", "minLength": 1 },
+        "testingContextId": { "type": "string", "minLength": 1 },
+        "tool": {
+          "type": "object",
+          "required": ["name", "version", "ruleId"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "version": { "type": ["string", "null"], "minLength": 0 },
+            "ruleId": { "type": ["string", "null"], "minLength": 0 }
+          }
+        },
+        "outcome": {
+          "enum": [
+            "reported-failure", "reported-pass", "needs-review", "manual-review",
+            "untested", "unknown", "not-applicable", "advisory"
+          ]
+        },
+        "sourceOutcome": { "type": "string", "minLength": 1 },
+        "manualReviewStatus": {
+          "enum": ["pending", "completed", "not-needed", "unknown", null]
+        },
+        "notes": { "type": "string", "minLength": 1 },
+        "provenanceId": { "type": "string", "minLength": 1 },
+        "rawEvidenceRef": { "type": ["string", "null"], "minLength": 0 }
+      }
+    },
+    "testingContext": {
+      "type": "object",
+      "required": ["id", "browser", "os", "viewport", "inputMethod", "assistiveTechnology", "conditions", "capturedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "browser": {
+          "type": "object",
+          "required": ["name", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "version": { "type": ["string", "null"], "minLength": 0 }
+          }
+        },
+        "os": { "type": ["string", "null"], "minLength": 0 },
+        "viewport": {
+          "type": ["object", "null"],
+          "required": ["width", "height"],
+          "additionalProperties": false,
+          "properties": {
+            "width": { "type": "integer", "minimum": 1 },
+            "height": { "type": "integer", "minimum": 1 }
+          }
+        },
+        "inputMethod": { "type": ["string", "null"], "minLength": 0 },
+        "assistiveTechnology": {
+          "type": "object",
+          "required": ["name", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "version": { "type": ["string", "null"], "minLength": 0 }
+          }
+        },
+        "conditions": {
+          "type": "object",
+          "required": ["colourScheme", "forcedColours", "reducedMotion"],
+          "additionalProperties": false,
+          "properties": {
+            "colourScheme": { "type": ["string", "null"], "minLength": 0 },
+            "forcedColours": { "type": ["string", "null"], "minLength": 0 },
+            "reducedMotion": { "type": ["string", "null"], "minLength": 0 }
+          }
+        },
+        "capturedAt": { "type": ["string", "null"], "minLength": 0 }
+      }
+    },
+    "run": {
+      "type": "object",
+      "required": ["id", "label", "description", "provenanceIds", "taskOutcome"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "label": { "type": "string", "minLength": 1 },
+        "description": { "type": "string", "minLength": 1 },
+        "provenanceIds": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "taskOutcome": {
+          "type": "object",
+          "required": ["status", "denominator", "independentCompletion", "assistedCompletion", "blocked", "voluntaryAbandonment", "unknown", "notes"],
+          "additionalProperties": false,
+          "properties": {
+            "status": { "enum": ["not-measured", "partial", "measured"] },
+            "denominator": { "type": ["integer", "null"], "minimum": 0 },
+            "independentCompletion": { "type": ["integer", "null"], "minimum": 0 },
+            "assistedCompletion": { "type": ["integer", "null"], "minimum": 0 },
+            "blocked": { "type": ["integer", "null"], "minimum": 0 },
+            "voluntaryAbandonment": { "type": ["integer", "null"], "minimum": 0 },
+            "unknown": { "type": ["integer", "null"], "minimum": 0 },
+            "notes": { "type": "string", "minLength": 1 }
+          }
+        }
+      }
+    },
+    "remediation": {
+      "type": "object",
+      "required": ["id", "defectIds", "status", "beforeRunId", "afterRunId", "description", "evidenceProvenanceIds", "residualRisks"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "defectIds": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "status": { "enum": ["open", "in-progress", "remediated-pending-human-review", "verified", "deferred", "unknown"] },
+        "beforeRunId": { "type": ["string", "null"], "minLength": 0 },
+        "afterRunId": { "type": ["string", "null"], "minLength": 0 },
+        "description": { "type": "string", "minLength": 1 },
+        "evidenceProvenanceIds": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "residualRisks": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["id", "type", "uri", "title", "retrievedAt", "commit", "notes"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["repository", "pull-request", "scan-report", "manual-note", "fixture", "protocol"] },
+        "uri": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "retrievedAt": { "type": ["string", "null"], "minLength": 0 },
+        "commit": { "type": ["string", "null"], "minLength": 0 },
+        "notes": { "type": ["string", "null"], "minLength": 0 }
+      }
+    }
+  }
+}

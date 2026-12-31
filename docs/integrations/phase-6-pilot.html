@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 6 pilot: journey evidence without score conversion</title>
+<style>
+  :root { color-scheme: light dark; --ink:#15181d; --muted:#5a6270; --bg:#f7f8fa; --card:#fff; --line:#cfd5df; --brand:#1c4f9c; }
+  @media (prefers-color-scheme: dark) { :root { --ink:#edf1f7; --muted:#b6c0d0; --bg:#10151c; --card:#18202a; --line:#3d4a5a; --brand:#9cc3ff; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",sans-serif; line-height:1.55; color:var(--ink); background:var(--bg); }
+  .wrap { max-width:68rem; margin:0 auto; padding:1.2rem; }
+  .skip { position:absolute; left:-9999px; background:var(--brand); color:#fff; padding:.6rem 1rem; }
+  .skip:focus { left:1rem; top:1rem; z-index:2; }
+  header { padding:2rem 1.2rem 1.4rem; background:#0e1116; color:#fff; }
+  header .wrap { padding:0; }
+  .kicker { text-transform:uppercase; letter-spacing:.1em; font-size:.78rem; color:#b8c8e2; margin:0 0 .4rem; font-weight:700; }
+  h1 { margin:0 0 .6rem; font-size:clamp(1.6rem,4vw,2.3rem); line-height:1.2; }
+  h2 { margin-top:1.8rem; font-size:1.3rem; }
+  h3 { margin-top:1.3rem; font-size:1.05rem; }
+  a { color:var(--brand); }
+  code, .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  .panel { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:1.1rem 1.25rem; margin:1rem 0; }
+  .warn { border-left:5px solid #a15c00; }
+  @media (prefers-color-scheme: dark) { .warn { border-left-color:#ffc46b; } }
+  table { border-collapse:collapse; width:100%; margin:.8rem 0 1.2rem; font-size:.94rem; }
+  caption { text-align:left; font-weight:700; margin:.3rem 0; }
+  th, td { border:1px solid var(--line); padding:.55rem .65rem; text-align:left; vertical-align:top; }
+  th { background:color-mix(in srgb, var(--card) 75%, var(--brand) 8%); }
+  .table-scroll { overflow-x:auto; }
+  ul { padding-left:1.3rem; }
+  .muted { color:var(--muted); }
+  .files li { margin:.35rem 0; }
+  :focus-visible { outline:3px solid #7aa6e6; outline-offset:2px; }
+  @media print { header { background:#fff; color:#000; border-bottom:2px solid #000; } a { color:#000; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header>
+  <div class="wrap">
+    <p class="kicker">Permutations, Phase 6 integration pilot</p>
+    <h1>Journey evidence without score conversion</h1>
+    <p>This pilot keeps a journey, its shared components, its defects and its encounters connected. It preserves unknown, untested and manual-review states. It does not turn a scan score into a chance that someone will be excluded.</p>
+  </div>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+  <div class="panel warn">
+    <h2>The Phase 5 validation limit comes first</h2>
+    <p><strong>Human participant validation is outstanding.</strong> Most controlled Goose fixtures have not been built, the participant protocol has not been run, and no measured completion, time, assistance or abandonment outcome exists. The examples below are technical and synthetic or public PR evidence. A passing scan does not establish task completion and does not establish WCAG conformance.</p>
+  </div>
+
+  <section aria-labelledby="what">
+    <h2 id="what">What this pilot provides</h2>
+    <ul>
+      <li>A versioned JSON Schema for journey, step, shared component, defect, occurrence, testing context, tool version, provenance and remediation status.</li>
+      <li>An offline importer for saved Open Scans observations, with a documented mapping for Vital Core.</li>
+      <li>A shared-component before/after example from Design System Lab PR #12.</li>
+      <li>A procurement teaching exercise that asks for task evidence separately from conformance evidence.</li>
+      <li>Machine-readable fixtures with good and bad examples and a local validator.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="format">
+    <h2 id="format">The evidence format</h2>
+    <p>The format is <span class="mono">permutations-journey-evidence/1</span>. Its schema is in <a href="journey-evidence.schema.json">journey-evidence.schema.json</a>. References between records must resolve; a missing provenance or step reference makes the document invalid.</p>
+    <div class="table-scroll" role="region" aria-labelledby="format-caption" tabindex="0">
+      <table>
+        <caption id="format-caption">Main records in a journey evidence document</caption>
+        <thead><tr><th scope="col">Record</th><th scope="col">What it holds</th><th scope="col">Why it is separate</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Journey and steps</th><td>Objective, version, entry point, required information, alternative routes and stable step IDs.</td><td>A task is not one page. Steps make the path reviewable.</td></tr>
+          <tr><th scope="row">Component</th><td>Name, version, source, shared flag and the steps that use it.</td><td>A shared fix can affect several steps, and a passing scan on one use does not settle every use.</td></tr>
+          <tr><th scope="row">Defect</th><td>Root cause, description and category.</td><td>Repeated encounters should not become repeated root causes.</td></tr>
+          <tr><th scope="row">Occurrence</th><td>Step, component, run, testing context, tool and rule, outcome, source outcome, manual review and evidence reference.</td><td>Encounters retain where and when the issue was met without duplicating the root defect.</td></tr>
+          <tr><th scope="row">Run</th><td>Before/after label, provenance and task outcome fields.</td><td>A scan run and a measured task outcome are different evidence. The task outcome starts as <span class="mono">not-measured</span>.</td></tr>
+          <tr><th scope="row">Remediation</th><td>Status, before/after runs, description, evidence and residual risks.</td><td>A fix is not verified just because an after scan passes. Residual human and cross-browser work stays listed.</td></tr>
+          <tr><th scope="row">Provenance</th><td>Repository, pull request, report, commit, URI and retrieval date.</td><td>A claim without a source cannot be reproduced or reviewed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Outcomes include <span class="mono">reported-failure</span>, <span class="mono">reported-pass</span>, <span class="mono">needs-review</span>, <span class="mono">manual-review</span>, <span class="mono">untested</span>, <span class="mono">unknown</span>, <span class="mono">not-applicable</span> and <span class="mono">advisory</span>. Missing evidence is not converted into a pass.</p>
+  </section>
+
+  <section aria-labelledby="open-scans">
+    <h2 id="open-scans">Offline Open Scans import</h2>
+    <p>The importer reads a saved Open Scans observations-shaped file and a local step mapping. It makes no network request. It uses Open Scans pattern fingerprints to group root defects and retains every occurrence. Manual review, skipped execution and failed execution become explicit <span class="mono">manual-review</span>, <span class="mono">untested</span> and <span class="mono">unknown</span> outcomes.</p>
+    <p>Example input: <a href="examples/open-scans-input.json">open-scans-input.json</a>. Imported output: <a href="examples/open-scans-imported.json">open-scans-imported.json</a>. Mapping: <a href="examples/open-scans-step-map.json">open-scans-step-map.json</a>.</p>
+    <div class="table-scroll" role="region" aria-labelledby="import-caption" tabindex="0">
+      <table>
+        <caption id="import-caption">Result of the synthetic Open Scans import example</caption>
+        <thead><tr><th scope="col">Measure</th><th scope="col">Count</th><th scope="col">Meaning</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Root defects</th><td>3</td><td>Grouped by the source pattern fingerprint.</td></tr>
+          <tr><th scope="row">Occurrences</th><td>6</td><td>Every encounter is retained, including two failures under one shared header defect.</td></tr>
+          <tr><th scope="row">Reported failures</th><td>2</td><td>Both link to one root defect but to different affected steps.</td></tr>
+          <tr><th scope="row">Needs review</th><td>1</td><td>A cantTell source outcome stays unresolved.</td></tr>
+          <tr><th scope="row">Manual review</th><td>1</td><td>Pending manual review is preserved as a state.</td></tr>
+          <tr><th scope="row">Untested / unknown</th><td>1 / 1</td><td>A skipped run and a failed execution are not turned into passes.</td></tr>
+          <tr><th scope="row">Task outcome</th><td>Not measured</td><td>All completion counts remain empty.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Vital Core mapping: <a href="vital-core-mapping.md">vital-core-mapping.md</a>. It records which fields can be mapped and which contexts must stay unknown.</p>
+  </section>
+
+  <section aria-labelledby="before-after">
+    <h2 id="before-after">Shared component before and after remediation</h2>
+    <p>The example uses <a href="https://github.com/mgifford/design-system-lab/pull/12">Design System Lab PR #12</a>, which restored the plus and minus icons on the laboratory theme's shared accordion disclosure. The instance is in <a href="examples/design-system-lab-accordion.json">design-system-lab-accordion.json</a>.</p>
+    <div class="table-scroll" role="region" aria-labelledby="component-caption" tabindex="0">
+      <table>
+        <caption id="component-caption">Before and after evidence for the shared accordion</caption>
+        <thead><tr><th scope="col">Item</th><th scope="col">Evidence</th><th scope="col">Limit</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Affected steps</th><td>Find the collapsed button; expand with Enter; collapse with Space.</td><td>These are review steps, not measured participant task outcomes.</td></tr>
+          <tr><th scope="row">Before run</th><td>Three reported-failure occurrences share one root defect.</td><td>The PR reports the first new icon assertion failed because no background image was present.</td></tr>
+          <tr><th scope="row">After run</th><td>Three reported-pass occurrences; the icon and expanded state checks pass.</td><td>A passing icon assertion does not establish that a person can complete the task or that the page conforms to WCAG.</td></tr>
+          <tr><th scope="row">Remediation status</th><td><span class="mono">remediated-pending-human-review</span>.</td><td>Manual human review was still pending in the PR.</td></tr>
+          <tr><th scope="row">Residual risks</th><td>Full build and suite, Firefox, WebKit, MCP, Guidepup, native screen reader and manual review were not run.</td><td>They are recorded as untested or manual-review states, not filled with pass values.</td></tr>
+          <tr><th scope="row">Task outcome</th><td>Not measured in both runs.</td><td>No human completion, effort, assistance or abandonment evidence exists.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="procurement">
+    <h2 id="procurement">Procurement teaching exercise</h2>
+    <p>An agency buys a benefit application. A bidder reports 99% automated accessibility. The exercise asks the bidder for a required task, alternative routes, manual checks, testing contexts, provenance, shared-component before/after evidence, remediation status and participant evidence. A scan result cannot satisfy a task-outcome rubric row.</p>
+    <p><a href="procurement-teaching-exercise.md">Read the procurement teaching exercise</a>.</p>
+  </section>
+
+  <section aria-labelledby="adoption">
+    <h2 id="adoption">Adoption and remaining work</h2>
+    <p>No downstream repository was modified by this pilot. Adoption instructions and remaining work are recorded separately for <a href="downstream-adoption.md">Open Scans, Vital Core, Drupal Core Lab and Design System Lab</a>.</p>
+    <ul>
+      <li>Open Scans: test against a pinned real report and handle report-only aggregate counts without inventing occurrences.</li>
+      <li>Vital Core: implement and test the documented mapping; keep missing per-page context unknown.</li>
+      <li>Drupal Core Lab: design a small journey-evidence export beside an issue's before/after evidence.</li>
+      <li>Design System Lab: propose a machine-readable comparison export and keep manual and untested work explicit.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="files">
+    <h2 id="files">Machine-readable files</h2>
+    <ul class="files">
+      <li><a href="journey-evidence.schema.json">journey-evidence.schema.json</a></li>
+      <li><a href="examples/design-system-lab-accordion.json">Design System Lab accordion example</a></li>
+      <li><a href="examples/open-scans-input.json">Synthetic Open Scans input</a></li>
+      <li><a href="examples/open-scans-base.json">Synthetic journey base</a></li>
+      <li><a href="examples/open-scans-step-map.json">URL-to-step and component mapping</a></li>
+      <li><a href="examples/open-scans-imported.json">Imported journey evidence</a></li>
+      <li><a href="examples/invalid-unsupported-version.json">Invalid fixture: unsupported version</a></li>
+      <li><a href="examples/invalid-missing-provenance.json">Invalid fixture: missing provenance</a></li>
+      <li><a href="examples/invalid-unknown-outcome.json">Invalid fixture: unknown outcome</a></li>
+      <li><a href="import-open-scans.mjs">Offline Open Scans importer</a></li>
+      <li><a href="validate-journey-evidence.mjs">Local schema and reference validator</a></li>
+      <li><a href="vital-core-mapping.md">Vital Core mapping</a></li>
+      <li><a href="procurement-teaching-exercise.md">Procurement teaching exercise</a></li>
+      <li><a href="downstream-adoption.md">Downstream adoption instructions</a></li>
+    </ul>
+    <p class="muted">This page is a self-contained static example. It uses no script, tracking, remote fonts or network request.</p>
+  </section>
+</main>
+</body>
+</html>

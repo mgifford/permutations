@@ -1,0 +1,127 @@
+{
+  "schemaVersion": "permutations-journey-evidence/1",
+  "documentId": "IMP-OPEN-SCANS-001",
+  "journey": {
+    "id": "IMP-JRN-001",
+    "title": "Illustrative benefits application",
+    "version": "1.0.0",
+    "objective": "Submit a fictional benefit application and reach confirmation.",
+    "entryPoint": "https://example.gov/apply",
+    "requiredInformation": ["Fictional name", "Fictional income", "Fictional proof of address"],
+    "alternativeRoutes": [
+      { "id": "assisted", "description": "Use a telephone or in-person assistance route." }
+    ],
+    "provenanceId": "prov-fixture"
+  },
+  "steps": [
+    {
+      "id": "IMP-S01",
+      "order": 1,
+      "instruction": "Open the application start page.",
+      "expectedState": "The purpose of the application and the next action are clear.",
+      "componentIds": ["cmp-header", "cmp-form"],
+      "provenanceId": "prov-fixture"
+    },
+    {
+      "id": "IMP-S02",
+      "order": 2,
+      "instruction": "Enter fictional personal details.",
+      "expectedState": "Every field has a persistent label and the form can be submitted.",
+      "componentIds": ["cmp-header", "cmp-form"],
+      "provenanceId": "prov-fixture"
+    },
+    {
+      "id": "IMP-S03",
+      "order": 3,
+      "instruction": "Upload fictional supporting evidence.",
+      "expectedState": "The upload has a named control and a usable single-pointer alternative.",
+      "componentIds": ["cmp-header", "cmp-upload"],
+      "provenanceId": "prov-fixture"
+    },
+    {
+      "id": "IMP-S04",
+      "order": 4,
+      "instruction": "Review the answers and submit the application.",
+      "expectedState": "The submit action is operable by the participant's chosen input method.",
+      "componentIds": ["cmp-header", "cmp-form"],
+      "provenanceId": "prov-fixture"
+    }
+  ],
+  "components": [
+    {
+      "id": "cmp-header",
+      "name": "Shared site header",
+      "version": "2.3.0",
+      "source": "Synthetic design system",
+      "shared": true,
+      "usedByStepIds": ["IMP-S01", "IMP-S02", "IMP-S03", "IMP-S04"],
+      "provenanceId": "prov-fixture"
+    },
+    {
+      "id": "cmp-form",
+      "name": "Application form",
+      "version": "1.4.0",
+      "source": "Synthetic service",
+      "shared": false,
+      "usedByStepIds": ["IMP-S01", "IMP-S02", "IMP-S04"],
+      "provenanceId": "prov-fixture"
+    },
+    {
+      "id": "cmp-upload",
+      "name": "Evidence upload",
+      "version": "1.1.0",
+      "source": "Synthetic service",
+      "shared": false,
+      "usedByStepIds": ["IMP-S03"],
+      "provenanceId": "prov-fixture"
+    }
+  ],
+  "defects": [],
+  "occurrences": [],
+  "testingContexts": [],
+  "runs": [
+    {
+      "id": "os-import",
+      "label": "Offline Open Scans import",
+      "description": "Synthetic Open Scans-shaped observations imported without a network request.",
+      "provenanceIds": ["prov-open-scans-input"],
+      "taskOutcome": {
+        "status": "not-measured",
+        "denominator": null,
+        "independentCompletion": null,
+        "assistedCompletion": null,
+        "blocked": null,
+        "voluntaryAbandonment": null,
+        "unknown": null,
+        "notes": "A scan result is not a measured task-completion outcome."
+      }
+    }
+  ],
+  "remediation": [],
+  "provenance": [
+    {
+      "id": "prov-fixture",
+      "type": "fixture",
+      "uri": "docs/integrations/examples/open-scans-base.json",
+      "title": "Synthetic base journey for offline import",
+      "retrievedAt": null,
+      "commit": null,
+      "notes": "No real service or participant data are represented."
+    },
+    {
+      "id": "prov-open-scans-input",
+      "type": "fixture",
+      "uri": "docs/integrations/examples/open-scans-input.json",
+      "title": "Synthetic Open Scans-shaped observations",
+      "retrievedAt": "2026-12-31",
+      "commit": "c5280f58788031d4912e6d138dc470a9d045f087",
+      "notes": "Modelled on Open Scans a11y-observation/1 and its engine, testContext, target, fingerprint and rawEvidenceRef fields. The data are synthetic."
+    }
+  ],
+  "validationLimits": [
+    "Phase 5 participant validation is outstanding. No human completion, assistance, effort or abandonment evidence exists.",
+    "This Open Scans example is synthetic and does not describe a real service or real users.",
+    "An automated scan result is not task completion and is not a WCAG conformance result.",
+    "Unknown, untested and manual-review states are preserved rather than converted into pass or fail."
+  ]
+}
