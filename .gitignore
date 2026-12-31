@@ -17,3 +17,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Generated readability report
+.verify/readability-report.json

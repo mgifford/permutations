@@ -272,7 +272,7 @@ if (h) {
   ok(fatigue && fatigue.tagName === "SELECT", "fatigue/capacity control is a native select");
   ok(!!doc.querySelector('label[for="fatigueSelect"]'), "fatigue select has a visible label");
   ok(fatigue && fatigue.value === "on", "illustrative fatigue costs are enabled by default");
-  ok(/spoons.*confidence.*minutes/i.test(fatigue ? fatigue.textContent : ""),
+  ok(/spoons.*confidence.*minutes/i.test(fatigue ? fatigue.closest("fieldset").textContent : ""),
      "fatigue select labels the illustrative costs it controls");
   if (fatigue) {
     const realRandom = window.Math.random;

@@ -57,7 +57,7 @@ for (const c of cases) {
 }
 
 /* ---- 4. Those same figures must be the ones printed on page one ---- */
-const section = pageOne.match(/<section class="panel" aria-labelledby="h-shared">[\s\S]*?<\/section>/);
+const section = pageOne.match(/<section class="panel" aria-labelledby="h-shared"[^>]*>[\s\S]*?<\/section>/);
 ok(section !== null, "page one carries a shared-element section");
 if (section) {
   const body = section[0];

@@ -115,7 +115,7 @@ try {
   ok(open.covers === `${open.vw}x${open.vh}`, `the deck covers the viewport (${open.covers} vs ${open.vw}x${open.vh})`);
   ok(open.bodyOverflow === "hidden", "the page behind the deck does not scroll");
   ok(open.visibleRows === 1, `exactly one beat is on screen at a time (got ${open.visibleRows})`);
-  ok(open.count === "Beat 1 of 6", `the counter reads Beat 1 of 6 (got "${open.count}")`);
+  ok(open.count === "Lesson 1 of 6", `the counter reads Lesson 1 of 6 (got "${open.count}")`);
 
   /* Two columns side by side inside the slide. */
   const cols = await evalJs(`(function(){
@@ -127,7 +127,7 @@ try {
   })()`);
   ok(cols.lw > 200 && cols.rw > 200, `both columns have real width (${cols.lw} / ${cols.rw})`);
   ok(cols.sameTop, "the two columns sit side by side on the same row");
-  ok(cols.lLeftOfR, "Permutations is on the left, Accessibility on the right");
+  ok(cols.lLeftOfR, "the maths column is on the left and accessibility on the right");
 
   /* --- the overlay must not leak focus or expose the page behind it -------
      A full-screen overlay that leaves the page focusable is a real defect and
@@ -277,8 +277,8 @@ try {
     return { open: st.open, inMain: !!document.querySelector('main #thegridPage'),
              targetExists: !!target };
   })()`);
-  ok(skipped.open === false, "Skip the intro closes the deck");
-  ok(skipped.inMain === true, "Skip the intro returns the grid to the page");
+  ok(skipped.open === false, "Close the lessons closes the deck");
+  ok(skipped.inMain === true, "Close the lessons returns the grid to the page");
   ok(skipped.targetExists, "the running example the skip anchors to exists");
 
   /* --- narrow viewport: the slide must not overflow horizontally -------- */

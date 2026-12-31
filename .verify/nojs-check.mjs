@@ -124,6 +124,8 @@ try {
     return {
       tables,
       saysOff: /JavaScript is off/.test(text),
+      visibleControls: [...document.querySelectorAll('button, select, input, textarea')]
+        .filter(el => el.getBoundingClientRect().height > 0).length,
       populationTables: ['popInputsTable', 'popResultTable', 'popQualityTable']
         .filter(id => document.getElementById(id)).length,
     };
@@ -164,9 +166,11 @@ try {
   ok(phase4Event && /auth-recovery/.test(phase4Event.text) &&
      /confirmation-failed/.test(phase4Event.text),
      "page two static branching route summary is readable without JavaScript");
-  ok(phase4Pair && /No paired run yet/.test(phase4Pair.text),
+  ok(phase4Pair && /No comparison yet/.test(phase4Pair.text),
      "page two static pair table explains its initial state without JavaScript");
   ok(two.saysOff, "page two tells the reader that JavaScript is off");
+  ok(two.visibleControls === 0,
+     `page two does not leave unusable controls visible without JavaScript (found ${two.visibleControls})`);
   ok(two.populationTables === 0, "page two has no withdrawn population tables");
 } catch (e) {
   fails++; msgs.add("harness error: " + e.message);

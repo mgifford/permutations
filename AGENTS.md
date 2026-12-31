@@ -104,8 +104,9 @@ and `<a>` elements. Do not replace these with ARIA-hacked `<div>`s.
 ### 2.4 Colour is never the only signal
 
 Every tag, mechanic, origin and severity marker in this project pairs colour with text. Keep it
-that way. The mechanic tags (`TERMINAL`, `SPOON`, `EFFORT`, `FRICTION`) and origin tags
-(`WCAG`, `ACT`, `FPC`, `SYSTEMIC`, `LAW`) must remain readable with all colour removed.
+that way. The user-facing mechanic labels (`STOPS THIS ROUTE`, `SPOON COST`, `EFFORT`, `FRICTION`)
+and origin tags (`WCAG`, `ACT`, `FPC`, `SYSTEMIC`, `LAW`) must remain readable with all colour
+removed.
 
 ### 2.5 The pages stay self-contained
 
@@ -275,7 +276,7 @@ node deck-check.mjs                                     # npm run deck
   blocks, tests invalid inputs, precision near zero, the zero-step inverse and round trips, and
   asserts both pages print the same figures.
 - `phase2-check.mjs` — tests 1,000-person overlap counts (10 identical, 300 disjoint, 260.3 expected
-  independent), conditional completion by stage with zero-entrant `undefined` handling, shared
+  independent), conditional completion by stage with a not-calculable result for zero entrants, shared
   causes versus repeat exposure, and the overlapping cohort fixture counted once per person. It
   also drives the native overlap select and conditional inputs in jsdom and checks the rendered
   tables and labels.
@@ -325,9 +326,11 @@ node deck-check.mjs                                     # npm run deck
   skip exits work, the grid is returned to the page, and — the reason it exists — that the overlay
   leaks no focus and exposes nothing behind it. Both of those defects were live and axe reported
   zero violations. See §4's note on what jsdom cannot see.
-- `readability.mjs` — measures each beat cell's word count, sentence length, Flesch Reading Ease
-  and Flesch-Kincaid grade. Fails on a cell over 95 words, a sentence over 45 words, or a cell
-  under 25 words.
+- `readability.mjs` — uses shared helpers to measure each lesson cell's word count, sentence
+  length, Flesch Reading Ease and Flesch-Kincaid grade; checks the opening and orientation limits;
+  scans both pages, controls, captions, disclosures and representative generated/error states;
+  and reports advisory terminology and numeracy diagnostics separately. It fails on a cell over
+  95 words, a sentence over 45 words, or a cell under 25 words.
 - `a11y-gate.mjs` — **axe-core in a real browser.** Fails on any `critical` or `serious` violation
   on either page, in every state (beats revealed, **slide deck open**, fixed arithmetic tables
   and Phase 2/3 examples present).
@@ -360,10 +363,12 @@ Mechanically enforced, so it cannot drift back:
   Flesch-Kincaid grade per cell. It also caps the orientation preamble at 70 words, and fails if
   the hinge idea is restated in the connective callouts rather than taught once by the beats.
 
-Current state: 6 beats, 12 cells. Every cell is **32–76 words**, longest sentence **26 words**,
-average Flesch-Kincaid grade **5.9**, average reading ease **69.9** (Flesch: 60+ is plain English).
-These are the numbers `readability.mjs` prints; if a change pushes them up, the change is wrong,
-not the threshold.
+Current state after Phase 0B: 6 lessons, 12 cells. Every cell is **32–85 words**, longest sentence
+**28 words**, average Flesch-Kincaid grade **7.0**, average reading ease **64.8**. These are the
+numbers `readability.mjs` prints. They are diagnostic, not a target to minimise. A lower grade is
+not automatically better: precision, completeness, plain wording and reading order also matter.
+The hard limits remain the guard: 25–95 words per lesson cell, no sentence over 45 words, and the
+orientation preamble at no more than 70 words.
 
 **What the word budget counts — and what it does not.** `page-one.mjs` and `readability.mjs` both
 exclude `<svg>` and the `.pictos` label grid, because a drawing and a set of labels are not prose.
@@ -446,7 +451,90 @@ When `CI` is set, a missing Chrome binary is a failure, not a skip.
 
 ---
 
-## 5. Style and tone
+## 5. Plain language, numeracy and comprehension
+
+These requirements apply to every public page, table caption, control label, generated result,
+status message, no-JavaScript fallback and documentation sentence a reader meets.
+
+### Writing
+
+- Write for a general audience first. Assume no specialist knowledge.
+- Begin with a recognisable human problem.
+- Introduce one unfamiliar concept at a time.
+- Use descriptive headings and meaningful button labels.
+- Prefer active voice and familiar vocabulary.
+- Explain technical terms when first introduced.
+- Avoid unnecessary qualifiers and repeated explanations.
+- Avoid em dashes.
+- Do not depend on visual position to convey meaning.
+
+### Mathematics
+
+- Explain the practical meaning before presenting a formula.
+- Identify what each percentage measures and its denominator.
+- Explain assumptions next to the relevant example.
+- Give an approximate quantity first, then the precise figure in the supporting or optional
+  explanation.
+- Provide understandable alternatives to equations.
+- Keep optional technical detail available; do not hide assumptions essential to understanding.
+- Preserve verified mathematical results. Never simplify a number into a different claim.
+
+### Review
+
+Future pull requests changing public content must consider:
+
+- reading difficulty;
+- unexplained terminology;
+- numeracy and what each number counts;
+- cognitive load;
+- accuracy;
+- reading order;
+- comprehension;
+- accessibility of dynamically generated content, errors and fallbacks.
+
+**Before-and-after examples from this PR:**
+
+> Before: “Two ideas, taught side by side… the rest of this site is just arithmetic.”
+>
+> After: “How accessibility problems add up” / “Can everyone finish what they started?” followed
+> by the benefit-application example and the consequence of meeting a button someone cannot use.
+
+> Before: “POUR names four logical requirements… the same ‘and’ as two coin flips.”
+>
+> After: “Accessibility principles are requirements that must all hold. They are not measured
+> chances to multiply.”
+
+> Before: “Beat 3 — the multiplication bites” followed immediately by `0.99 × 0.99 × ... = 0.7397`.
+>
+> After: “about a 1 in 4 chance” and “about 26%”, with the exact calculation in “Show the exact
+> arithmetic for 30 independent steps at 99% each”.
+
+**Readability formulas are diagnostic tools.** They cannot establish that a person understands the
+material. A lower score is not automatically better, and a higher score is not by itself a failure.
+Use the hard limits as regressions, read the advisory diagnostic report, and obtain human review
+for significant new explanations. Do not remove a hard test to make CI green.
+
+Run:
+
+```bash
+cd .verify
+node readability.mjs
+node readability.mjs --json
+npm run all
+```
+
+Expected evidence: the full suite exits clean; the report shows the lesson-cell limits and the
+opening/orientation limits; advisory warnings are reviewed rather than hidden; and any substantial
+new explanation or comprehension claim has human review recorded in the PR. The JSON report is
+generated at `.verify/readability-report.json` when `--json` is passed.
+
+Human review is required for significant new explanations, research claims and accessibility
+claims. Automated checks must never be presented as comprehension evidence or as WCAG AAA
+conformance.
+
+---
+
+## 6. Style and tone
 
 The writing in this project is deliberately plain and deliberately honest. Match it.
 
@@ -464,7 +552,7 @@ The writing in this project is deliberately plain and deliberately honest. Match
 
 ---
 
-## 6. AI disclosure
+## 7. AI disclosure
 
 This project is developed with substantial AI assistance and says so openly, consistent with the
 [ACCESSIBILITY.md](https://github.com/mgifford/ACCESSIBILITY.md) framework's requirement not to
@@ -485,7 +573,7 @@ reproduction of their work; link to such sources, do not quote them.
 
 ---
 
-## 7. When in doubt
+## 8. When in doubt
 
 The question to ask is not *"does this look better?"* It is:
 

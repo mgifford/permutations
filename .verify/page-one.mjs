@@ -17,7 +17,7 @@ const visibleCount = () => d.querySelectorAll(".beatrow[data-beat]:not([hidden])
 ok(d.querySelectorAll(".beatrow[data-beat]").length===6, "six beats present");
 ok(hiddenCount()===6, "all beats hidden initially, got "+hiddenCount());
 const st = d.getElementById("revealStatus").textContent;
-ok(/Beat 0 of 6/.test(st), "status starts at 0 of 6: "+st);
+ok(/0 of 6 lessons shown/.test(st), "status starts at 0 of 6 lessons: "+st);
 
 // no stale class-based hiding may remain
 ok(!html.includes("is-hidden"), "no stale is-hidden class in markup or CSS");
@@ -29,7 +29,7 @@ ok(/<noscript>[\s\S]*JavaScript is off[\s\S]*<\/noscript>/.test(html),
 // reveal one
 d.getElementById("revealBtn").click();
 ok(visibleCount()===1, "one beat visible after first reveal, got "+visibleCount());
-ok(/Beat 1 of 6/.test(d.getElementById("revealStatus").textContent), "status at 1");
+ok(/Lesson 1 of 6 shown/.test(d.getElementById("revealStatus").textContent), "status at lesson 1");
 
 // reveal to the end, one at a time
 d.getElementById("revealBtn").click();
@@ -129,8 +129,8 @@ ok(!rendered.includes("[object Object]"), "no object leak in rendered text");
 });
 
 // headings: two grid headers
-ok(d.getElementById("grid-head-l").textContent.includes("Permutations"), "left header");
-ok(d.getElementById("grid-head-r").textContent.includes("Digital accessibility"), "right header");
+ok(d.getElementById("grid-head-l").textContent.includes("maths idea"), "maths column header");
+ok(d.getElementById("grid-head-r").textContent.includes("Accessibility in practice"), "accessibility column header");
 
 // tables have captions + th scope
 d.querySelectorAll("table.data").forEach(t=>ok(!!t.querySelector("caption"),"table caption"));
@@ -164,11 +164,12 @@ ok(cites.some(c=>/NO published ACT rule/.test(c)),
    must never mistake 1 % or the eight steps for a measurement. */
 const running = d.querySelector('[aria-labelledby="h-running"]') || d.getElementById("h-running").closest("section");
 const runText = running.textContent;
-ok(/illustrative/i.test(runText), "running example labels its inputs as illustrative");
-ok(/not a measurement of any real service|No service was audited/i.test(runText),
-   "running example states no real service was audited");
-ok(/optimistic case/i.test(runText),
-   "running example says 1 % is the optimistic case, not the worst case");
+ok(/teaching assumption|made-up|hypothetical/i.test(runText),
+   "the example labels its inputs as teaching material");
+ok(/not measurements from a real service|not a transcript/i.test(runText),
+   "the example states that it is not a real service transcript");
+ok(/cannot be converted into a per-step error rate/i.test(runText),
+   "the example says page-level counts cannot be converted into a per-step rate");
 ok(/misses most of the harm/i.test(runText),
    "running example states that the tracked failure number misses most of the harm");
 ok(/56\.1/.test(runText), "2026 WebAIM error count present");
@@ -211,8 +212,8 @@ ok(stepList.querySelectorAll("li[data-state='failed']").length===0,
 
 // the run object is exposed for harness use; a forced terminal must end it
 ok(!!d.defaultView.__runEx, "run example exposes its state for testing");
-ok(/Chance of meeting an error/i.test(d.querySelector(".runex-odds .label").textContent),
-   "running-example label says chance of meeting an error");
+ok(/Chance of meeting at least one error/i.test(d.querySelector(".runex-odds .label").textContent),
+   "the example label says chance of meeting at least one error");
 
 console.log("beats:",d.querySelectorAll(".beatrow[data-beat]").length);
 console.log(fails===0?"ALL ASSERTIONS PASSED":fails+" FAILURES:");

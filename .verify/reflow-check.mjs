@@ -169,8 +169,8 @@ try {
     var o = [].slice.call(s.options).filter(function(x){ return x.value === 'hostile'; })[0];
     return o ? o.text : null;
   })()`);
-  ok(hostile !== null && /Hostile/.test(hostile),
-     "the 'Hostile' difficulty option is still present (it is the longest option and the reason the width floor existed)");
+  ok(hostile !== null && /Deadline pressure/.test(hostile),
+     "the longest difficulty option is still present with its full text (it is the reason the width floor existed)");
 
   await send("Emulation.clearDeviceMetricsOverride");
 

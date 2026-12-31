@@ -326,8 +326,8 @@ if (h) {
   ok(doc.getElementById("phase4Evidence").disabled &&
      doc.getElementById("phase4Confirmation").disabled,
      "sampling mode disables the teaching settings");
-  ok(/Sampling mode ignores the six teaching settings/.test(doc.getElementById("phase4ModeNote").textContent),
-     "sampling mode explains that teaching settings are ignored");
+  ok(/Repeatable random choices ignore the six teaching settings/.test(doc.getElementById("phase4ModeNote").textContent),
+     "repeatable random choices explain that teaching settings are ignored");
   doc.getElementById("phase4Pair").click();
   ok(/Before outcome: confirmation-failed/.test(pairSummary.textContent) &&
      /After outcome: completed/.test(pairSummary.textContent),
@@ -345,7 +345,7 @@ if (h) {
   ok(eventBody.querySelectorAll("tr").length === 12 &&
      /Outcome: confirmation-failed/.test(summary.textContent),
      "reset restores the default teaching route");
-  ok(/No paired run yet/.test(pairSummary.textContent), "reset clears the paired result");
+  ok(/No before\/after comparison yet/.test(pairSummary.textContent), "reset clears the paired result");
 
   // Export, alter, then restore.
   doc.getElementById("phase4Evidence").value = "skip";
