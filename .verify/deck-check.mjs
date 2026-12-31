@@ -30,7 +30,7 @@ const PAGE = "file://" + process.cwd().replace(/\/.verify$/, "") + "/index.html"
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const chrome = spawn(CHROME, [
-  "--headless=new", `--remote-debugging-port=${PORT}`,
+  "--headless=new", "--disable-dev-shm-usage", `--remote-debugging-port=${PORT}`,
   ...NO_SANDBOX,
   "--no-first-run", "--no-default-browser-check",
   "--user-data-dir=/tmp/oc-deck-check", "--window-size=1280,860", "about:blank",

@@ -53,7 +53,7 @@ const profile = "/tmp/oc-reflow-profile";
 const NO_SANDBOX = process.env.CHROME_NO_SANDBOX === "1" ? ["--no-sandbox"] : [];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const chrome = spawn(bin, [
-  "--headless=new", `--remote-debugging-port=${PORT}`, "--no-first-run",
+  "--headless=new", "--disable-dev-shm-usage", `--remote-debugging-port=${PORT}`, "--no-first-run",
   ...NO_SANDBOX,
   "--no-default-browser-check", `--user-data-dir=${profile}`,
   "--window-size=1280,900", "about:blank",
