@@ -97,6 +97,12 @@
   .persona-card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .35rem .8rem; }
   .persona-card dt { font-weight: 700; color: var(--ink-2); }
   .persona-card dd { margin: 0; }
+  @media (max-width: 480px) {
+    .persona-card dl { grid-template-columns: 1fr; gap: 0; }
+    .persona-card dt { margin-top: .75rem; }
+    .persona-card dt:first-child { margin-top: 0; }
+    .persona-card dd { margin: .15rem 0 .5rem; }
+  }
 
   .tag {
     display: inline-block; font-size: .78rem; font-weight: 700;
@@ -382,10 +388,11 @@
   <section class="panel" aria-labelledby="h-persona">
     <h2 id="h-persona">1. Illustrative persona (assigned at random)</h2>
     <p>
-      Each run draws one capability from each of the four Persona Spectrum domains, then one
-      severity level — Permanent, Temporary, or Situational. A persona with more than one active
-      constraint experiences <em>compounding</em> risk, not additive risk. This is a teaching
-      simulation, not a sample of people. Its weights and costs are invented.
+      Each run draws a fictional teaching situation from the four Persona Spectrum domains:
+      Vision, Motor/Touch, Cognition and Hearing/Speech. A situation may have one active
+      constraint or two. Multiple permanent constraints are included rarely. That mix is chosen
+      for teaching, not taken from prevalence data. A persona with more than one active constraint
+      experiences <em>compounding</em> risk, not additive risk. Its weights and costs are invented.
     </p>
 
     <div class="grid-2">
@@ -403,7 +410,7 @@
         </div>
 
         <fieldset class="setup">
-          <legend>Run settings — random by default, override any axis</legend>
+          <legend>Run settings — random by default, override any domain</legend>
 
           <div class="setup-row">
             <label for="qualitySelect">Component quality (per interaction)</label>
@@ -433,15 +440,15 @@
           </div>
 
           <p class="setup-note" id="personaStatus">
-            Persona axes are drawn at random. Pin any of them below to run a specific citizen —
-            unpinned axes stay random. Pinning chooses <em>who</em> meets the build's defects; it does
-            not change which defects the build has.
+            A teaching situation is drawn at random. Pin any domain below to add or replace that
+            constraint; unpinned domains follow the drawn situation. Pinning chooses <em>who</em>
+            meets the build's defects; it does not change which defects the build has.
           </p>
 
           <div class="setup-row" data-domain="vision">
             <label for="ovVision">Vision</label>
             <select id="ovVision" data-override="vision">
-              <option value="">Random</option>
+              <option value="">Follow drawn situation</option>
               <option value="Permanent">Permanent — blind</option>
               <option value="Temporary">Temporary — low vision after treatment</option>
               <option value="Situational">Situational — screen glare</option>
@@ -450,7 +457,7 @@
           <div class="setup-row" data-domain="motor">
             <label for="ovMotor">Motor / touch</label>
             <select id="ovMotor" data-override="motor">
-              <option value="">Random</option>
+              <option value="">Follow drawn situation</option>
               <option value="Permanent">Permanent — keyboard-only</option>
               <option value="Temporary">Temporary — one-handed injury</option>
               <option value="Situational">Situational — holding a toddler</option>
@@ -459,7 +466,7 @@
           <div class="setup-row" data-domain="cognition">
             <label for="ovCognition">Cognition</label>
             <select id="ovCognition" data-override="cognition">
-              <option value="">Random</option>
+              <option value="">Follow drawn situation</option>
               <option value="Permanent">Permanent — executive function</option>
               <option value="Temporary">Temporary — migraine</option>
               <option value="Situational">Situational — crisis and time pressure</option>
@@ -468,7 +475,7 @@
           <div class="setup-row" data-domain="hearing">
             <label for="ovHearing">Hearing / speech</label>
             <select id="ovHearing" data-override="hearing">
-              <option value="">Random</option>
+              <option value="">Follow drawn situation</option>
               <option value="Permanent">Permanent — Deaf</option>
               <option value="Temporary">Temporary — laryngitis</option>
               <option value="Situational">Situational — noisy transit</option>
@@ -628,7 +635,10 @@
       </ol>
       <p style="margin-bottom:0"><em>R<sub>i</sub> denotes relative exposure to the defect families that
       matter for that domain. It is an illustrative weighting, not a per-person clinical prediction,
-      a population estimate, or evidence about people with disabilities.</em></p>
+      a population estimate, or evidence about people with disabilities. The persona draw is also a
+      curated teaching set: it favours single, temporary and situational situations and includes
+      multiple permanent constraints rarely. That mix is an invented teaching assumption, not a
+      prevalence estimate.</em></p>
     </details>
   </section>
 
@@ -2844,6 +2854,81 @@
     }
   };
 
+  /* Curated teaching situations, not a prevalence sample. A situation may
+     carry one constraint or a plausible pair. The weights deliberately favour
+     single, temporary and situational examples, and include multiple
+     permanent constraints rarely. They are invented teaching choices. */
+  var PERSONA_SCENARIOS = [
+    { id: "screen-reader", weight: 4,
+      constraints: { vision: { level: "Permanent" } } },
+    { id: "eye-exam", weight: 7,
+      constraints: { vision: { level: "Temporary" } } },
+    { id: "bus-stop-glare", weight: 10,
+      constraints: { vision: { level: "Situational" } } },
+    { id: "keyboard-only", weight: 4,
+      constraints: { motor: { level: "Permanent" } } },
+    { id: "sprained-wrist", weight: 7,
+      constraints: { motor: { level: "Temporary" } } },
+    { id: "holding-child", weight: 8,
+      constraints: { motor: { level: "Situational" } } },
+    { id: "adhd-dyscalculia", weight: 4,
+      constraints: { cognition: { level: "Permanent" } } },
+    { id: "migraine", weight: 6,
+      constraints: { cognition: { level: "Temporary" } } },
+    { id: "financial-crisis", weight: 8,
+      constraints: { cognition: { level: "Situational" } } },
+    { id: "deaf-nonvocal", weight: 3,
+      constraints: { hearing: { level: "Permanent" } } },
+    { id: "ear-infection", weight: 6,
+      constraints: { hearing: { level: "Temporary" } } },
+    { id: "noisy-station", weight: 8,
+      constraints: { hearing: { level: "Situational" } } },
+    { id: "new-parent-presentation", weight: 10,
+      constraints: {
+        motor: {
+          level: "Situational",
+          name: "New parent at a presentation, holding a baby",
+          note: "One hand for the phone, standing at the back of a dim auditorium, shifting position when the baby settles."
+        },
+        cognition: {
+          level: "Situational",
+          name: "Broken sleep and a divided audience",
+          note: "Missing one slide means losing the thread while settling the baby. There is no pause or replay."
+        }
+      } },
+    { id: "senior-head-cold", weight: 9,
+      constraints: {
+        hearing: {
+          level: "Temporary",
+          name: "Older adult with a head cold and blocked ears",
+          note: "Congestion muffles audio for a few days, and a voice helpline is harder to follow."
+        },
+        cognition: {
+          level: "Temporary",
+          name: "Tired and foggy with a head cold",
+          note: "Poor sleep and congestion make long instructions harder to hold in mind."
+        }
+      } },
+    { id: "screen-reader-sprained-wrist", weight: 5,
+      constraints: {
+        vision: { level: "Permanent" },
+        motor: {
+          level: "Temporary",
+          name: "Sprained wrist while using a screen reader",
+          note: "Long key sequences and repeated navigation become painful and slow."
+        }
+      } },
+    { id: "blind-and-keyboard-only", weight: 1,
+      constraints: {
+        vision: { level: "Permanent" },
+        motor: {
+          level: "Permanent",
+          name: "Blind and keyboard-only",
+          note: "A vision condition and a motor condition are both permanent. This situation is included rarely; its weight is a teaching choice, not a prevalence estimate."
+        }
+      } }
+  ];
+
   /* Relative exposure to defect families that matter for each domain.
      Illustrative weightings — see Method notes. */
   var REL_EXPOSURE = {
@@ -3174,7 +3259,10 @@
       title: "All content and error text is in one language only",
       detail: "No translated version is offered. A household that does not read the majority language cannot complete a legally binding declaration.",
       origin: "SYSTEMIC", crit: "WCAG 2.2 SC 3.1.1 Language of Page (A) is satisfied — the page declares its language. Nothing requires a second one.",
-      applies: function (p) { return p.byDomain.cognition.level !== "Situational"; } },
+      applies: function (p) {
+        var cognition = p.byDomain.cognition;
+        return !cognition || cognition.level !== "Situational";
+      } },
 
     { id: "smartphone-presumed", mech: "spoon", domain: "cognition", spoon: 20,
       title: "Service presumes a smartphone with a working camera",
@@ -3495,19 +3583,94 @@
     return null;
   }
 
-  function makeDomainEntry(key, lvl) {
-    return { level: lvl.level, tag: lvl.tag, name: lvl.name, note: lvl.note, domain: key };
+  function makeDomainEntry(key, lvl, copy) {
+    copy = copy || {};
+    return {
+      level: lvl.level, tag: lvl.tag,
+      name: copy.name || lvl.name, note: copy.note || lvl.note,
+      domain: key
+    };
+  }
+
+  function chooseWeightedScenario(list, roll) {
+    if (!Array.isArray(list) || !list.length) {
+      throw new RangeError("persona scenario list must not be empty");
+    }
+    if (roll === undefined) roll = Math.random();
+    if (typeof roll !== "number" || !Number.isFinite(roll) || roll < 0 || roll >= 1) {
+      throw new RangeError("persona scenario roll must be in [0, 1)");
+    }
+    var total = 0;
+    list.forEach(function (scenario) {
+      if (typeof scenario.weight !== "number" || !Number.isFinite(scenario.weight) ||
+          scenario.weight <= 0) {
+        throw new RangeError("persona scenario weight must be positive");
+      }
+      total += scenario.weight;
+    });
+    var target = roll * total;
+    var running = 0;
+    for (var i = 0; i < list.length; i++) {
+      running += list[i].weight;
+      if (target < running) return list[i];
+    }
+    return list[list.length - 1];
+  }
+
+  function choosePersonaScenario(roll) {
+    return chooseWeightedScenario(PERSONA_SCENARIOS, roll);
+  }
+
+  function personaFromScenario(scenario, overrides) {
+    if (!scenario || typeof scenario.id !== "string" || !isPlainObject(scenario.constraints)) {
+      throw new TypeError("persona scenario needs an id and constraints");
+    }
+    var chosen = {};
+    Object.keys(DOMAINS).forEach(function (key) {
+      var pinned = overrides && overrides[key];
+      if (pinned) {
+        var pinnedLevel = levelFor(key, pinned);
+        if (!pinnedLevel) throw new RangeError("unknown persona level for " + key);
+        chosen[key] = makeDomainEntry(key, pinnedLevel);
+        return;
+      }
+      var constraint = scenario.constraints[key];
+      if (!constraint) return;
+      var lvl = levelFor(key, constraint.level);
+      if (!lvl) throw new RangeError("unknown persona level for " + key);
+      chosen[key] = makeDomainEntry(key, lvl, constraint);
+    });
+    var domains = Object.keys(chosen);
+    if (!domains.length) throw new RangeError("persona needs at least one active constraint");
+    return {
+      byDomain: chosen, domains: domains, primaryDomain: null,
+      scenarioId: scenario.id
+    };
   }
 
   function buildPersona() {
-    var chosen = {};
-    Object.keys(DOMAINS).forEach(function (key) {
-      var pinned = state.override[key];
-      var lvl = pinned ? levelFor(key, pinned) : pick(DOMAINS[key].levels);
-      chosen[key] = makeDomainEntry(key, lvl);
+    return personaFromScenario(choosePersonaScenario(Math.random()), state.override);
+  }
+
+  /* The unpinned nudge adds a temporary or situational constraint in a domain
+     the build actually breaks. It never adds a second permanent constraint;
+     multiple permanent conditions come only from the rare curated scenario. */
+  function addNudgeConstraint(persona, domain) {
+    if (persona.byDomain[domain]) return persona;
+    if (persona.domains.length >= 2) return persona;
+    var candidates = PERSONA_SCENARIOS.filter(function (scenario) {
+      var keys = Object.keys(scenario.constraints);
+      return keys.length === 1 && scenario.constraints[domain] &&
+        scenario.constraints[domain].level !== "Permanent";
     });
-    chosen.__primary = null;
-    return { byDomain: chosen, domains: Object.keys(DOMAINS), primaryDomain: null };
+    if (!candidates.length) return persona;
+    var scenario = chooseWeightedScenario(candidates, Math.random());
+    var constraint = scenario.constraints[domain];
+    var lvl = levelFor(domain, constraint.level);
+    if (!lvl) return persona;
+    persona.byDomain[domain] = makeDomainEntry(domain, lvl, constraint);
+    persona.domains = Object.keys(persona.byDomain);
+    return persona;
   }
 
   /* Illustrative, weighted, multi-domain-compounded per-step chance of
@@ -3582,6 +3745,7 @@
     note.style.color = "var(--muted)";
     note.style.marginBottom = "0";
     note.textContent = "This persona is fictional, not a real person and not a sample of people with disabilities. " +
+      "The scenario mix and weights are invented for teaching, not prevalence estimates. " +
       "A Temporary or Situational constraint is not a lesser disability. It is the same barrier, met by more " +
       "people, for a shorter time.";
     card.appendChild(note);
@@ -3748,7 +3912,8 @@
   }
 
   function personaQuote(domainKey, personaLevel, step, outcome) {
-    var d = state.persona.byDomain[domainKey];
+    var d = personaLevel || state.persona.byDomain[domainKey];
+    if (!d) return "No active constraint in this domain was recorded for this persona.";
     var who = d.level.toLowerCase();
 
     var byDomain = {
@@ -3833,7 +3998,8 @@
     var meta = document.createElement("span");
     meta.className = "meta";
     meta.textContent = def.title + " • " + mb.label + " • " + ob.label +
-      " • domain: " + domainLabel(def.domain) + " (" + d.level + ")";
+      " • domain: " + domainLabel(def.domain) + " (" +
+      (d ? d.level : "no active constraint") + ")";
     li.appendChild(where);
     li.appendChild(meta);
     el.ledgerOut.appendChild(li);
@@ -3923,7 +4089,9 @@
   function exposureForPersona(domain) {
     var table = EXPOSURE[domain];
     if (!table) return 0.5;
-    var lvl = state.persona.byDomain[domain].level;
+    var entry = state.persona.byDomain[domain];
+    if (!entry) return 0;
+    var lvl = entry.level;
     if (lvl === "Permanent") {
       return table.blind !== undefined ? table.blind
            : table.keyboardOnly !== undefined ? table.keyboardOnly
@@ -3967,8 +4135,7 @@
       var seededSteps = Object.keys(runSeedCache).map(Number);
       if (seededSteps.length) {
         var domain = DEFECTS[seededSteps[Math.floor(Math.random() * seededSteps.length)]].domain;
-        var lvl = pick(DOMAINS[domain].levels);
-        persona.byDomain[domain] = makeDomainEntry(domain, lvl);
+        persona = addNudgeConstraint(persona, domain);
         persona.primaryDomain = domain;
       }
     }
@@ -5199,9 +5366,9 @@
     var pinned = Object.keys(state.override).filter(function (k) { return state.override[k]; });
     if (!pinned.length) {
       el.personaStatus.innerHTML =
-        "Persona axes are drawn at random. Pin any of them below to run a specific citizen — " +
-        "unpinned axes stay random. Pinning chooses <em>who</em> meets the build's defects; it does " +
-        "not change which defects the build has.";
+        "A teaching situation is drawn at random. Pin any domain below to add or replace that " +
+        "constraint; unpinned domains follow the drawn situation. Pinning chooses <em>who</em> " +
+        "meets the build's defects; it does not change which defects the build has.";
       return;
     }
     el.personaStatus.innerHTML =
@@ -5209,10 +5376,22 @@
       pinned.map(function (k) {
         return DOMAINS[k].label + " = " + state.override[k];
       }).join("; ") +
-      ". The remaining axes stay random. Because the build's defects are unaffected, a pinned " +
+      ". Unpinned domains follow the drawn teaching situation. Because the build's defects are unaffected, a pinned " +
       "citizen is not guaranteed to hit one — removing the defects is the only way to change that.";
   }
 
+  window.__persona = {
+    scenarios: PERSONA_SCENARIOS,
+    chooseScenario: choosePersonaScenario,
+    personaFromScenario: personaFromScenario,
+    addNudgeConstraint: addNudgeConstraint,
+    personaRate: personaRate,
+    severityFactor: severityFactor,
+    exposureForPersona: exposureForPersona,
+    applicableBarriers: applicableBarriers,
+    renderPersona: renderPersona,
+    getState: function () { return state; }
+  }; // harness hooks only
   window.__phase2 = {
     cohort: SYNTHETIC_COHORT,
     needKeys: COHORT_NEEDS,

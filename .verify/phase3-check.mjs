@@ -277,6 +277,12 @@ if (h) {
   if (fatigue) {
     const realRandom = window.Math.random;
     window.Math.random = function () { return 0; };
+    // With the realistic persona draw, a zero roll is vision-only. Pin a
+    // motor constraint so this fatigue-toggle test still reaches the
+    // scripted terminal drag-only step at step 18.
+    const motorOverride = doc.getElementById("ovMotor");
+    motorOverride.value = "Permanent";
+    motorOverride.dispatchEvent(new window.Event("change"));
     fatigue.value = "off";
     fatigue.dispatchEvent(new window.Event("change"));
     doc.getElementById("startBtn").click();
