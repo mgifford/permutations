@@ -68,7 +68,7 @@
   .formula {
     font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     background:#0e1116; color:#dbe7ff; padding:.7rem .9rem; border-radius:8px;
-    font-size:.86rem; overflow-x:auto; white-space:pre; margin:.6rem 0 0;
+    font-size:.86rem; white-space:pre-wrap; overflow-wrap:anywhere; margin:.6rem 0 0;
   }
   .formula .hl { color:#7fe3c0; }
   ul.tight { margin:.5rem 0 .2rem; padding-left:1.15rem; }
@@ -115,15 +115,9 @@
   .beatrow[hidden] { display:none; }
 
   /* Grid items default to min-width:auto, so an unbreakable child sets a floor
-     on the whole column. The .formula blocks use white-space:pre, and a long
-     one ("0.99 × 0.99 × ... 30 times = 0.7397") has a min-content width of
-     ~319px — which pushed every beat row to ~404px inside a 272px grid at a
-     360px viewport. The overflow was clipped by the grid's overflow:hidden, so
-     document scrollWidth never moved and nothing looked broken.
-
-     min-width:0 lets the column shrink to the available space, and the
-     formula's own overflow-x:auto then scrolls it. Without this, the column
-     grows instead of the formula scrolling. */
+     on the whole column. The .formula blocks wrap with pre-wrap, so they no
+     longer need a horizontal scroller. min-width:0 still lets the column
+     shrink to the available space instead of forcing the grid wider. */
   .thegrid > *, .beatrow > * { min-width:0; }
 
   .beatrow > .cell-r { border-left:1px solid var(--line); }

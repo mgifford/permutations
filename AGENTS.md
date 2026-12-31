@@ -383,6 +383,11 @@ When `CI` is set, a missing Chrome binary is a failure, not a skip.
   `white-space:pre` set a ~404 px min-content floor on every beat row inside a 272 px grid at a
   360 px viewport. Compare each child's `getBoundingClientRect().right` against its container's
   `right`; do not ask whether the page scrolls.
+- **A horizontal scroller is a keyboard access question.** The formulas now wrap with
+  `white-space:pre-wrap` and `overflow-wrap:anywhere` rather than becoming scroll regions. Axe
+  flagged the old scroller under Linux font metrics. `layout-check.mjs` asserts that no formula
+  has internal horizontal overflow; do not reintroduce a formula scroller or add a tab stop to
+  every formula as a shortcut.
 - **Grid and flex items default to `min-width:auto`**, so one unbreakable descendant — a long
   token, a `<pre>`, a wide table, an SVG's intrinsic width — sets a floor on the whole track. If a
   column refuses to shrink, this is the first thing to check.
