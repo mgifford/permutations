@@ -187,7 +187,13 @@ tables:
   person;
 - a list of assumptions that remain in the illustrative simulation.
 
-Section 8 separates sources that count different things: US Section 508 programme guidance on
+Section 4 adds the Phase 2 worked examples: 1,000 synthetic people across 30 steps (10 distinct
+people with perfect overlap, 300 with disjoint sets, 260.3 expected under independent 1 % draws);
+conditional completion at each stage (90 % then 80 % = 72 %); perfect dependence versus
+independence; and an 11-person overlapping cohort counted once per person across 15 functional-need
+memberships. The examples use native controls and static table fallbacks.
+
+Section 9 separates sources that count different things: US Section 508 programme guidance on
 automated coverage of accessibility requirements, Deque's 57.38 % of issues in first-time audits,
 the UK GDS 13 % to 40 % of 142 planted barriers, and task completion measured with people. None is
 converted into a per-step error probability.
@@ -263,6 +269,14 @@ errorRiskBoundsUnequal([0.1, 0.2])           // { lower: 0.2, upper: 0.3 }
 // Inverse target reliability for equal independent steps.
 perStepReliabilityForTarget(0.99, 30)        // 0.9996650449 (99.9665 % per step)
 perStepReliabilityForTarget(0.99, 0)         // null: a zero-step journey has no per-step target
+
+// Phase 2: overlap among synthetic people, conditional completion and cohort needs.
+affectedPeopleModel("identical", 1000, 30, 10)   // distinctPeople: 10, constructed
+affectedPeopleModel("disjoint", 1000, 30, 10)    // distinctPeople: 300, constructed
+affectedPeopleModel("independent", 1000, 30, 10) // distinctPeople: 260.2996, expected
+conditionalCompletionStages(1000, [0.9, 0.8])    // finalPeople: 720, overallCompletionRate: 0.72
+conditionalCompletionStages(0, [0.9, 0.8])       // rates and overall completion: null (undefined)
+cohortMembershipSummary(cohort, ["vision"])       // totalPeople counted once; memberships can overlap
 ```
 
 `JOURNEY_STEPS = 30` is the single code source for the 30-step baseline. Page one's running example
@@ -296,6 +310,7 @@ node --expose-gc --max-old-space-size=3000 verify.mjs   # 250 illustrative runs 
 node calib.mjs                                          # quality / difficulty / pinning controls
 node page-one.mjs                                       # page-one reveal mechanics and content
 node arithmetic-check.mjs                               # fixed baseline, bounds, shared-element arithmetic
+node phase2-check.mjs                                   # conditional completion, overlap and cohort fixture
 node claims-check.mjs                                   # withdrawn claims absent, revised claims present
 node readability.mjs                                    # beat word counts and reading grade
 node layout-check.mjs                                   # real browser: page-one layout geometry
