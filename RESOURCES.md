@@ -281,6 +281,26 @@ deducted and a terminal blocker still ends the scripted journey. Task completion
 are separate fields, and privacy consequences are recorded only on the synthetic records where
 stated.
 
+### 7.1c Phase 4 branching fixture and seeded runs
+
+| Item | Value | Kind |
+|---|---|---|
+| Journey format | `permutations-journey` version `1.0` | Versioned format |
+| Branching fixture | `auth-recovery-v1` | Synthetic teaching fixture |
+| Fixture coverage | Authentication recovery, optional evidence upload, validation retry, expiry, save and resume, submission and confirmation | Constructed steps and conditions |
+| Sampling transition probabilities | Authentication recovery 15 %; evidence upload/skip 50/50; validation pass/retry 80/20; save/resume 50/50; session expiry 10/90; confirmation failure/success 20/80 | **Assumed probabilities**, not measured rates |
+| Seeded draw | Stable hash of the seed plus journey ID, step ID and visit number | Deterministic method |
+| Pair variants | The after variant removes the confirmation failure; unchanged step/visit IDs keep the same seeded draw | Constructed comparison |
+| Export allow-list | Format/version, journey ID/version, mode, seed, six synthetic settings | No personal data fields |
+| Original example | The 30-step journey remains separate from this fixture | Retained |
+
+The transition probabilities and step times are illustrative teaching assumptions. They are not
+measurements of any service or population. Teaching mode uses explicit conditional routes;
+sampling mode ignores those conditions and uses the seeded probabilities without re-aiming a
+persona at a defect. Deterministic validation and summaries do not use a seed. Scenario exports
+contain no names, contact details, health information or other personal data; unexpected fields
+are rejected on restore.
+
 ### 7.2 Shared versus unique elements — a question with no source
 
 **There is no published figure for what proportion of a real service's interaction steps are

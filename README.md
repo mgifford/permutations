@@ -201,7 +201,17 @@ one unique defect and no forced failure; an unavoidable blocker whose later step
 an accessible alternative; a retry; and two equal-completion users with different time and effort.
 The illustrative fatigue/capacity costs in the simulation can be disabled with the native control.
 
-Section 10 separates sources that count different things: US Section 508 programme guidance on
+Section 6 adds the Phase 4 branching fixture: `permutations-journey` format version 1.0 with stable
+step IDs, conditions, alternatives, terminal states and bounded visits. The separate
+`auth-recovery-v1` fixture covers authentication recovery, optional evidence upload, validation
+retry, expiry, save and resume, submission and confirmation. Teaching mode selects conditional
+routes deliberately; sampling mode uses stable seeded draws keyed by journey, step and visit ID
+and never re-aims a persona at a defect. Before/after variants use the same seed and keep draws
+stable for unchanged events. Scenario JSON exports only format/version, journey ID/version, mode,
+seed and the six synthetic settings; unexpected fields are rejected on restore. The original
+30-step example remains separate.
+
+Section 11 separates sources that count different things: US Section 508 programme guidance on
 automated coverage of accessibility requirements, Deque's 57.38 % of issues in first-time audits,
 the UK GDS 13 % to 40 % of 142 planted barriers, and task completion measured with people. None is
 converted into a per-step error probability.
@@ -289,6 +299,12 @@ cohortMembershipSummary(cohort, ["vision"])       // totalPeople counted once; m
 // Phase 3: encounter history and outcome categories.
 summariseEncounters(scenario.records)            // encounters, unique defects, time, recovery, impacts
 summariseOutcomes(people)                        // independent, assisted, blocked, voluntary, unknown
+
+// Phase 4: versioned branching fixtures, stable seeded draws and strict export.
+validateJourneyFormat(journey)                   // throws on missing destinations, bad probabilities or live loops
+runBranchingJourney(journey, { mode: "sampling", seed: 20261231, settings: {} })
+exportScenarioJson(scenario)                      // allow-listed synthetic fields only
+parseScenarioJson(text)                           // rejects unknown/personal-data-like fields
 ```
 
 `JOURNEY_STEPS = 30` is the single code source for the 30-step baseline. Page one's running example
@@ -324,6 +340,7 @@ node page-one.mjs                                       # page-one reveal mechan
 node arithmetic-check.mjs                               # fixed baseline, bounds, shared-element arithmetic
 node phase2-check.mjs                                   # conditional completion, overlap and cohort fixture
 node phase3-check.mjs                                   # encounter history, outcomes and fatigue toggle
+node phase4-check.mjs                                   # branching fixture, seeded pairs and scenario export
 node claims-check.mjs                                   # withdrawn claims absent, revised claims present
 node readability.mjs                                    # beat word counts and reading grade
 node layout-check.mjs                                   # real browser: page-one layout geometry

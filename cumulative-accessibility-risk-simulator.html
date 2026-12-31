@@ -51,7 +51,7 @@
 
   a { color: var(--brand-2); }
   a:focus-visible, button:focus-visible, summary:focus-visible,
-  input:focus-visible, [tabindex]:focus-visible {
+  input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
     outline: 3px solid var(--focus);
     outline-offset: 2px;
     border-radius: 4px;
@@ -276,6 +276,11 @@
      every one). min-height:40px above is untouched, so SC 2.5.8 Target Size
      still holds. */
   .setup-row select, .setup-row input { font: inherit; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); min-height: 40px; min-width: 0; max-width: 100%; }
+  .setup-row textarea {
+    font: .88rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    padding: .55rem .6rem; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--panel); width: 100%; min-width: 0; max-width: 100%; min-height: 8rem;
+  }
   .setup-note { font-size: .84rem; color: var(--muted); margin: .3rem 0 .8rem; }
   .setup-actions { margin-top: .3rem; }
 
@@ -330,7 +335,7 @@
 <noscript>
   <p class="callout warn">
     <strong>JavaScript is off.</strong> The interactive controls do not run. The fixed arithmetic in
-    section 3, the automated-coverage table in section 10 and the method notes are all static text and
+    section 3, the automated-coverage table in section 11 and the method notes are all static text and
     remain available.
   </p>
 </noscript>
@@ -819,7 +824,7 @@
           persona chooses who meets the build's defects; it does not change which defects exist. The
           persona-weighted rates are illustrative, not population estimates.</li>
         <li><strong>Automated coverage.</strong> A count of rules, a share of success criteria, a share
-          of detected issues and task completion are different measures. See section 10.</li>
+          of detected issues and task completion are different measures. See section 11.</li>
       </ul>
     </details>
   </section>
@@ -1180,8 +1185,176 @@
     </div>
   </section>
 
+  <section class="panel" aria-labelledby="h-phase4">
+    <h2 id="h-phase4">6. Branching journeys and reproducible simulations</h2>
+    <p>
+      The journey format is versioned as <span class="mono">permutations-journey</span> version
+      <span class="mono">1.0</span>, with stable step IDs, conditions, alternatives, terminal
+      states and bounded visits. The separate fixture
+      <span class="mono">auth-recovery-v1</span> covers authentication recovery, optional evidence
+      upload, validation retry, session expiry, save and resume, submission and confirmation.
+      The original 30-step example remains in section 7. All fixture data here is synthetic; no
+      personal data is collected or exported.
+    </p>
+    <p>
+      Teaching mode selects the fixture's conditional routes deliberately from the settings below.
+      Sampling mode ignores those teaching settings, draws each fallback transition from its stated
+      probability using a stable seed keyed by journey, step and visit ID, and never re-aims a
+      persona at a defect. Deterministic validation and summaries are seed-free.
+    </p>
+
+    <fieldset class="setup">
+      <legend>Reproducible synthetic scenario</legend>
+      <div class="setup-row">
+        <label for="phase4Mode">Mode</label>
+        <select id="phase4Mode">
+          <option value="teaching" selected>Deliberately selected teaching case</option>
+          <option value="sampling">Statistical sampling (seeded, no persona matching)</option>
+        </select>
+      </div>
+      <div class="setup-row">
+        <label for="phase4Seed">Seed (whole number, 0 or more)</label>
+        <input id="phase4Seed" type="number" min="0" step="1" value="20261231" inputmode="numeric">
+      </div>
+      <div class="setup-row">
+        <label for="phase4Auth">Authentication route</label>
+        <select id="phase4Auth" data-phase4-setting="auth">
+          <option value="recover" selected>Recover authentication</option>
+          <option value="success">Sign in succeeds</option>
+        </select>
+      </div>
+      <div class="setup-row">
+        <label for="phase4Evidence">Evidence upload</label>
+        <select id="phase4Evidence" data-phase4-setting="evidence">
+          <option value="upload" selected>Upload optional evidence</option>
+          <option value="skip">Skip upload</option>
+        </select>
+      </div>
+      <div class="setup-row">
+        <label for="phase4Validation">Validation route</label>
+        <select id="phase4Validation" data-phase4-setting="validation">
+          <option value="pass" selected>Validation passes</option>
+          <option value="retry">Validation retries</option>
+        </select>
+      </div>
+      <div class="setup-row">
+        <label for="phase4SaveResume">Save and resume</label>
+        <select id="phase4SaveResume" data-phase4-setting="saveResume">
+          <option value="yes" selected>Save and resume</option>
+          <option value="no">Continue without resuming</option>
+        </select>
+      </div>
+      <div class="setup-row">
+        <label for="phase4Expiry">Session expiry</label>
+        <select id="phase4Expiry" data-phase4-setting="expiry">
+          <option value="none" selected>Session does not expire</option>
+          <option value="expire">Session expires</option>
+        </select>
+      </div>
+      <div class="setup-row">
+        <label for="phase4Confirmation">Confirmation</label>
+        <select id="phase4Confirmation" data-phase4-setting="confirmation">
+          <option value="received">Confirmation received</option>
+          <option value="failed" selected>Confirmation fails after submission</option>
+        </select>
+      </div>
+      <p id="phase4ModeNote" class="setup-note">Teaching mode uses these six settings. The seed is still exported for reproducibility.</p>
+      <div class="controls">
+        <button type="button" id="phase4Run">Run journey</button>
+        <button type="button" id="phase4Pair" class="ghost">Run before/after pair</button>
+        <button type="button" id="phase4Reset" class="ghost">Reset settings</button>
+      </div>
+    </fieldset>
+
+    <h3>Route summary</h3>
+    <div class="table-scroll" role="region" aria-labelledby="phase4-event-caption" tabindex="0">
+      <table id="phase4EventTable">
+        <caption id="phase4-event-caption">Route summary for the selected synthetic scenario. Draw values appear only when a seeded probabilistic transition is used. Time is in seconds.</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="num">Event</th>
+            <th scope="col">Step ID</th>
+            <th scope="col" class="num">Visit</th>
+            <th scope="col">Choice</th>
+            <th scope="col">Next step or outcome</th>
+            <th scope="col" class="num">Draw</th>
+            <th scope="col" class="num">Time (seconds)</th>
+          </tr>
+        </thead>
+        <tbody id="phase4EventBody">
+          <tr><td class="num">1</td><td>start</td><td class="num">1</td><td>begin</td><td>sign-in</td><td class="num">—</td><td class="num">5</td></tr>
+          <tr><td class="num">2</td><td>sign-in</td><td class="num">1</td><td>recover-login</td><td>auth-recovery</td><td class="num">—</td><td class="num">20</td></tr>
+          <tr><td class="num">3</td><td>auth-recovery</td><td class="num">1</td><td>recovered</td><td>evidence-choice</td><td class="num">—</td><td class="num">60</td></tr>
+          <tr><td class="num">4</td><td>evidence-choice</td><td class="num">1</td><td>choose-upload</td><td>evidence-upload</td><td class="num">—</td><td class="num">10</td></tr>
+          <tr><td class="num">5</td><td>evidence-upload</td><td class="num">1</td><td>uploaded</td><td>validation</td><td class="num">—</td><td class="num">45</td></tr>
+          <tr><td class="num">6</td><td>validation</td><td class="num">1</td><td>validation-pass</td><td>declaration</td><td class="num">—</td><td class="num">15</td></tr>
+          <tr><td class="num">7</td><td>declaration</td><td class="num">1</td><td>declared</td><td>save</td><td class="num">—</td><td class="num">30</td></tr>
+          <tr><td class="num">8</td><td>save</td><td class="num">1</td><td>resume-saved</td><td>resume</td><td class="num">—</td><td class="num">10</td></tr>
+          <tr><td class="num">9</td><td>resume</td><td class="num">1</td><td>resumed</td><td>session</td><td class="num">—</td><td class="num">15</td></tr>
+          <tr><td class="num">10</td><td>session</td><td class="num">1</td><td>session-continue</td><td>submission</td><td class="num">—</td><td class="num">10</td></tr>
+          <tr><td class="num">11</td><td>submission</td><td class="num">1</td><td>confirmation-failed</td><td>confirmation-failed</td><td class="num">—</td><td class="num">15</td></tr>
+          <tr><td class="num">12</td><td>confirmation-failed</td><td class="num">1</td><td>terminal</td><td>confirmation-failed</td><td class="num">—</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p id="phase4Summary" class="callout" role="status">Outcome: confirmation-failed. Task completed: Yes. Confirmation received: No. Privacy consequence: Confirmation was not delivered; status displayed the benefit amount on a shared device. Total time: 235 seconds. Steps visited: 12. Skipped optional steps: none.</p>
+
+    <h3>Before and after pair</h3>
+    <p>
+      The paired run uses the same seed and settings for the before and after variants. The after
+      variant fixes the confirmation failure. Draws are keyed by stable journey, step and visit IDs,
+      so unchanged events keep the same draw.
+    </p>
+    <div class="table-scroll" role="region" aria-labelledby="phase4-pair-caption" tabindex="0">
+      <table id="phase4PairTable">
+        <caption id="phase4-pair-caption">Paired events for the same seed and settings. Before and after choices share a draw when the step and visit ID are unchanged.</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="num">Event</th>
+            <th scope="col">Step ID</th>
+            <th scope="col" class="num">Visit</th>
+            <th scope="col">Before choice</th>
+            <th scope="col">After choice</th>
+            <th scope="col" class="num">Before draw</th>
+            <th scope="col" class="num">After draw</th>
+          </tr>
+        </thead>
+        <tbody id="phase4PairBody">
+          <tr><td colspan="7">No paired run yet. Choose “Run before/after pair”.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p id="phase4PairSummary" class="callout" role="status">No paired run yet.</p>
+
+    <fieldset class="setup">
+      <legend>Export and restore synthetic scenario</legend>
+      <div class="setup-row">
+        <label for="phase4Export">Synthetic scenario JSON (no personal data)</label>
+        <textarea id="phase4Export" rows="7" spellcheck="false" aria-describedby="phase4ExportNote"></textarea>
+      </div>
+      <p id="phase4ExportNote" class="setup-note">
+        The export contains only the format version, journey ID and version, mode, seed and the
+        six synthetic settings. It never contains names, email addresses, health information or
+        other personal data. Fields outside that allow-list are rejected on restore.
+      </p>
+      <div class="controls">
+        <button type="button" id="phase4Restore" class="ghost">Restore settings from JSON</button>
+      </div>
+      <p id="phase4Error" class="setup-note" role="status" aria-live="polite"></p>
+    </fieldset>
+
+    <div class="callout">
+      <p style="margin:0">
+        <strong>The format is a teaching fixture, not a forecast.</strong> Transition probabilities
+        are illustrative assumptions, not measured rates. The paired run changes only the
+        confirmation outcome; unchanged events keep the same seeded draw. The original 30-step
+        simulation remains a deliberately selected teaching case, not statistical sampling.
+      </p>
+    </div>
+  </section>
+
   <section class="panel" aria-labelledby="h-journey">
-    <h2 id="h-journey">6. The 30-interaction journey</h2>
+    <h2 id="h-journey">7. The 30-interaction journey</h2>
     <p>
       Milestone steps (1, 5, 10, 20, 30) carry full narrative treatment as the run advances.
       Defects are seeded at the stipulated per-step rates for this illustration and revealed live.
@@ -1190,7 +1363,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-readout">
-    <h2 id="h-readout">7. Live probabilistic readout</h2>
+    <h2 id="h-readout">8. Live probabilistic readout</h2>
     <div class="readout">
       <div class="box all">
         <h3>General illustrative model</h3>
@@ -1214,7 +1387,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-record">
-    <h2 id="h-record">8. Defect record</h2>
+    <h2 id="h-record">9. Defect record</h2>
     <div id="recordOut" aria-live="polite">
       <p style="margin:0">No defect has manifested yet. Run the simulation to reveal the first
       barrier the citizen meets — with its mechanic, obligation source, WCAG/ACT/FPC citation,
@@ -1223,7 +1396,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-ledger">
-    <h2 id="h-ledger">9. Journey defect ledger</h2>
+    <h2 id="h-ledger">10. Journey defect ledger</h2>
     <p>Every barrier this run has revealed, in order of occurrence, tagged by mechanic and
     obligation source. Note how few of them are walls — and how many are not conformance
     failures at all.</p>
@@ -1242,7 +1415,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-scanner">
-    <h2 id="h-scanner">10. Automated coverage is not one number</h2>
+    <h2 id="h-scanner">11. Automated coverage is not one number</h2>
     <p>
       "How much can automation find?" has more than one answer because sources count different things.
       A count of rules, a share of success criteria, a share of detected issues and a task completion
@@ -1302,7 +1475,7 @@
   </section>
 
   <section class="panel" id="execSummary" aria-labelledby="h-exec" hidden>
-    <h2 id="h-exec">11. Executive summary</h2>
+    <h2 id="h-exec">12. Executive summary</h2>
     <div id="execBody"></div>
   </section>
 
@@ -1733,6 +1906,381 @@
     };
   }
 
+  function isPlainObject(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function stableDraw(seed, key) {
+    assertStepCount(seed, "seed");
+    assertNonEmptyString(key, "key");
+    var h = 2166136261 >>> 0;
+    var text = "seed:" + String(seed) + ":key:" + key;
+    for (var i = 0; i < text.length; i++) {
+      h ^= text.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    h ^= h >>> 16;
+    h = Math.imul(h, 2246822507);
+    h ^= h >>> 13;
+    h = Math.imul(h, 3266489909);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+
+  function validateJourneyFormat(journey) {
+    if (!isPlainObject(journey)) throw new TypeError("journey must be an object");
+    if (journey.format !== "permutations-journey") {
+      throw new TypeError("journey format must be permutations-journey");
+    }
+    if (journey.version !== "1.0") {
+      throw new RangeError("unsupported journey format version: " + String(journey.version));
+    }
+    assertNonEmptyString(journey.id, "journey.id");
+    assertNonEmptyString(journey.title, "journey.title");
+    assertNonEmptyString(journey.entry, "journey.entry");
+    if (!Array.isArray(journey.steps) || journey.steps.length === 0) {
+      throw new TypeError("journey.steps must be a non-empty array");
+    }
+    var stepById = {};
+    var stepIds = [];
+    for (var s = 0; s < journey.steps.length; s++) {
+      var step = journey.steps[s];
+      if (!isPlainObject(step)) throw new TypeError("each step must be an object");
+      assertNonEmptyString(step.id, "step.id");
+      assertNonEmptyString(step.label, "step.label");
+      if (Object.prototype.hasOwnProperty.call(stepById, step.id)) {
+        throw new RangeError("duplicate step id: " + step.id);
+      }
+      if (step.optional !== undefined && typeof step.optional !== "boolean") {
+        throw new TypeError("step.optional must be boolean when present");
+      }
+      if (step.timeSeconds !== undefined &&
+          (typeof step.timeSeconds !== "number" || !Number.isFinite(step.timeSeconds) ||
+           step.timeSeconds < 0)) {
+        throw new RangeError("step.timeSeconds must be a finite non-negative number");
+      }
+      var maxVisits = step.maxVisits === undefined ? 1 : step.maxVisits;
+      assertStepCount(maxVisits, "step.maxVisits");
+      if (maxVisits < 1) throw new RangeError("step.maxVisits must be at least 1");
+      stepById[step.id] = step;
+      stepIds.push(step.id);
+    }
+    if (!Object.prototype.hasOwnProperty.call(stepById, journey.entry)) {
+      throw new RangeError("journey.entry does not name a step");
+    }
+    for (var t = 0; t < journey.steps.length; t++) {
+      var current = journey.steps[t];
+      var terminal = current.terminal;
+      var transitions = current.transitions;
+      if (terminal !== undefined && terminal !== null) {
+        if (!isPlainObject(terminal)) throw new TypeError("terminal must be an object or null");
+        assertNonEmptyString(terminal.outcome, "terminal.outcome");
+        if (terminal.taskCompleted !== null && typeof terminal.taskCompleted !== "boolean") {
+          throw new TypeError("terminal.taskCompleted must be boolean or null");
+        }
+        if (terminal.confirmationReceived !== null &&
+            typeof terminal.confirmationReceived !== "boolean") {
+          throw new TypeError("terminal.confirmationReceived must be boolean or null");
+        }
+        if (terminal.privacyConsequence !== null &&
+            (typeof terminal.privacyConsequence !== "string" ||
+             terminal.privacyConsequence.length === 0)) {
+          throw new TypeError("terminal.privacyConsequence must be a non-empty string or null");
+        }
+        if (transitions !== undefined && (!Array.isArray(transitions) || transitions.length > 0)) {
+          throw new RangeError("a terminal step must not have transitions");
+        }
+        continue;
+      }
+      if (!Array.isArray(transitions) || transitions.length === 0) {
+        throw new TypeError("non-terminal step " + current.id + " needs at least one transition");
+      }
+      var fallbackCount = 0;
+      var fallbackProbabilitySum = 0;
+      var seenTransitionIds = {};
+      for (var r = 0; r < transitions.length; r++) {
+        var transition = transitions[r];
+        if (!isPlainObject(transition)) throw new TypeError("each transition must be an object");
+        assertNonEmptyString(transition.id, "transition.id");
+        if (Object.prototype.hasOwnProperty.call(seenTransitionIds, transition.id)) {
+          throw new RangeError("duplicate transition id on step " + current.id + ": " + transition.id);
+        }
+        seenTransitionIds[transition.id] = true;
+        assertNonEmptyString(transition.to, "transition.to");
+        if (!Object.prototype.hasOwnProperty.call(stepById, transition.to)) {
+          throw new RangeError("missing destination step: " + transition.to);
+        }
+        var when = transition.when;
+        if (when !== undefined && when !== null) {
+          if (!isPlainObject(when)) throw new TypeError("transition.when must be an object or null");
+          assertNonEmptyString(when.field, "transition.when.field");
+          var eq = when.equals;
+          var eqType = typeof eq;
+          if (eq !== null && eqType !== "string" && eqType !== "number" && eqType !== "boolean") {
+            throw new TypeError("transition.when.equals must be a primitive value");
+          }
+          if (eqType === "number" && !Number.isFinite(eq)) {
+            throw new RangeError("transition.when.equals must be finite when numeric");
+          }
+        } else {
+          fallbackCount += 1;
+        }
+        if (transition.probability !== undefined && transition.probability !== null) {
+          assertProbability(transition.probability, "transition.probability");
+          if (when === undefined || when === null) fallbackProbabilitySum += transition.probability;
+        }
+      }
+      if (fallbackCount === 0) {
+        throw new RangeError("step " + current.id + " needs a fallback transition");
+      }
+      if (fallbackCount === 1) {
+        var only = transitions.filter(function (x) { return !x.when; })[0];
+        if (only.probability !== undefined && only.probability !== null && only.probability !== 1) {
+          throw new RangeError("a single fallback transition must have probability 1 or none");
+        }
+      } else {
+        for (var f = 0; f < transitions.length; f++) {
+          if (!transitions[f].when &&
+              (transitions[f].probability === undefined || transitions[f].probability === null)) {
+            throw new RangeError("multiple fallback transitions need probabilities");
+          }
+        }
+        if (Math.abs(fallbackProbabilitySum - 1) > 1e-9) {
+          throw new RangeError("fallback transition probabilities on " + current.id + " must sum to 1");
+        }
+      }
+    }
+    var adjacency = {};
+    stepIds.forEach(function (id) { adjacency[id] = []; });
+    journey.steps.forEach(function (step) {
+      if (step.terminal) return;
+      step.transitions.forEach(function (transition) {
+        adjacency[step.id].push(transition.to);
+      });
+    });
+    var reachable = {};
+    var stack = [journey.entry];
+    while (stack.length) {
+      var id = stack.pop();
+      if (Object.prototype.hasOwnProperty.call(reachable, id)) continue;
+      reachable[id] = true;
+      adjacency[id].forEach(function (next) {
+        if (!Object.prototype.hasOwnProperty.call(reachable, next)) stack.push(next);
+      });
+    }
+    var reverse = {};
+    stepIds.forEach(function (id) { reverse[id] = []; });
+    journey.steps.forEach(function (step) {
+      if (step.terminal) return;
+      step.transitions.forEach(function (transition) {
+        reverse[transition.to].push(step.id);
+      });
+    });
+    var canReachTerminal = {};
+    var queue = [];
+    journey.steps.forEach(function (step) {
+      if (step.terminal) {
+        canReachTerminal[step.id] = true;
+        queue.push(step.id);
+      }
+    });
+    while (queue.length) {
+      var terminalId = queue.shift();
+      reverse[terminalId].forEach(function (previous) {
+        if (!Object.prototype.hasOwnProperty.call(canReachTerminal, previous)) {
+          canReachTerminal[previous] = true;
+          queue.push(previous);
+        }
+      });
+    }
+    Object.keys(reachable).forEach(function (id) {
+      if (!Object.prototype.hasOwnProperty.call(canReachTerminal, id)) {
+        throw new RangeError("reachable step " + id + " cannot reach a terminal state");
+      }
+    });
+    return journey;
+  }
+
+  function conditionMatches(when, settings) {
+    if (!when) return false;
+    if (!isPlainObject(settings)) return false;
+    if (!Object.prototype.hasOwnProperty.call(settings, when.field)) return false;
+    return settings[when.field] === when.equals;
+  }
+
+  function runBranchingJourney(journey, scenario) {
+    validateJourneyFormat(journey);
+    if (!isPlainObject(scenario)) throw new TypeError("scenario must be an object");
+    if (scenario.mode !== "teaching" && scenario.mode !== "sampling") {
+      throw new RangeError("scenario.mode must be teaching or sampling");
+    }
+    assertStepCount(scenario.seed, "scenario.seed");
+    if (!isPlainObject(scenario.settings)) {
+      throw new TypeError("scenario.settings must be an object");
+    }
+    var settings = scenario.mode === "sampling" ? {} : scenario.settings;
+    var stepById = {};
+    journey.steps.forEach(function (step) { stepById[step.id] = step; });
+    var events = [];
+    var visitCounts = {};
+    var currentId = journey.entry;
+    var totalTimeSeconds = 0;
+    function result(outcome, taskCompleted, confirmationReceived, privacyConsequence, terminalId) {
+      return {
+        journeyId: journey.id,
+        journeyVersion: journey.version,
+        mode: scenario.mode,
+        seed: scenario.seed,
+        events: events,
+        visits: visitCounts,
+        terminalStepId: terminalId,
+        outcome: outcome,
+        taskCompleted: taskCompleted,
+        confirmationReceived: confirmationReceived,
+        privacyConsequence: privacyConsequence,
+        totalTimeSeconds: totalTimeSeconds,
+        skippedOptionalSteps: journey.steps.filter(function (step) {
+          return step.optional === true && !Object.prototype.hasOwnProperty.call(visitCounts, step.id);
+        }).map(function (step) { return step.id; })
+      };
+    }
+    var guard = 0;
+    while (guard++ < 10000) {
+      var step = stepById[currentId];
+      var visit = (visitCounts[currentId] || 0) + 1;
+      var maxVisits = step.maxVisits === undefined ? 1 : step.maxVisits;
+      if (visit > maxVisits) {
+        events.push({
+          event: events.length + 1, stepId: step.id, stepLabel: step.label, visit: visit,
+          kind: "visit-limit", transitionId: null, to: null, draw: null,
+          selection: "visit-limit", timeSeconds: 0, outcome: "visit-limit"
+        });
+        return result("visit-limit", false, false, null, step.id);
+      }
+      visitCounts[currentId] = visit;
+      if (step.terminal) {
+        var terminalTime = step.timeSeconds || 0;
+        totalTimeSeconds += terminalTime;
+        events.push({
+          event: events.length + 1, stepId: step.id, stepLabel: step.label, visit: visit,
+          kind: "terminal", transitionId: null, to: null, draw: null,
+          selection: "terminal", timeSeconds: terminalTime, outcome: step.terminal.outcome
+        });
+        return result(step.terminal.outcome, step.terminal.taskCompleted,
+          step.terminal.confirmationReceived, step.terminal.privacyConsequence, step.id);
+      }
+      var chosen = null;
+      for (var i = 0; i < step.transitions.length; i++) {
+        if (conditionMatches(step.transitions[i].when, settings)) {
+          chosen = { transition: step.transitions[i], draw: null, selection: "condition" };
+          break;
+        }
+      }
+      if (!chosen) {
+        var fallbacks = step.transitions.filter(function (t) { return !t.when; });
+        if (fallbacks.length === 1) {
+          chosen = { transition: fallbacks[0], draw: null, selection: "fallback" };
+        } else {
+          var draw = stableDraw(scenario.seed,
+            "journey:" + journey.id + ":step:" + step.id + ":visit:" + visit + ":transition");
+          var cumulative = 0;
+          var picked = fallbacks[fallbacks.length - 1];
+          for (var j = 0; j < fallbacks.length; j++) {
+            cumulative += fallbacks[j].probability;
+            if (draw < cumulative) { picked = fallbacks[j]; break; }
+          }
+          chosen = { transition: picked, draw: draw, selection: "probability" };
+        }
+      }
+      var stepTime = step.timeSeconds || 0;
+      totalTimeSeconds += stepTime;
+      events.push({
+        event: events.length + 1, stepId: step.id, stepLabel: step.label, visit: visit,
+        kind: "transition", transitionId: chosen.transition.id, to: chosen.transition.to,
+        draw: chosen.draw, selection: chosen.selection, timeSeconds: stepTime, outcome: null
+      });
+      currentId = chosen.transition.to;
+    }
+    throw new RangeError("journey exceeded the hard event guard");
+  }
+
+  function validateScenarioExport(scenario) {
+    if (!isPlainObject(scenario)) throw new TypeError("scenario export must be an object");
+    var allowed = ["format", "formatVersion", "journeyId", "journeyVersion", "mode", "seed", "settings"];
+    Object.keys(scenario).forEach(function (key) {
+      if (allowed.indexOf(key) === -1) {
+        throw new RangeError("unexpected scenario export field: " + key);
+      }
+    });
+    if (scenario.format !== "permutations-journey-scenario") {
+      throw new TypeError("scenario format must be permutations-journey-scenario");
+    }
+    if (scenario.formatVersion !== "1.0") {
+      throw new RangeError("unsupported scenario format version: " + String(scenario.formatVersion));
+    }
+    assertNonEmptyString(scenario.journeyId, "journeyId");
+    if (scenario.journeyVersion !== "1.0") {
+      throw new RangeError("unsupported journey version: " + String(scenario.journeyVersion));
+    }
+    if (scenario.mode !== "teaching" && scenario.mode !== "sampling") {
+      throw new RangeError("mode must be teaching or sampling");
+    }
+    assertStepCount(scenario.seed, "seed");
+    if (!isPlainObject(scenario.settings)) throw new TypeError("settings must be an object");
+    var allowedSettings = {
+      auth: ["success", "recover"],
+      evidence: ["upload", "skip"],
+      validation: ["pass", "retry"],
+      saveResume: ["yes", "no"],
+      expiry: ["none", "expire"],
+      confirmation: ["received", "failed"]
+    };
+    Object.keys(scenario.settings).forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(allowedSettings, key)) {
+        throw new RangeError("unexpected scenario setting: " + key);
+      }
+      if (allowedSettings[key].indexOf(scenario.settings[key]) === -1) {
+        throw new RangeError("invalid value for scenario setting " + key);
+      }
+    });
+    Object.keys(allowedSettings).forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(scenario.settings, key)) {
+        throw new RangeError("missing scenario setting: " + key);
+      }
+    });
+    return {
+      format: scenario.format,
+      formatVersion: scenario.formatVersion,
+      journeyId: scenario.journeyId,
+      journeyVersion: scenario.journeyVersion,
+      mode: scenario.mode,
+      seed: scenario.seed,
+      settings: {
+        auth: scenario.settings.auth,
+        evidence: scenario.settings.evidence,
+        validation: scenario.settings.validation,
+        saveResume: scenario.settings.saveResume,
+        expiry: scenario.settings.expiry,
+        confirmation: scenario.settings.confirmation
+      }
+    };
+  }
+
+  function exportScenarioJson(scenario) {
+    return JSON.stringify(validateScenarioExport(scenario));
+  }
+
+  function parseScenarioJson(text) {
+    if (typeof text !== "string") throw new TypeError("scenario JSON must be a string");
+    var parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (e) {
+      throw new TypeError("scenario JSON could not be parsed");
+    }
+    return validateScenarioExport(parsed);
+  }
+
   function chanceSharedBlock(sharedRisks, independentRisks) {
     var shared = assertProbabilityList(sharedRisks, "sharedRisks");
     var independent = assertProbabilityList(independentRisks, "independentRisks");
@@ -2065,6 +2613,106 @@
       ]
     }
   ];
+
+  /* Phase 4 branching journey fixture, format version 1.0. The original
+     30-step journey remains separate. These steps and times are synthetic
+     teaching data, not measurements or personal data. */
+  var AUTH_JOURNEY_V1 = {
+    format: "permutations-journey",
+    version: "1.0",
+    id: "auth-recovery-v1",
+    title: "Authentication recovery, optional evidence, validation, save/resume and confirmation",
+    entry: "start",
+    steps: [
+      { id: "start", label: "Start application", timeSeconds: 5, maxVisits: 1, terminal: null,
+        transitions: [{ id: "begin", to: "sign-in" }] },
+      { id: "sign-in", label: "Sign in", timeSeconds: 20, maxVisits: 1, terminal: null,
+        transitions: [
+          { id: "recover-login", to: "auth-recovery", when: { field: "auth", equals: "recover" } },
+          { id: "signed-in", to: "evidence-choice", when: { field: "auth", equals: "success" } },
+          { id: "sampled-recovery", to: "auth-recovery", probability: 0.15 },
+          { id: "sampled-signed-in", to: "evidence-choice", probability: 0.85 }
+        ] },
+      { id: "auth-recovery", label: "Authentication recovery", timeSeconds: 60, maxVisits: 1, terminal: null,
+        transitions: [{ id: "recovered", to: "evidence-choice" }] },
+      { id: "evidence-choice", label: "Choose whether to upload evidence", timeSeconds: 10, maxVisits: 1, terminal: null,
+        transitions: [
+          { id: "skip-upload", to: "validation", when: { field: "evidence", equals: "skip" } },
+          { id: "choose-upload", to: "evidence-upload", when: { field: "evidence", equals: "upload" } },
+          { id: "sampled-skip", to: "validation", probability: 0.5 },
+          { id: "sampled-upload", to: "evidence-upload", probability: 0.5 }
+        ] },
+      { id: "evidence-upload", label: "Upload optional evidence", optional: true, timeSeconds: 45,
+        maxVisits: 1, terminal: null, transitions: [{ id: "uploaded", to: "validation" }] },
+      { id: "validation", label: "Validate household details", timeSeconds: 15, maxVisits: 2, terminal: null,
+        transitions: [
+          { id: "validation-pass", to: "declaration", when: { field: "validation", equals: "pass" } },
+          { id: "validation-retry", to: "validation-retry", when: { field: "validation", equals: "retry" } },
+          { id: "sampled-pass", to: "declaration", probability: 0.8 },
+          { id: "sampled-retry", to: "validation-retry", probability: 0.2 }
+        ] },
+      { id: "validation-retry", label: "Retry validation", timeSeconds: 20, maxVisits: 1, terminal: null,
+        transitions: [{ id: "retry-again", to: "validation" }] },
+      { id: "declaration", label: "Review declaration", timeSeconds: 30, maxVisits: 1, terminal: null,
+        transitions: [{ id: "declared", to: "save" }] },
+      { id: "save", label: "Save draft", timeSeconds: 10, maxVisits: 1, terminal: null,
+        transitions: [
+          { id: "resume-saved", to: "resume", when: { field: "saveResume", equals: "yes" } },
+          { id: "continue-session", to: "session", when: { field: "saveResume", equals: "no" } },
+          { id: "sampled-resume", to: "resume", probability: 0.5 },
+          { id: "sampled-continue", to: "session", probability: 0.5 }
+        ] },
+      { id: "resume", label: "Resume saved draft", timeSeconds: 15, maxVisits: 1, terminal: null,
+        transitions: [{ id: "resumed", to: "session" }] },
+      { id: "session", label: "Continue after save", timeSeconds: 10, maxVisits: 1, terminal: null,
+        transitions: [
+          { id: "session-expire", to: "expired", when: { field: "expiry", equals: "expire" } },
+          { id: "session-continue", to: "submission", when: { field: "expiry", equals: "none" } },
+          { id: "sampled-expire", to: "expired", probability: 0.1 },
+          { id: "sampled-continue", to: "submission", probability: 0.9 }
+        ] },
+      { id: "submission", label: "Submit declaration", timeSeconds: 15, maxVisits: 1, terminal: null,
+        transitions: [
+          { id: "confirmation-failed", to: "confirmation-failed", when: { field: "confirmation", equals: "failed" } },
+          { id: "confirmation-received", to: "confirmed", when: { field: "confirmation", equals: "received" } },
+          { id: "sampled-confirmation-failed", to: "confirmation-failed", probability: 0.2 },
+          { id: "sampled-confirmed", to: "confirmed", probability: 0.8 }
+        ] },
+      { id: "expired", label: "Session expired", timeSeconds: 0, maxVisits: 1,
+        terminal: { outcome: "expired", taskCompleted: false, confirmationReceived: false, privacyConsequence: null } },
+      { id: "confirmed", label: "Submission confirmed", timeSeconds: 0, maxVisits: 1,
+        terminal: { outcome: "completed", taskCompleted: true, confirmationReceived: true, privacyConsequence: null } },
+      { id: "confirmation-failed", label: "Submission succeeded; confirmation failed", timeSeconds: 0, maxVisits: 1,
+        terminal: { outcome: "confirmation-failed", taskCompleted: true, confirmationReceived: false,
+          privacyConsequence: "Confirmation was not delivered; status displayed the benefit amount on a shared device." } }
+    ]
+  };
+
+  /* The after variant fixes the confirmation failure in sampling mode. The
+     conditional teaching routes remain available. Draws are keyed by stable
+     journey, step and visit IDs. */
+  var AUTH_JOURNEY_AFTER_V1 = JSON.parse(JSON.stringify(AUTH_JOURNEY_V1));
+  AUTH_JOURNEY_AFTER_V1.title = "Authentication journey after the confirmation fix";
+  (function () {
+    var submission = AUTH_JOURNEY_AFTER_V1.steps.filter(function (s) { return s.id === "submission"; })[0];
+    submission.transitions = [
+      { id: "sampled-confirmed", to: "confirmed", probability: 1 }
+    ];
+  })();
+  var PHASE4_JOURNEYS = { before: AUTH_JOURNEY_V1, after: AUTH_JOURNEY_AFTER_V1 };
+  var PHASE4_DEFAULT_SETTINGS = {
+    auth: "recover", evidence: "upload", validation: "pass",
+    saveResume: "yes", expiry: "none", confirmation: "failed"
+  };
+  var PHASE4_DEFAULT_SEED = 20261231;
+  var PHASE4_SETTING_IDS = {
+    auth: "phase4Auth",
+    evidence: "phase4Evidence",
+    validation: "phase4Validation",
+    saveResume: "phase4SaveResume",
+    expiry: "phase4Expiry",
+    confirmation: "phase4Confirmation"
+  };
 
   /* Three failure mechanics. Each defect declares which one it uses.
      This is the heart of the model: a defect is not automatically a wall. */
@@ -4177,10 +4825,297 @@
     renderPhase3History();
   }
 
+  /* ------------------------------------------------------------------ *
+   * 15. Phase 4 renderers: branching routes, pairs and scenario export
+   * ------------------------------------------------------------------ */
+  function phase4DrawLabel(draw) {
+    return draw === null || draw === undefined ? "—" : draw.toFixed(6);
+  }
+
+  function phase4ChoiceLabel(event) {
+    if (!event) return "—";
+    if (event.kind === "transition") return event.transitionId;
+    if (event.kind === "terminal") return "terminal";
+    return event.kind;
+  }
+
+  function phase4NextLabel(event) {
+    if (!event) return "—";
+    if (event.kind === "transition") return event.to;
+    return event.outcome || event.kind;
+  }
+
+  function readPhase4Controls() {
+    var modeEl = document.getElementById("phase4Mode");
+    var seedEl = document.getElementById("phase4Seed");
+    var mode = modeEl ? modeEl.value : "teaching";
+    var rawSeed = seedEl ? seedEl.value.trim() : "";
+    var seed = rawSeed === "" ? 0 / 0 : Number(rawSeed);
+    var settings = {};
+    Object.keys(PHASE4_SETTING_IDS).forEach(function (key) {
+      var el = document.getElementById(PHASE4_SETTING_IDS[key]);
+      settings[key] = el ? el.value : PHASE4_DEFAULT_SETTINGS[key];
+    });
+    var exportObject = {
+      format: "permutations-journey-scenario",
+      formatVersion: "1.0",
+      journeyId: PHASE4_JOURNEYS.before.id,
+      journeyVersion: PHASE4_JOURNEYS.before.version,
+      mode: mode,
+      seed: seed,
+      settings: settings
+    };
+    return { mode: mode, modeEl: modeEl, seedEl: seedEl, seed: seed,
+      settings: settings, exportObject: exportObject };
+  }
+
+  function setPhase4SettingsDisabled() {
+    var modeEl = document.getElementById("phase4Mode");
+    var sampling = modeEl && modeEl.value === "sampling";
+    Object.keys(PHASE4_SETTING_IDS).forEach(function (key) {
+      var el = document.getElementById(PHASE4_SETTING_IDS[key]);
+      if (el) el.disabled = sampling;
+    });
+    var note = document.getElementById("phase4ModeNote");
+    if (note) {
+      note.textContent = sampling
+        ? "Sampling mode ignores the six teaching settings. Transitions use the fixture probabilities and stable seeded draws; no persona is matched to a defect."
+        : "Teaching mode uses these six settings. The seed is still exported for reproducibility.";
+    }
+  }
+
+  function renderPhase4Run(result, scenario) {
+    var body = document.getElementById("phase4EventBody");
+    if (body) {
+      body.innerHTML = "";
+      result.events.forEach(function (event) {
+        var tr = document.createElement("tr");
+        [
+          event.event,
+          event.stepId,
+          event.visit,
+          phase4ChoiceLabel(event),
+          phase4NextLabel(event),
+          phase4DrawLabel(event.draw),
+          event.timeSeconds
+        ].forEach(function (value, index) {
+          var td = document.createElement("td");
+          if (index === 0 || index === 2 || index === 5 || index === 6) td.className = "num";
+          td.textContent = String(value);
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      });
+    }
+    var summary = document.getElementById("phase4Summary");
+    if (summary) {
+      summary.textContent = "Outcome: " + result.outcome + ". Task completed: " +
+        phase3TriState(result.taskCompleted) + ". Confirmation received: " +
+        phase3TriState(result.confirmationReceived) + ". Privacy consequence: " +
+        (result.privacyConsequence === null ? "none" : result.privacyConsequence) +
+        ". Total time: " + result.totalTimeSeconds + " seconds. Steps visited: " +
+        Object.keys(result.visits).length + ". Skipped optional steps: " +
+        (result.skippedOptionalSteps.length ? result.skippedOptionalSteps.join(", ") : "none") + ".";
+    }
+    var exportEl = document.getElementById("phase4Export");
+    if (exportEl) exportEl.value = exportScenarioJson(scenario.exportObject);
+  }
+
+  function renderPhase4Pair(before, after) {
+    var body = document.getElementById("phase4PairBody");
+    if (body) {
+      body.innerHTML = "";
+      var maxLength = Math.max(before.events.length, after.events.length);
+      for (var i = 0; i < maxLength; i++) {
+        var b = before.events[i];
+        var a = after.events[i];
+        var tr = document.createElement("tr");
+        var stepId = b && a
+          ? (b.stepId === a.stepId ? b.stepId : b.stepId + " / " + a.stepId)
+          : (b ? b.stepId : a.stepId);
+        var visit = b && a
+          ? (b.visit === a.visit ? String(b.visit) : b.visit + " / " + a.visit)
+          : String(b ? b.visit : a.visit);
+        [
+          i + 1,
+          stepId,
+          visit,
+          phase4ChoiceLabel(b),
+          phase4ChoiceLabel(a),
+          phase4DrawLabel(b && b.draw),
+          phase4DrawLabel(a && a.draw)
+        ].forEach(function (value, index) {
+          var td = document.createElement("td");
+          if (index === 0 || index === 2 || index === 5 || index === 6) td.className = "num";
+          td.textContent = String(value);
+          tr.appendChild(td);
+        });
+        body.appendChild(tr);
+      }
+    }
+    var changed = 0;
+    var stableDraws = 0;
+    var stable = true;
+    var maxLength = Math.max(before.events.length, after.events.length);
+    for (var i = 0; i < maxLength; i++) {
+      var b = before.events[i];
+      var a = after.events[i];
+      if (b && a) {
+        if (phase4ChoiceLabel(b) !== phase4ChoiceLabel(a)) changed++;
+        if (b.stepId === a.stepId && b.visit === a.visit &&
+            b.draw !== null && b.draw !== undefined &&
+            a.draw !== null && a.draw !== undefined) {
+          stableDraws++;
+          if (b.draw !== a.draw) stable = false;
+        }
+      }
+    }
+    var pairSummary = document.getElementById("phase4PairSummary");
+    if (pairSummary) {
+      var drawsText = stableDraws === 0
+        ? "No seeded draws were used for these teaching routes."
+        : "Seeded draws compared: " + stableDraws + "; stable: " + (stable ? "Yes" : "No") + ".";
+      pairSummary.textContent = "Before outcome: " + before.outcome +
+        ". After outcome: " + after.outcome + ". Changed choices: " + changed +
+        " of " + maxLength + " events. " + drawsText +
+        " Before task completed: " + phase3TriState(before.taskCompleted) +
+        ", confirmation: " + phase3TriState(before.confirmationReceived) +
+        ". After task completed: " + phase3TriState(after.taskCompleted) +
+        ", confirmation: " + phase3TriState(after.confirmationReceived) + ".";
+    }
+  }
+
+  function showPhase4Error(message) {
+    var errorEl = document.getElementById("phase4Error");
+    if (errorEl) errorEl.textContent = message;
+  }
+
+  function runPhase4Single() {
+    var scenario = readPhase4Controls();
+    try {
+      var exported = exportScenarioJson(scenario.exportObject);
+      var engineScenario = {
+        mode: scenario.mode,
+        seed: scenario.seed,
+        settings: scenario.mode === "sampling" ? {} : scenario.settings
+      };
+      var result = runBranchingJourney(PHASE4_JOURNEYS.before, engineScenario);
+      renderPhase4Run(result, scenario);
+      if (scenario.seedEl) scenario.seedEl.removeAttribute("aria-invalid");
+      var exportEl = document.getElementById("phase4Export");
+      if (exportEl) {
+        exportEl.value = exported;
+        exportEl.removeAttribute("aria-invalid");
+      }
+      showPhase4Error("");
+      return result;
+    } catch (e) {
+      if (scenario.seedEl) scenario.seedEl.setAttribute("aria-invalid", "true");
+      showPhase4Error("Scenario error: " + e.message);
+      return null;
+    }
+  }
+
+  function runPhase4Pair() {
+    var scenario = readPhase4Controls();
+    try {
+      var exported = exportScenarioJson(scenario.exportObject);
+      var engineScenario = {
+        mode: scenario.mode,
+        seed: scenario.seed,
+        settings: scenario.mode === "sampling" ? {} : scenario.settings
+      };
+      var before = runBranchingJourney(PHASE4_JOURNEYS.before, engineScenario);
+      var after = runBranchingJourney(PHASE4_JOURNEYS.after, engineScenario);
+      renderPhase4Run(before, scenario);
+      renderPhase4Pair(before, after);
+      if (scenario.seedEl) scenario.seedEl.removeAttribute("aria-invalid");
+      var exportEl = document.getElementById("phase4Export");
+      if (exportEl) {
+        exportEl.value = exported;
+        exportEl.removeAttribute("aria-invalid");
+      }
+      showPhase4Error("");
+      return { before: before, after: after };
+    } catch (e) {
+      if (scenario.seedEl) scenario.seedEl.setAttribute("aria-invalid", "true");
+      showPhase4Error("Scenario error: " + e.message);
+      return null;
+    }
+  }
+
+  function applyPhase4Scenario(scenario) {
+    var modeEl = document.getElementById("phase4Mode");
+    var seedEl = document.getElementById("phase4Seed");
+    if (modeEl) modeEl.value = scenario.mode;
+    if (seedEl) seedEl.value = String(scenario.seed);
+    Object.keys(PHASE4_SETTING_IDS).forEach(function (key) {
+      var el = document.getElementById(PHASE4_SETTING_IDS[key]);
+      if (el) el.value = scenario.settings[key];
+    });
+    setPhase4SettingsDisabled();
+  }
+
+  function resetPhase4Controls() {
+    var modeEl = document.getElementById("phase4Mode");
+    var seedEl = document.getElementById("phase4Seed");
+    if (modeEl) modeEl.value = "teaching";
+    if (seedEl) seedEl.value = String(PHASE4_DEFAULT_SEED);
+    Object.keys(PHASE4_SETTING_IDS).forEach(function (key) {
+      var el = document.getElementById(PHASE4_SETTING_IDS[key]);
+      if (el) el.value = PHASE4_DEFAULT_SETTINGS[key];
+    });
+    setPhase4SettingsDisabled();
+    var exportEl = document.getElementById("phase4Export");
+    if (exportEl) exportEl.removeAttribute("aria-invalid");
+    var body = document.getElementById("phase4PairBody");
+    if (body) body.innerHTML = "<tr><td colspan='7'>No paired run yet. Choose “Run before/after pair”.</td></tr>";
+    var pairSummary = document.getElementById("phase4PairSummary");
+    if (pairSummary) pairSummary.textContent = "No paired run yet.";
+    showPhase4Error("");
+    runPhase4Single();
+  }
+
+  function wirePhase4Examples() {
+    var modeEl = document.getElementById("phase4Mode");
+    if (modeEl) {
+      modeEl.addEventListener("change", function () {
+        setPhase4SettingsDisabled();
+        runPhase4Single();
+      });
+    }
+    var run = document.getElementById("phase4Run");
+    if (run) run.addEventListener("click", runPhase4Single);
+    var pair = document.getElementById("phase4Pair");
+    if (pair) pair.addEventListener("click", runPhase4Pair);
+    var reset = document.getElementById("phase4Reset");
+    if (reset) reset.addEventListener("click", resetPhase4Controls);
+    var restore = document.getElementById("phase4Restore");
+    if (restore) {
+      restore.addEventListener("click", function () {
+        var exportEl = document.getElementById("phase4Export");
+        if (!exportEl) return;
+        try {
+          var scenario = parseScenarioJson(exportEl.value);
+          applyPhase4Scenario(scenario);
+          exportEl.removeAttribute("aria-invalid");
+          showPhase4Error("");
+          runPhase4Single();
+        } catch (e) {
+          exportEl.setAttribute("aria-invalid", "true");
+          showPhase4Error("Scenario error: " + e.message);
+        }
+      });
+    }
+    setPhase4SettingsDisabled();
+    runPhase4Single();
+  }
+
   function boot() {
     cacheEls();
     wirePhase2Examples();
     wirePhase3Examples();
+    wirePhase4Examples();
 
     /* Show the real pool before anything runs. Derived from the constant so
        the initial reading cannot drift from the value the model uses. */
@@ -4290,6 +5225,16 @@
     summariseEncounters: summariseEncounters,
     summariseOutcomes: summariseOutcomes,
     getState: function () { return state; }
+  }; // harness hooks only
+  window.__phase4 = {
+    journeys: PHASE4_JOURNEYS,
+    defaultSettings: PHASE4_DEFAULT_SETTINGS,
+    defaultSeed: PHASE4_DEFAULT_SEED,
+    validateJourneyFormat: validateJourneyFormat,
+    runBranchingJourney: runBranchingJourney,
+    stableDraw: stableDraw,
+    exportScenarioJson: exportScenarioJson,
+    parseScenarioJson: parseScenarioJson
   }; // harness hooks only
 
   if (document.readyState === "loading") {

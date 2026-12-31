@@ -99,6 +99,8 @@ try {
       risk: q('#runExRisk') ? q('#runExRisk').textContent.trim() : null,
       formula: q('#runExFormula') ? q('#runExFormula').textContent.trim() : null,
       outcomeLabels: steps.map(s => (s.querySelector('.outcome')||{}).textContent || ''),
+      countText: q('#runExCount') ? q('#runExCount').textContent.trim() : '',
+      logText: q('#runExLog') ? q('#runExLog').textContent : '',
       logEntries: document.querySelectorAll('#runExLog .entry').length,
       logHeight: (() => { const l = q('#runExLog'); return l ? bx(l).h : 0; })(),
       focused: document.activeElement ? document.activeElement.id : null,
@@ -132,9 +134,21 @@ try {
   await evalJs(`document.getElementById('runExAll').click(); void 0;`);
   await sleep(400);
   const all = await evalJs(probe);
-  ok(all.logEntries >= 9, `a full run logs every step plus a closing entry, got ${all.logEntries}`);
-  ok(all.outcomeLabels.every(t => t && t.trim() !== "—"),
-     `every step ends with a stated outcome: ${all.outcomeLabels.join(" | ")}`);
+  const ended = (all.countText || "").match(/^Ended — (\d+) of 8 steps attempted$/);
+  const cleared = /^In progress — 8 of 8 steps attempted$/.test(all.countText || "");
+  const attempted = ended ? Number(ended[1]) : (cleared ? 8 : 0);
+  ok((!!ended || cleared) && attempted >= 1 && attempted <= 8,
+     `a full run reports every attempted step, got ${all.countText}`);
+  ok(all.logEntries >= attempted + (ended ? 2 : 1),
+     `a full run logs every attempted step, got ${all.logEntries} for ${attempted} attempts`);
+  if (ended) {
+    ok(/Run finished\./.test(all.logText || ""),
+       "a run stopped by a barrier has a closing log entry");
+  }
+  ok(all.outcomeLabels.slice(0, attempted).every(t => t && t.trim() !== "—" && t.trim() !== "current"),
+     `every attempted step ends with a stated outcome: ${all.outcomeLabels.join(" | ")}`);
+  ok(all.outcomeLabels.slice(attempted).every(t => !t || t.trim() === "—"),
+     `steps after an early stop are marked as not attempted: ${all.outcomeLabels.join(" | ")}`);
   // a stated outcome must be words or symbols, never colour alone
   ok(all.outcomeLabels.every(t => t.replace(/[^\p{L}\p{N}]/gu, "").length > 0 || t.trim().length > 0),
      "outcomes are communicated as text/symbol, not colour alone");

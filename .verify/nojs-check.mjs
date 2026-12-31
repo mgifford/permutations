@@ -113,7 +113,8 @@ try {
   const two = await evalJs(`(() => {
     const ids = ['baselineTable', 'boundsTable', 'sharedTable', 'scenarioTable', 'coverageTable',
       'distinctPeopleTable', 'conditionalTable', 'cohortTable', 'cohortMembershipTable',
-      'phase3OutcomeTable', 'phase3EffortTable', 'phase3HistoryTable'];
+      'phase3OutcomeTable', 'phase3EffortTable', 'phase3HistoryTable',
+      'phase4EventTable', 'phase4PairTable'];
     const tables = ids.map(id => {
       const el = document.getElementById(id);
       return { id, present: !!el, height: el ? Math.round(el.getBoundingClientRect().height) : 0,
@@ -139,6 +140,8 @@ try {
   const phase3Outcome = two.tables.find(t => t.id === "phase3OutcomeTable");
   const phase3Effort = two.tables.find(t => t.id === "phase3EffortTable");
   const phase3History = two.tables.find(t => t.id === "phase3HistoryTable");
+  const phase4Event = two.tables.find(t => t.id === "phase4EventTable");
+  const phase4Pair = two.tables.find(t => t.id === "phase4PairTable");
   ok(baseline && /73\.97/.test(baseline.text) && /26\.03/.test(baseline.text),
      "page two static baseline is readable without JavaScript");
   ok(bounds && /19\.03/.test(bounds.text) && /30\.00/.test(bounds.text),
@@ -158,6 +161,11 @@ try {
      "page two effort totals are readable without JavaScript");
   ok(phase3History && /D-07/.test(phase3History.text) && /D-02/.test(phase3History.text),
      "page two static step history is readable without JavaScript");
+  ok(phase4Event && /auth-recovery/.test(phase4Event.text) &&
+     /confirmation-failed/.test(phase4Event.text),
+     "page two static branching route summary is readable without JavaScript");
+  ok(phase4Pair && /No paired run yet/.test(phase4Pair.text),
+     "page two static pair table explains its initial state without JavaScript");
   ok(two.saysOff, "page two tells the reader that JavaScript is off");
   ok(two.populationTables === 0, "page two has no withdrawn population tables");
 } catch (e) {

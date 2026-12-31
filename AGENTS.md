@@ -249,6 +249,7 @@ node page-one.mjs                                       # npm run page-one
 node arithmetic-check.mjs                               # npm run arithmetic
 node phase2-check.mjs                                   # npm run phase2
 node phase3-check.mjs                                   # npm run phase3
+node phase4-check.mjs                                   # npm run phase4
 node claims-check.mjs                                   # npm run claims
 node layout-check.mjs                                   # npm run layout
 node nojs-check.mjs                                     # npm run nojs
@@ -274,6 +275,10 @@ node deck-check.mjs                                     # npm run deck
   confirmation and privacy, termination without counting later steps, the 30 x 20 s = 600 s
   repeated-defect example, the equal-completion time/effort comparison, and the native control
   that disables the simulation's illustrative fatigue/capacity costs.
+- `phase4-check.mjs` — tests journey format version 1.0 validation (missing destinations, invalid
+  probabilities and non-terminating loops), bounded validation retry, optional evidence upload,
+  authentication recovery, expiry, save/resume, submission and confirmation, stable seeded
+  before/after pairs, scenario export/restore with an allow-list, and the route/pair controls.
 - `claims-check.mjs` — asserts withdrawn claims are absent and the revised claims are present in
   both pages and the documentation. It is the regression guard for the Phase 0 withdrawal.
 - `layout-check.mjs` — **real browser.** Asserts measured geometry for the page-one reveal. Requires
