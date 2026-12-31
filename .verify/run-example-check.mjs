@@ -50,7 +50,7 @@ const chrome = spawn(chromePath, [
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 async function waitForDevtools() {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 120; i++) {
     try { if ((await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok) return; }
     catch { /* not up yet */ }
     await sleep(250);

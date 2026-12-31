@@ -60,7 +60,7 @@ const chrome = spawn(CHROME, [
 ], { stdio: "ignore" });
 
 async function wsUrl() {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 160; i++) {
     try {
       const r = await fetch(`http://127.0.0.1:${PORT}/json/list`);
       const t = (await r.json()).find(x => x.type === "page");

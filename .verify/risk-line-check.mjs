@@ -26,7 +26,7 @@ const PORT = 9451; const sleep = ms => new Promise(r => setTimeout(r, ms));
 const PAGE = path.resolve(import.meta.dirname, "../index.html");
 const chrome = spawn(CHROME, ["--headless=new", "--disable-dev-shm-usage", `--remote-debugging-port=${PORT}`, "--no-first-run", ...NO_SANDBOX,
   "--user-data-dir=/tmp/oc-rl", "--window-size=1280,900", "about:blank"], { stdio: "ignore" });
-async function wsUrl(){for(let i=0;i<80;i++){try{const r=await fetch(`http://127.0.0.1:${PORT}/json/list`);const t=(await r.json()).find(x=>x.type==="page");if(t)return t.webSocketDebuggerUrl;}catch{}await sleep(250);}throw 0;}
+async function wsUrl(){for(let i=0;i<160;i++){try{const r=await fetch(`http://127.0.0.1:${PORT}/json/list`);const t=(await r.json()).find(x=>x.type==="page");if(t)return t.webSocketDebuggerUrl;}catch{}await sleep(250);}throw 0;}
 const ws = new WebSocket(await wsUrl()); await new Promise(r=>ws.on("open",r));
 let id=0; const pend=new Map();
 ws.on("message",m=>{const g=JSON.parse(m);if(g.id&&pend.has(g.id)){pend.get(g.id)(g);pend.delete(g.id);}});
