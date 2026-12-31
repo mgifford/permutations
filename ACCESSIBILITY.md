@@ -136,7 +136,7 @@ scanner knows how to check is broken. It would not establish that the argument i
 | Artefact | Automated | Keyboard | Zoom / reflow | Contrast | Screen reader | Status |
 |---|---|---|---|---|---|---|
 | `index.html` | **axe-core 4.14, 0 violations** (critical/serious; scanned as loaded, with all beats revealed, and **with the slide deck open**) | Partially — `details`/`summary` and button activation driven in jsdom (`page-one.mjs`) and in real Chrome (`layout-check.mjs`, `run-example-check.mjs`, `risk-line-check.mjs`, `deck-check.mjs`); the deployed page is scanned by `live-check.mjs` | Partially — no beat overflows the grid at 1280/768/480/360/**320** px in real Chrome (`layout-check.mjs`), and formulas wrap instead of creating an internal horizontal scroller; 200 % zoom **not tested** | Not tested manually | **Not tested** | No claim. Two defects found and fixed: a serious `scrollable-region-focusable` violation on the **deployed** page with the deck open (scrolling slide surface not keyboard-reachable), and an unbreakable `.formula` forcing every beat row 133 px past the grid box at 360 px (clipped, so invisible). Formulas now use `white-space:pre-wrap`; layout-check asserts no internal formula scroll. The running example's chance-of-meeting-an-error reading is stated in every step entry as text, so it is never colour-only. The shared-element table uses `<caption>`, `scope="col"` and `scope="row"` |
-| `cumulative-accessibility-risk-simulator.html` | **axe-core 4.14, 0 violations** (critical/serious; scanned as loaded and with the arithmetic, conditional-completion, cohort and scenario tables present) | Partially — programmatic activation of controls in jsdom (`verify.mjs`, `phase2-check.mjs`) | **Not tested** | Not tested manually | **Not tested** | No claim |
+| `cumulative-accessibility-risk-simulator.html` | **axe-core 4.14, 0 violations** (critical/serious; scanned as loaded and with the arithmetic, conditional-completion, cohort, outcome and step-history tables present) | Partially — programmatic activation of controls in jsdom (`verify.mjs`, `phase2-check.mjs`, `phase3-check.mjs`) | **Not tested** | Not tested manually | **Not tested** | No claim |
 
 The automated results above are produced by `.verify/a11y-gate.mjs`. **They are evidence, not a
 conformance claim**, and the gate prints that caveat on every run. Two real violations were found
@@ -379,6 +379,7 @@ single tool or score establishes conformance.
 | `.verify/page-one.mjs` | jsdom | Functional assertion, not WCAG | Page-one reveal mechanics and content | Manual | Maintainer |
 | `.verify/arithmetic-check.mjs` | Node | Functional assertion, not WCAG | Reliability-core block sync, unit tests, validation, precision, inverse targets and displayed arithmetic | Manual | Maintainer |
 | `.verify/phase2-check.mjs` | jsdom + Node | Functional assertion, not WCAG | Overlap models, conditional completion, zero entrants, shared causes and the overlapping cohort fixture | Manual | Maintainer |
+| `.verify/phase3-check.mjs` | jsdom + Node | Functional assertion, not WCAG | Encounter fields, outcome categories, confirmation/privacy separation, termination, effort totals and the fatigue toggle | Manual | Maintainer |
 | `.verify/claims-check.mjs` | Node | Functional assertion, not WCAG | Withdrawn claims absent and revised claims present in both pages and docs | Manual | Maintainer |
 | `.verify/readability.mjs` | Node | Content limits, not WCAG | Beat word counts, sentence length and reading grade | Manual | Maintainer |
 | `.verify/layout-check.mjs` | Chrome | Geometry assertion, not WCAG | Page-one layout geometry | Manual | Maintainer |
@@ -444,6 +445,7 @@ Chosen by risk. Given the subject matter, these are the priority areas:
 | Complete a full 30-step simulated journey | **High** | `verify.mjs`, 250 runs | None | None | — | — |
 | Interpret the fixed arithmetic and bounds tables | **High** | `arithmetic-check.mjs`, `verify.mjs` static-table assertions, `shared-element-check.mjs` | None | None | — | — |
 | Use the conditional completion inputs and read the overlap/cohort tables | **High** | `phase2-check.mjs`; `nojs-check.mjs` for the static table fallback; `a11y-gate.mjs` for automated checks | None | None | — | — |
+| Use the Phase 3 scenario selector, read the outcome/effort/history tables and toggle illustrative fatigue costs | **High** | `phase3-check.mjs`; `nojs-check.mjs` for static tables; `a11y-gate.mjs`; `reflow-check.mjs` | None | None | — | — |
 | Navigate to page two from page one | Low | Link presence | None | None | — | — |
 | Report an accessibility barrier | Medium | None | None | None | — | GitHub-hosted; see §5 |
 
@@ -590,7 +592,7 @@ grounds that doing so would contradict its argument.
 | Critical tasks manually evaluated | Not aggregated | Rows in §9 with manual coverage recorded; no aggregate is published | §9 test inventory | 2026-12-30 | Maintainer |
 | Screen reader combinations evaluated | 0 | Distinct platform / browser / AT combinations with a dated result | §5 matrix | 2026-10-20 | Maintainer |
 | Automated accessibility checks configured | 1 | axe-core 4.14 in `.verify/a11y-gate.mjs`; fails on critical/serious; not a conformance claim | §9 automated checks | 2026-12-30 | Maintainer |
-| Harness assertions passing | 16 of 16 suites | `npm run all` in `.verify/` exiting clean (Chrome sandbox opt-in may be needed in restricted environments) | `cd .verify && npm run all` | 2026-12-30 | Maintainer |
+| Harness assertions passing | 17 of 17 suites | `npm run all` in `.verify/` exiting clean (Chrome sandbox opt-in may be needed in restricted environments) | `cd .verify && npm run all` | 2026-12-30 | Maintainer |
 
 > **Deliberately absent:** an "accessibility score" for this repository. Publishing one would
 > endorse exactly the practice the artefacts criticise. A reader wanting a summary should read
@@ -666,6 +668,7 @@ Review this file:
 | 2026-12-30 | Phase 0 claims corrected: population-weighted model and catch-rate quotient withdrawn; headline restated as 26.03 % chance of meeting an error under stated assumptions; tool-coverage sources separated; no-JS beat fallback added | Issue #4 and #11. `arithmetic-check.mjs`, `claims-check.mjs` and `nojs-check.mjs` added; `popmodel.mjs` removed; browser harnesses accept `CHROME_NO_SANDBOX=1` for restricted environments. Human review and assistive-technology testing remain outstanding | Maintainer |
 | 2026-12-30 | Phase 1 reliability core extracted as one marked inline block in both pages; pure equal/unequal risk, conditional success, shared block, bounds and inverse-target functions with validation; CI workflow and lockfile added; formulas wrap instead of scrolling | Issue #5 and the formula finding in #11. `arithmetic-check.mjs` expanded into unit tests and block-sync checks; `layout-check.mjs` guards no internal formula scroll; CI uses `npm ci` and fails in CI when Chrome is missing; headless Chrome uses `--disable-dev-shm-usage` in CI. Human review, assistive-technology testing and browser zoom remain outstanding | Maintainer |
 | 2026-12-30 | Phase 2 examples added: 1,000-person overlap comparison, conditional completion controls with zero-entrant handling, shared-cause versus repeat-exposure explanation, and an overlapping 11-person cohort fixture | Issue #6. `phase2-check.mjs` added; `nojs-check.mjs` extended for the new static tables; `layout-check.mjs` still guards page-two reflow. Human review, assistive-technology testing and browser zoom remain outstanding | Maintainer |
+| 2026-12-30 | Phase 3 examples added: separate encounter fields, outcome categories, task completion versus confirmation and privacy consequences, terminated step histories, equal-completion effort comparison, and a toggle to disable illustrative fatigue/capacity costs | Issue #7. `phase3-check.mjs` added; `nojs-check.mjs` extended for the static Phase 3 tables. Human review, assistive-technology testing and browser zoom remain outstanding | Maintainer |
 
 ---
 

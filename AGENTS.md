@@ -248,6 +248,7 @@ node calib.mjs                                          # npm run calib
 node page-one.mjs                                       # npm run page-one
 node arithmetic-check.mjs                               # npm run arithmetic
 node phase2-check.mjs                                   # npm run phase2
+node phase3-check.mjs                                   # npm run phase3
 node claims-check.mjs                                   # npm run claims
 node layout-check.mjs                                   # npm run layout
 node nojs-check.mjs                                     # npm run nojs
@@ -268,14 +269,19 @@ node deck-check.mjs                                     # npm run deck
   causes versus repeat exposure, and the overlapping cohort fixture counted once per person. It
   also drives the native overlap select and conditional inputs in jsdom and checks the rendered
   tables and labels.
+- `phase3-check.mjs` — tests the separate encounter fields (defect ID, encounter, requirement,
+  impact, recovery attempt, outcome, time), outcome categories, task completion versus
+  confirmation and privacy, termination without counting later steps, the 30 x 20 s = 600 s
+  repeated-defect example, the equal-completion time/effort comparison, and the native control
+  that disables the simulation's illustrative fatigue/capacity costs.
 - `claims-check.mjs` — asserts withdrawn claims are absent and the revised claims are present in
   both pages and the documentation. It is the regression guard for the Phase 0 withdrawal.
 - `layout-check.mjs` — **real browser.** Asserts measured geometry for the page-one reveal. Requires
   Chrome/Chromium (override with `CHROME_BIN`); skips locally if absent, fails when `CI` is set.
 - `nojs-check.mjs` — **real browser.** Disables script execution and asserts that all six page-one
   beats are rendered, the placeholder and JavaScript-only running example are hidden, and page
-  two's fixed arithmetic, conditional-completion, cohort and scenario tables are readable. Catches
-  a `hidden` attribute that CSS only undoes on the print path.
+  two's fixed arithmetic, conditional-completion, cohort, outcome, effort and step-history tables
+  are readable. Catches a `hidden` attribute that CSS only undoes on the print path.
 - `run-example-check.mjs` — **real browser.** Asserts the running example lays out, logs a stated
   outcome for every step, and does not overflow at 360 px.
 - `risk-line-check.mjs` — **real browser.** Asserts the chance-of-meeting-an-error reading inside
@@ -310,7 +316,7 @@ node deck-check.mjs                                     # npm run deck
   under 25 words.
 - `a11y-gate.mjs` — **axe-core in a real browser.** Fails on any `critical` or `serious` violation
   on either page, in every state (beats revealed, **slide deck open**, fixed arithmetic tables
-  and Phase 2 examples present).
+  and Phase 2/3 examples present).
   Reports the rest without failing. Not a conformance claim — see the note it prints.
 - `live-check.mjs` — **the deployed site, not the filesystem.** Asserts the served page carries the
   expected content, that it stays self-contained, and that no `critical` or `serious` axe violation

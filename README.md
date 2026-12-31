@@ -193,7 +193,15 @@ conditional completion at each stage (90 % then 80 % = 72 %); perfect dependence
 independence; and an 11-person overlapping cohort counted once per person across 15 functional-need
 memberships. The examples use native controls and static table fallbacks.
 
-Section 9 separates sources that count different things: US Section 508 programme guidance on
+Section 5 adds the Phase 3 examples: synthetic step histories that record defect ID, encounter,
+functional requirement, impact, recovery attempt, outcome and time separately; independent,
+assisted, blocked, voluntary-abandonment and unknown outcomes; task completion kept separate from
+confirmation and privacy consequences; 30 repeated encounters at 20 seconds each = 600 seconds with
+one unique defect and no forced failure; an unavoidable blocker whose later steps are not counted;
+an accessible alternative; a retry; and two equal-completion users with different time and effort.
+The illustrative fatigue/capacity costs in the simulation can be disabled with the native control.
+
+Section 10 separates sources that count different things: US Section 508 programme guidance on
 automated coverage of accessibility requirements, Deque's 57.38 % of issues in first-time audits,
 the UK GDS 13 % to 40 % of 142 planted barriers, and task completion measured with people. None is
 converted into a per-step error probability.
@@ -277,6 +285,10 @@ affectedPeopleModel("independent", 1000, 30, 10) // distinctPeople: 260.2996, ex
 conditionalCompletionStages(1000, [0.9, 0.8])    // finalPeople: 720, overallCompletionRate: 0.72
 conditionalCompletionStages(0, [0.9, 0.8])       // rates and overall completion: null (undefined)
 cohortMembershipSummary(cohort, ["vision"])       // totalPeople counted once; memberships can overlap
+
+// Phase 3: encounter history and outcome categories.
+summariseEncounters(scenario.records)            // encounters, unique defects, time, recovery, impacts
+summariseOutcomes(people)                        // independent, assisted, blocked, voluntary, unknown
 ```
 
 `JOURNEY_STEPS = 30` is the single code source for the 30-step baseline. Page one's running example
@@ -311,6 +323,7 @@ node calib.mjs                                          # quality / difficulty /
 node page-one.mjs                                       # page-one reveal mechanics and content
 node arithmetic-check.mjs                               # fixed baseline, bounds, shared-element arithmetic
 node phase2-check.mjs                                   # conditional completion, overlap and cohort fixture
+node phase3-check.mjs                                   # encounter history, outcomes and fatigue toggle
 node claims-check.mjs                                   # withdrawn claims absent, revised claims present
 node readability.mjs                                    # beat word counts and reading grade
 node layout-check.mjs                                   # real browser: page-one layout geometry
