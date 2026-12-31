@@ -112,7 +112,8 @@ try {
   await sleep(1200);
   const two = await evalJs(`(() => {
     const ids = ['baselineTable', 'boundsTable', 'sharedTable', 'scenarioTable', 'coverageTable',
-      'distinctPeopleTable', 'conditionalTable', 'cohortTable', 'cohortMembershipTable'];
+      'distinctPeopleTable', 'conditionalTable', 'cohortTable', 'cohortMembershipTable',
+      'phase3OutcomeTable', 'phase3EffortTable', 'phase3HistoryTable'];
     const tables = ids.map(id => {
       const el = document.getElementById(id);
       return { id, present: !!el, height: el ? Math.round(el.getBoundingClientRect().height) : 0,
@@ -135,6 +136,9 @@ try {
   const distinct = two.tables.find(t => t.id === "distinctPeopleTable");
   const conditional = two.tables.find(t => t.id === "conditionalTable");
   const cohort = two.tables.find(t => t.id === "cohortMembershipTable");
+  const phase3Outcome = two.tables.find(t => t.id === "phase3OutcomeTable");
+  const phase3Effort = two.tables.find(t => t.id === "phase3EffortTable");
+  const phase3History = two.tables.find(t => t.id === "phase3HistoryTable");
   ok(baseline && /73\.97/.test(baseline.text) && /26\.03/.test(baseline.text),
      "page two static baseline is readable without JavaScript");
   ok(bounds && /19\.03/.test(bounds.text) && /30\.00/.test(bounds.text),
@@ -147,6 +151,13 @@ try {
      "page two conditional completion example is readable without JavaScript");
   ok(cohort && /15/.test(cohort.text) && /Total synthetic people/.test(cohort.text),
      "page two overlapping cohort totals are readable without JavaScript");
+  ok(phase3Outcome && /Independent completion/.test(phase3Outcome.text) &&
+     /Voluntary abandonment/.test(phase3Outcome.text),
+     "page two outcome categories are readable without JavaScript");
+  ok(phase3Effort && /600/.test(phase3Effort.text) && /420/.test(phase3Effort.text),
+     "page two effort totals are readable without JavaScript");
+  ok(phase3History && /D-07/.test(phase3History.text) && /D-02/.test(phase3History.text),
+     "page two static step history is readable without JavaScript");
   ok(two.saysOff, "page two tells the reader that JavaScript is off");
   ok(two.populationTables === 0, "page two has no withdrawn population tables");
 } catch (e) {

@@ -1391,6 +1391,122 @@
     };
   }
 
+  function assertNonEmptyString(value, name) {
+    if (typeof value !== "string" || value.length === 0) {
+      throw new TypeError((name || "value") + " must be a non-empty string");
+    }
+    return value;
+  }
+
+  function summariseEncounters(encounters) {
+    if (!Array.isArray(encounters)) throw new TypeError("encounters must be an array");
+    var impactKeys = ["none", "friction", "effort", "barrier", "blocked"];
+    var impacts = { none: 0, friction: 0, effort: 0, barrier: 0, blocked: 0 };
+    var outcomes = {};
+    var seenEncounter = {};
+    var seenDefect = {};
+    var uniqueDefectIds = [];
+    var recoveryAttempts = 0;
+    var totalTimeSeconds = 0;
+    var defectsWithNoEffect = 0;
+    for (var i = 0; i < encounters.length; i++) {
+      var record = encounters[i];
+      if (!record || typeof record !== "object" || Array.isArray(record)) {
+        throw new TypeError("each encounter must be an object");
+      }
+      assertNonEmptyString(record.defectId, "defectId");
+      assertStepCount(record.encounter, "encounter");
+      assertStepCount(record.step, "step");
+      assertNonEmptyString(record.functionalRequirement, "functionalRequirement");
+      if (typeof record.impact !== "string" || impactKeys.indexOf(record.impact) === -1) {
+        throw new RangeError("impact must be none, friction, effort, barrier or blocked");
+      }
+      assertNonEmptyString(record.recoveryAttempt, "recoveryAttempt");
+      assertNonEmptyString(record.outcome, "outcome");
+      if (typeof record.timeSeconds !== "number" || !Number.isFinite(record.timeSeconds) ||
+          record.timeSeconds < 0) {
+        throw new RangeError("timeSeconds must be a finite non-negative number");
+      }
+      if (Object.prototype.hasOwnProperty.call(seenEncounter, record.encounter)) {
+        throw new RangeError("duplicate encounter number: " + record.encounter);
+      }
+      seenEncounter[record.encounter] = true;
+      impacts[record.impact] += 1;
+      outcomes[record.outcome] = (outcomes[record.outcome] || 0) + 1;
+      if (record.defectId !== "none" &&
+          !Object.prototype.hasOwnProperty.call(seenDefect, record.defectId)) {
+        seenDefect[record.defectId] = true;
+        uniqueDefectIds.push(record.defectId);
+      }
+      if (record.defectId !== "none" && record.impact === "none") {
+        defectsWithNoEffect += 1;
+      }
+      if (record.recoveryAttempt !== "none" && record.recoveryAttempt !== "not attempted") {
+        recoveryAttempts += 1;
+      }
+      totalTimeSeconds += record.timeSeconds;
+    }
+    return {
+      encounterCount: encounters.length,
+      uniqueDefects: uniqueDefectIds.length,
+      uniqueDefectIds: uniqueDefectIds,
+      totalTimeSeconds: totalTimeSeconds,
+      recoveryAttempts: recoveryAttempts,
+      impacts: impacts,
+      outcomes: outcomes,
+      defectsWithNoEffect: defectsWithNoEffect
+    };
+  }
+
+  function summariseOutcomes(people) {
+    if (!Array.isArray(people)) throw new TypeError("people must be an array");
+    var counts = { independent: 0, assisted: 0, blocked: 0, voluntary: 0, unknown: 0 };
+    var seenIds = {};
+    var taskCompletedCount = 0;
+    var confirmationReceivedCount = 0;
+    var privacyConsequenceIds = [];
+    var assistanceEvents = 0;
+    for (var i = 0; i < people.length; i++) {
+      var person = people[i];
+      if (!person || typeof person !== "object" || Array.isArray(person)) {
+        throw new TypeError("each person must be an object");
+      }
+      assertNonEmptyString(person.id, "id");
+      if (Object.prototype.hasOwnProperty.call(seenIds, person.id)) {
+        throw new RangeError("duplicate person id: " + person.id);
+      }
+      seenIds[person.id] = true;
+      if (typeof person.outcome !== "string" ||
+          !Object.prototype.hasOwnProperty.call(counts, person.outcome)) {
+        throw new RangeError("outcome must be independent, assisted, blocked, voluntary or unknown");
+      }
+      if (person.taskCompleted !== null && typeof person.taskCompleted !== "boolean") {
+        throw new TypeError("taskCompleted must be boolean or null");
+      }
+      if (person.confirmationReceived !== null && typeof person.confirmationReceived !== "boolean") {
+        throw new TypeError("confirmationReceived must be boolean or null");
+      }
+      if (person.privacyConsequence !== null &&
+          (typeof person.privacyConsequence !== "string" || person.privacyConsequence.length === 0)) {
+        throw new TypeError("privacyConsequence must be a non-empty string or null");
+      }
+      assertStepCount(person.assistanceEvents, "assistanceEvents");
+      counts[person.outcome] += 1;
+      if (person.taskCompleted === true) taskCompletedCount += 1;
+      if (person.confirmationReceived === true) confirmationReceivedCount += 1;
+      if (person.privacyConsequence !== null) privacyConsequenceIds.push(person.id);
+      assistanceEvents += person.assistanceEvents;
+    }
+    return {
+      totalPeople: people.length,
+      outcomeCounts: counts,
+      taskCompletedCount: taskCompletedCount,
+      confirmationReceivedCount: confirmationReceivedCount,
+      privacyConsequenceIds: privacyConsequenceIds,
+      assistanceEvents: assistanceEvents
+    };
+  }
+
   function chanceSharedBlock(sharedRisks, independentRisks) {
     var shared = assertProbabilityList(sharedRisks, "sharedRisks");
     var independent = assertProbabilityList(independentRisks, "independentRisks");

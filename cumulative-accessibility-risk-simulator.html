@@ -330,7 +330,7 @@
 <noscript>
   <p class="callout warn">
     <strong>JavaScript is off.</strong> The interactive controls do not run. The fixed arithmetic in
-    section 3, the automated-coverage table in section 9 and the method notes are all static text and
+    section 3, the automated-coverage table in section 10 and the method notes are all static text and
     remain available.
   </p>
 </noscript>
@@ -416,6 +416,14 @@
               <option value="forgiving">Forgiving — good support, easy retries (0.5× cost)</option>
               <option value="standard" selected>Standard — web form, no help offered (1.0× cost)</option>
               <option value="hostile">Hostile — deadline pressure, no channel (1.6× cost)</option>
+            </select>
+          </div>
+
+          <div class="setup-row">
+            <label for="fatigueSelect">Illustrative fatigue and capacity costs</label>
+            <select id="fatigueSelect">
+              <option value="on" selected>Apply illustrative costs (spoons, confidence, minutes)</option>
+              <option value="off">Disable illustrative costs</option>
             </select>
           </div>
 
@@ -811,7 +819,7 @@
           persona chooses who meets the build's defects; it does not change which defects exist. The
           persona-weighted rates are illustrative, not population estimates.</li>
         <li><strong>Automated coverage.</strong> A count of rules, a share of success criteria, a share
-          of detected issues and task completion are different measures. See section 9.</li>
+          of detected issues and task completion are different measures. See section 10.</li>
       </ul>
     </details>
   </section>
@@ -1025,8 +1033,155 @@
     </div>
   </section>
 
+  <section class="panel" aria-labelledby="h-exposure">
+    <h2 id="h-exposure">5. Exposure, recovery, effort and completion</h2>
+    <p>
+      These synthetic, deterministic histories separate what happened from what it cost. Time is
+      recorded in seconds. The time and effort values are illustrative assumptions, not
+      measurements and not inferred from a diagnosis. No random draw is used in this section.
+    </p>
+
+    <h3>Outcome categories and confirmation are separate</h3>
+    <p>
+      <strong>Independent completion</strong> means the person finished without another person's
+      help. Using their own assistive technology still counts. <strong>Assisted completion</strong>
+      means another person had to help. <strong>Blocked</strong> means no usable path existed.
+      <strong>Voluntary abandonment</strong> means the person chose to stop without being blocked.
+      <strong>Unknown</strong> means no outcome was recorded. Task completion and receiving a
+      confirmation are recorded in separate fields. Privacy consequences are recorded where the
+      synthetic history has one.
+    </p>
+    <div class="table-scroll" role="region" aria-labelledby="phase3-outcome-caption" tabindex="0">
+      <table id="phase3OutcomeTable">
+        <caption id="phase3-outcome-caption">Synthetic outcome records by example. Task completion, confirmation and privacy consequences are separate fields.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Example or user</th>
+            <th scope="col">Outcome category</th>
+            <th scope="col">Task completed</th>
+            <th scope="col">Confirmation received</th>
+            <th scope="col">Privacy consequence</th>
+          </tr>
+        </thead>
+        <tbody id="phase3OutcomeBody">
+          <tr><th scope="row">Equal completion A: no recoveries</th><td>Independent completion</td><td>Yes</td><td>Yes</td><td>None recorded</td></tr>
+          <tr><th scope="row">Equal completion B: more time and effort</th><td>Independent completion</td><td>Yes</td><td>No</td><td>No confirmation reached the user; a status message showed the benefit amount on a shared device.</td></tr>
+          <tr><th scope="row">Assisted completion</th><td>Assisted completion</td><td>Yes</td><td>Yes</td><td>Helper saw the confirmation reference with the user's consent.</td></tr>
+          <tr><th scope="row">Unavoidable blocker at step 8</th><td>Blocked</td><td>No</td><td>No</td><td>None recorded</td></tr>
+          <tr><th scope="row">Voluntary stop at step 7</th><td>Voluntary abandonment</td><td>No</td><td>No</td><td>None recorded</td></tr>
+          <tr><th scope="row">Unknown outcome after 3 encounters</th><td>Unknown</td><td>Unknown</td><td>Unknown</td><td>None recorded</td></tr>
+          <tr><th scope="row">One repeated defect, 30 encounters</th><td>Independent completion</td><td>Yes</td><td>Yes</td><td>None recorded</td></tr>
+          <tr><th scope="row">Accessible alternative</th><td>Independent completion</td><td>Yes</td><td>Yes</td><td>None recorded</td></tr>
+          <tr><th scope="row">Retry succeeds on the second attempt</th><td>Independent completion</td><td>Yes</td><td>Yes</td><td>None recorded</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p id="phase3OutcomeSummary" class="callout" role="status">Outcome totals: 5 independent, 1 assisted, 1 blocked, 1 voluntary abandonment, 1 unknown (9 synthetic people). 6 task completions; 5 confirmations received; 2 privacy consequences recorded; 1 assistance event.</p>
+
+    <h3>Encounters, recovery attempts and time</h3>
+    <p>
+      Counts stop when a journey terminates. Later steps are not recorded and do not add time or
+      encounters. A retry can create more than one encounter at the same step. The repeated-defect
+      example has 30 encounters at 20 seconds each: 600 seconds, one unique defect and no forced
+      failure when every recovery succeeds.
+    </p>
+    <div class="table-scroll" role="region" aria-labelledby="phase3-effort-caption" tabindex="0">
+      <table id="phase3EffortTable">
+        <caption id="phase3-effort-caption">Recorded totals by synthetic example. Time is in seconds. Later steps after termination are not counted.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Example or user</th>
+            <th scope="col">Outcome</th>
+            <th scope="col" class="num">Encounters counted</th>
+            <th scope="col" class="num">Possible task steps</th>
+            <th scope="col" class="num">Unique defects</th>
+            <th scope="col" class="num">Recovery attempts</th>
+            <th scope="col" class="num">Total time (seconds)</th>
+            <th scope="col" class="num">Assistance events</th>
+          </tr>
+        </thead>
+        <tbody id="phase3EffortBody">
+          <tr><th scope="row">Equal completion A: no recoveries</th><td>Independent</td><td class="num">10</td><td class="num">10</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><th scope="row">Equal completion B: more time and effort</th><td>Independent</td><td class="num">10</td><td class="num">10</td><td class="num">1</td><td class="num">6</td><td class="num">420</td><td class="num">0</td></tr>
+          <tr><th scope="row">Assisted completion</th><td>Assisted</td><td class="num">10</td><td class="num">10</td><td class="num">1</td><td class="num">1</td><td class="num">60</td><td class="num">1</td></tr>
+          <tr><th scope="row">Unavoidable blocker at step 8</th><td>Blocked</td><td class="num">8</td><td class="num">10</td><td class="num">2</td><td class="num">1</td><td class="num">20</td><td class="num">0</td></tr>
+          <tr><th scope="row">Voluntary stop at step 7</th><td>Voluntary abandonment</td><td class="num">7</td><td class="num">10</td><td class="num">1</td><td class="num">0</td><td class="num">20</td><td class="num">0</td></tr>
+          <tr><th scope="row">Unknown outcome after 3 encounters</th><td>Unknown</td><td class="num">3</td><td class="num">10</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+          <tr><th scope="row">One repeated defect, 30 encounters</th><td>Independent</td><td class="num">30</td><td class="num">30</td><td class="num">1</td><td class="num">30</td><td class="num">600</td><td class="num">0</td></tr>
+          <tr><th scope="row">Accessible alternative</th><td>Independent</td><td class="num">6</td><td class="num">6</td><td class="num">1</td><td class="num">1</td><td class="num">15</td><td class="num">0</td></tr>
+          <tr><th scope="row">Retry succeeds on the second attempt</th><td>Independent</td><td class="num">7</td><td class="num">6</td><td class="num">1</td><td class="num">2</td><td class="num">40</td><td class="num">0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Step history and totals</h3>
+    <p>
+      Choose a deterministic example. Each row records the defect ID, encounter, step, functional
+      requirement, impact, recovery attempt, outcome and time separately. A real defect ID with
+      impact <span class="mono">none</span> records a defect that had no effect in that context.
+      A defect ID of <span class="mono">none</span> marks a clean step.
+    </p>
+    <div class="controls">
+      <div class="setup-row">
+        <label for="phase3Scenario">Synthetic example</label>
+        <select id="phase3Scenario">
+          <option value="equal-low">Equal completion A: no recoveries</option>
+          <option value="equal-high">Equal completion B: more time and effort</option>
+          <option value="assisted">Assisted completion</option>
+          <option value="blocked" selected>Unavoidable blocker at step 8</option>
+          <option value="voluntary">Voluntary stop at step 7</option>
+          <option value="unknown">Unknown outcome after 3 encounters</option>
+          <option value="repeated">One repeated defect, 30 encounters</option>
+          <option value="alternative">Accessible alternative</option>
+          <option value="retry">Retry succeeds on the second attempt</option>
+        </select>
+      </div>
+      <button type="button" id="phase3Reset" class="ghost">Reset to unavoidable blocker</button>
+    </div>
+    <div class="table-scroll" role="region" aria-labelledby="phase3-history-caption" tabindex="0">
+      <table id="phase3HistoryTable">
+        <caption id="phase3-history-caption">Step history for the selected synthetic example. Time is in seconds.</caption>
+        <thead>
+          <tr>
+            <th scope="col" class="num">Encounter</th>
+            <th scope="col" class="num">Step</th>
+            <th scope="col">Defect ID</th>
+            <th scope="col">Functional requirement</th>
+            <th scope="col">Impact</th>
+            <th scope="col">Recovery attempt</th>
+            <th scope="col">Outcome</th>
+            <th scope="col" class="num">Time (seconds)</th>
+          </tr>
+        </thead>
+        <tbody id="phase3HistoryBody">
+          <tr><td class="num">1</td><td class="num">1</td><td>D-07</td><td>FR-07 Read a status message</td><td>none</td><td>none</td><td>no effect</td><td class="num">0</td></tr>
+          <tr><td class="num">2</td><td class="num">2</td><td>none</td><td>none</td><td>none</td><td>none</td><td>continues</td><td class="num">0</td></tr>
+          <tr><td class="num">3</td><td class="num">3</td><td>none</td><td>none</td><td>none</td><td>none</td><td>continues</td><td class="num">0</td></tr>
+          <tr><td class="num">4</td><td class="num">4</td><td>none</td><td>none</td><td>none</td><td>none</td><td>continues</td><td class="num">0</td></tr>
+          <tr><td class="num">5</td><td class="num">5</td><td>none</td><td>none</td><td>none</td><td>none</td><td>continues</td><td class="num">0</td></tr>
+          <tr><td class="num">6</td><td class="num">6</td><td>none</td><td>none</td><td>none</td><td>none</td><td>continues</td><td class="num">0</td></tr>
+          <tr><td class="num">7</td><td class="num">7</td><td>none</td><td>none</td><td>none</td><td>none</td><td>continues</td><td class="num">0</td></tr>
+          <tr><td class="num">8</td><td class="num">8</td><td>D-02</td><td>FR-01 Upload proof of income</td><td>blocked</td><td>attempt keyboard alternative</td><td>blocked</td><td class="num">20</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p id="phase3Totals" class="callout" role="status">Unavoidable blocker at step 8: 8 encounters counted; the task has 10 steps; 2 unique defects (D-07, D-02); 1 recovery attempt; 20 seconds recorded. Later steps after termination are not counted.</p>
+    <p id="phase3ScenarioSummary" class="setup-note" role="status">Outcome: blocked. Task completed: no. Confirmation received: no. No privacy consequence recorded.</p>
+
+    <div class="callout">
+      <p style="margin:0">
+        <strong>Fatigue and capacity are illustrative assumptions.</strong> The 20 seconds per
+        encounter and the other time and effort values are chosen to make the arithmetic visible.
+        They are not measurements and are never inferred from a diagnosis. In the simulation in
+        section 1, use <em>Illustrative fatigue and capacity costs</em> to apply or disable the
+        spoon, confidence and minute costs. Terminal blockers still end the scripted journey when
+        those costs are disabled.
+      </p>
+    </div>
+  </section>
+
   <section class="panel" aria-labelledby="h-journey">
-    <h2 id="h-journey">5. The 30-interaction journey</h2>
+    <h2 id="h-journey">6. The 30-interaction journey</h2>
     <p>
       Milestone steps (1, 5, 10, 20, 30) carry full narrative treatment as the run advances.
       Defects are seeded at the stipulated per-step rates for this illustration and revealed live.
@@ -1035,7 +1190,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-readout">
-    <h2 id="h-readout">6. Live probabilistic readout</h2>
+    <h2 id="h-readout">7. Live probabilistic readout</h2>
     <div class="readout">
       <div class="box all">
         <h3>General illustrative model</h3>
@@ -1059,7 +1214,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-record">
-    <h2 id="h-record">7. Defect record</h2>
+    <h2 id="h-record">8. Defect record</h2>
     <div id="recordOut" aria-live="polite">
       <p style="margin:0">No defect has manifested yet. Run the simulation to reveal the first
       barrier the citizen meets — with its mechanic, obligation source, WCAG/ACT/FPC citation,
@@ -1068,7 +1223,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-ledger">
-    <h2 id="h-ledger">8. Journey defect ledger</h2>
+    <h2 id="h-ledger">9. Journey defect ledger</h2>
     <p>Every barrier this run has revealed, in order of occurrence, tagged by mechanic and
     obligation source. Note how few of them are walls — and how many are not conformance
     failures at all.</p>
@@ -1087,7 +1242,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-scanner">
-    <h2 id="h-scanner">9. Automated coverage is not one number</h2>
+    <h2 id="h-scanner">10. Automated coverage is not one number</h2>
     <p>
       "How much can automation find?" has more than one answer because sources count different things.
       A count of rules, a share of success criteria, a share of detected issues and a task completion
@@ -1147,7 +1302,7 @@
   </section>
 
   <section class="panel" id="execSummary" aria-labelledby="h-exec" hidden>
-    <h2 id="h-exec">10. Executive summary</h2>
+    <h2 id="h-exec">11. Executive summary</h2>
     <div id="execBody"></div>
   </section>
 
@@ -1462,6 +1617,122 @@
     };
   }
 
+  function assertNonEmptyString(value, name) {
+    if (typeof value !== "string" || value.length === 0) {
+      throw new TypeError((name || "value") + " must be a non-empty string");
+    }
+    return value;
+  }
+
+  function summariseEncounters(encounters) {
+    if (!Array.isArray(encounters)) throw new TypeError("encounters must be an array");
+    var impactKeys = ["none", "friction", "effort", "barrier", "blocked"];
+    var impacts = { none: 0, friction: 0, effort: 0, barrier: 0, blocked: 0 };
+    var outcomes = {};
+    var seenEncounter = {};
+    var seenDefect = {};
+    var uniqueDefectIds = [];
+    var recoveryAttempts = 0;
+    var totalTimeSeconds = 0;
+    var defectsWithNoEffect = 0;
+    for (var i = 0; i < encounters.length; i++) {
+      var record = encounters[i];
+      if (!record || typeof record !== "object" || Array.isArray(record)) {
+        throw new TypeError("each encounter must be an object");
+      }
+      assertNonEmptyString(record.defectId, "defectId");
+      assertStepCount(record.encounter, "encounter");
+      assertStepCount(record.step, "step");
+      assertNonEmptyString(record.functionalRequirement, "functionalRequirement");
+      if (typeof record.impact !== "string" || impactKeys.indexOf(record.impact) === -1) {
+        throw new RangeError("impact must be none, friction, effort, barrier or blocked");
+      }
+      assertNonEmptyString(record.recoveryAttempt, "recoveryAttempt");
+      assertNonEmptyString(record.outcome, "outcome");
+      if (typeof record.timeSeconds !== "number" || !Number.isFinite(record.timeSeconds) ||
+          record.timeSeconds < 0) {
+        throw new RangeError("timeSeconds must be a finite non-negative number");
+      }
+      if (Object.prototype.hasOwnProperty.call(seenEncounter, record.encounter)) {
+        throw new RangeError("duplicate encounter number: " + record.encounter);
+      }
+      seenEncounter[record.encounter] = true;
+      impacts[record.impact] += 1;
+      outcomes[record.outcome] = (outcomes[record.outcome] || 0) + 1;
+      if (record.defectId !== "none" &&
+          !Object.prototype.hasOwnProperty.call(seenDefect, record.defectId)) {
+        seenDefect[record.defectId] = true;
+        uniqueDefectIds.push(record.defectId);
+      }
+      if (record.defectId !== "none" && record.impact === "none") {
+        defectsWithNoEffect += 1;
+      }
+      if (record.recoveryAttempt !== "none" && record.recoveryAttempt !== "not attempted") {
+        recoveryAttempts += 1;
+      }
+      totalTimeSeconds += record.timeSeconds;
+    }
+    return {
+      encounterCount: encounters.length,
+      uniqueDefects: uniqueDefectIds.length,
+      uniqueDefectIds: uniqueDefectIds,
+      totalTimeSeconds: totalTimeSeconds,
+      recoveryAttempts: recoveryAttempts,
+      impacts: impacts,
+      outcomes: outcomes,
+      defectsWithNoEffect: defectsWithNoEffect
+    };
+  }
+
+  function summariseOutcomes(people) {
+    if (!Array.isArray(people)) throw new TypeError("people must be an array");
+    var counts = { independent: 0, assisted: 0, blocked: 0, voluntary: 0, unknown: 0 };
+    var seenIds = {};
+    var taskCompletedCount = 0;
+    var confirmationReceivedCount = 0;
+    var privacyConsequenceIds = [];
+    var assistanceEvents = 0;
+    for (var i = 0; i < people.length; i++) {
+      var person = people[i];
+      if (!person || typeof person !== "object" || Array.isArray(person)) {
+        throw new TypeError("each person must be an object");
+      }
+      assertNonEmptyString(person.id, "id");
+      if (Object.prototype.hasOwnProperty.call(seenIds, person.id)) {
+        throw new RangeError("duplicate person id: " + person.id);
+      }
+      seenIds[person.id] = true;
+      if (typeof person.outcome !== "string" ||
+          !Object.prototype.hasOwnProperty.call(counts, person.outcome)) {
+        throw new RangeError("outcome must be independent, assisted, blocked, voluntary or unknown");
+      }
+      if (person.taskCompleted !== null && typeof person.taskCompleted !== "boolean") {
+        throw new TypeError("taskCompleted must be boolean or null");
+      }
+      if (person.confirmationReceived !== null && typeof person.confirmationReceived !== "boolean") {
+        throw new TypeError("confirmationReceived must be boolean or null");
+      }
+      if (person.privacyConsequence !== null &&
+          (typeof person.privacyConsequence !== "string" || person.privacyConsequence.length === 0)) {
+        throw new TypeError("privacyConsequence must be a non-empty string or null");
+      }
+      assertStepCount(person.assistanceEvents, "assistanceEvents");
+      counts[person.outcome] += 1;
+      if (person.taskCompleted === true) taskCompletedCount += 1;
+      if (person.confirmationReceived === true) confirmationReceivedCount += 1;
+      if (person.privacyConsequence !== null) privacyConsequenceIds.push(person.id);
+      assistanceEvents += person.assistanceEvents;
+    }
+    return {
+      totalPeople: people.length,
+      outcomeCounts: counts,
+      taskCompletedCount: taskCompletedCount,
+      confirmationReceivedCount: confirmationReceivedCount,
+      privacyConsequenceIds: privacyConsequenceIds,
+      assistanceEvents: assistanceEvents
+    };
+  }
+
   function chanceSharedBlock(sharedRisks, independentRisks) {
     var shared = assertProbabilityList(sharedRisks, "sharedRisks");
     var independent = assertProbabilityList(independentRisks, "independentRisks");
@@ -1547,6 +1818,252 @@
     { id: "P09", needs: ["cognition"], diagnosis: "not recorded", inputMethod: "keyboard", technology: "desktop browser", environment: "home" },
     { id: "P10", needs: ["hearing", "cognition"], diagnosis: "not recorded", inputMethod: "touch", technology: "phone", environment: "transit" },
     { id: "P11", needs: [], diagnosis: "not recorded", inputMethod: "touch", technology: "phone", environment: "home" }
+  ];
+
+  function phase3CleanEncounter(encounter, step) {
+    return {
+      defectId: "none",
+      encounter: encounter,
+      step: step,
+      functionalRequirement: "none",
+      impact: "none",
+      recoveryAttempt: "none",
+      outcome: "continues",
+      timeSeconds: 0
+    };
+  }
+
+  function phase3CleanEncounters(taskSteps) {
+    var records = [];
+    for (var step = 1; step <= taskSteps; step++) {
+      records.push(phase3CleanEncounter(step, step));
+    }
+    return records;
+  }
+
+  /* Deterministic Phase 3 fixtures. Time is recorded in seconds. Impact and
+     outcome are separate from the defect ID and recovery attempt. The time and
+     effort values are illustrative assumptions, not measurements or inferences
+     from diagnosis. */
+  var PHASE3_SCENARIOS = [
+    {
+      id: "equal-low",
+      label: "Equal completion A: no recoveries",
+      outcome: "independent",
+      taskCompleted: true,
+      confirmationReceived: true,
+      privacyConsequence: null,
+      assistanceEvents: 0,
+      taskSteps: 10,
+      records: phase3CleanEncounters(10)
+    },
+    {
+      id: "equal-high",
+      label: "Equal completion B: more time and effort",
+      outcome: "independent",
+      taskCompleted: true,
+      confirmationReceived: false,
+      privacyConsequence: "No confirmation reached the user; a status message showed the benefit amount on a shared device.",
+      assistanceEvents: 0,
+      taskSteps: 10,
+      records: (function () {
+        var records = phase3CleanEncounters(10);
+        for (var i = 1; i <= 6; i++) {
+          var step = i + 1;
+          records[step - 1] = {
+            defectId: "D-05",
+            encounter: step,
+            step: step,
+            functionalRequirement: "FR-04 Enter household income",
+            impact: "effort",
+            recoveryAttempt: "re-read label",
+            outcome: "recovered",
+            timeSeconds: 70
+          };
+        }
+        return records;
+      })()
+    },
+    {
+      id: "assisted",
+      label: "Assisted completion",
+      outcome: "assisted",
+      taskCompleted: true,
+      confirmationReceived: true,
+      privacyConsequence: "Helper saw the confirmation reference with the user's consent.",
+      assistanceEvents: 1,
+      taskSteps: 10,
+      records: (function () {
+        var records = phase3CleanEncounters(10);
+        records[3] = {
+          defectId: "D-06",
+          encounter: 4,
+          step: 4,
+          functionalRequirement: "FR-05 Choose a radio option",
+          impact: "effort",
+          recoveryAttempt: "ask helper to read the label",
+          outcome: "assisted",
+          timeSeconds: 60
+        };
+        return records;
+      })()
+    },
+    {
+      id: "blocked",
+      label: "Unavoidable blocker at step 8",
+      outcome: "blocked",
+      taskCompleted: false,
+      confirmationReceived: false,
+      privacyConsequence: null,
+      assistanceEvents: 0,
+      taskSteps: 10,
+      records: (function () {
+        var records = phase3CleanEncounters(8);
+        records[0] = {
+          defectId: "D-07",
+          encounter: 1,
+          step: 1,
+          functionalRequirement: "FR-07 Read a status message",
+          impact: "none",
+          recoveryAttempt: "none",
+          outcome: "no effect",
+          timeSeconds: 0
+        };
+        records[7] = {
+          defectId: "D-02",
+          encounter: 8,
+          step: 8,
+          functionalRequirement: "FR-01 Upload proof of income",
+          impact: "blocked",
+          recoveryAttempt: "attempt keyboard alternative",
+          outcome: "blocked",
+          timeSeconds: 20
+        };
+        return records;
+      })()
+    },
+    {
+      id: "voluntary",
+      label: "Voluntary stop at step 7",
+      outcome: "voluntary",
+      taskCompleted: false,
+      confirmationReceived: false,
+      privacyConsequence: null,
+      assistanceEvents: 0,
+      taskSteps: 10,
+      records: (function () {
+        var records = phase3CleanEncounters(7);
+        records[6] = {
+          defectId: "D-08",
+          encounter: 7,
+          step: 7,
+          functionalRequirement: "FR-03 Enter a date",
+          impact: "effort",
+          recoveryAttempt: "not attempted",
+          outcome: "voluntarily stopped",
+          timeSeconds: 20
+        };
+        return records;
+      })()
+    },
+    {
+      id: "unknown",
+      label: "Unknown outcome after 3 encounters",
+      outcome: "unknown",
+      taskCompleted: null,
+      confirmationReceived: null,
+      privacyConsequence: null,
+      assistanceEvents: 0,
+      taskSteps: 10,
+      records: phase3CleanEncounters(3)
+    },
+    {
+      id: "repeated",
+      label: "One repeated defect, 30 encounters",
+      outcome: "independent",
+      taskCompleted: true,
+      confirmationReceived: true,
+      privacyConsequence: null,
+      assistanceEvents: 0,
+      taskSteps: 30,
+      records: (function () {
+        var records = [];
+        for (var n = 1; n <= 30; n++) {
+          records.push({
+            defectId: "D-01",
+            encounter: n,
+            step: n,
+            functionalRequirement: "FR-02 Read a form label",
+            impact: "effort",
+            recoveryAttempt: "re-read label",
+            outcome: "recovered",
+            timeSeconds: 20
+          });
+        }
+        return records;
+      })()
+    },
+    {
+      id: "alternative",
+      label: "Accessible alternative",
+      outcome: "independent",
+      taskCompleted: true,
+      confirmationReceived: true,
+      privacyConsequence: null,
+      assistanceEvents: 0,
+      taskSteps: 6,
+      records: (function () {
+        var records = phase3CleanEncounters(6);
+        records[2] = {
+          defectId: "D-03",
+          encounter: 3,
+          step: 3,
+          functionalRequirement: "FR-06 Upload a file",
+          impact: "barrier",
+          recoveryAttempt: "use accessible alternative route",
+          outcome: "recovered",
+          timeSeconds: 15
+        };
+        return records;
+      })()
+    },
+    {
+      id: "retry",
+      label: "Retry succeeds on the second attempt",
+      outcome: "independent",
+      taskCompleted: true,
+      confirmationReceived: true,
+      privacyConsequence: null,
+      assistanceEvents: 0,
+      taskSteps: 6,
+      records: [
+        phase3CleanEncounter(1, 1),
+        phase3CleanEncounter(2, 2),
+        phase3CleanEncounter(3, 3),
+        {
+          defectId: "D-04",
+          encounter: 4,
+          step: 4,
+          functionalRequirement: "FR-03 Enter a date",
+          impact: "effort",
+          recoveryAttempt: "retry 1 (failed)",
+          outcome: "retry",
+          timeSeconds: 20
+        },
+        {
+          defectId: "D-04",
+          encounter: 5,
+          step: 4,
+          functionalRequirement: "FR-03 Enter a date",
+          impact: "effort",
+          recoveryAttempt: "retry 2 (succeeded)",
+          outcome: "recovered",
+          timeSeconds: 20
+        },
+        phase3CleanEncounter(6, 5),
+        phase3CleanEncounter(7, 6)
+      ]
+    }
   ];
 
   /* Three failure mechanics. Each defect declares which one it uses.
@@ -2230,7 +2747,8 @@
     /* User-chosen settings. null means "draw at random". */
     override: { vision: null, motor: null, cognition: null, hearing: null },
     qualityId: "0.99",
-    difficultyId: "standard"
+    difficultyId: "standard",
+    fatigueEnabled: true
   };
 
   function currentQuality() {
@@ -2250,7 +2768,7 @@
       "completionBody", "rail", "roAll", "roAllFormula", "roPersona", "roPersonaFormula",
       "roPersonaNote", "milestoneOut", "recordOut", "ledgerOut", "execSummary", "execBody",
       "mSpoons", "mSpoonsBar", "mConfidence", "mConfidenceBar", "mTime", "mAttempts",
-      "qualitySelect", "difficultySelect", "randomBtn", "personaStatus",
+      "qualitySelect", "difficultySelect", "fatigueSelect", "randomBtn", "personaStatus",
       "sysLedger", "sysLedgerWrap", "runStateCard", "endBanner", "endBannerText",
       "mechLegend", "originLegend"];
     ids.forEach(function (id) { el[id] = document.getElementById(id); });
@@ -2556,7 +3074,11 @@
     html += "<dt>ACT rule</dt><dd>" + esc(def.act) + "</dd>";
     html += "<dt>FPC</dt><dd>" + esc(def.fpc) + "</dd>";
     html += "<dt>Mechanic</dt><dd>" + mb.label +
-            (def.spoon ? " &nbsp;•&nbsp; energy cost: <span class='mono'>" + def.spoon + " spoons</span>" : "") + "</dd>";
+            (def.spoon
+              ? (state.fatigueEnabled
+                  ? " &nbsp;•&nbsp; energy cost: <span class='mono'>" + def.spoon + " spoons</span>"
+                  : " &nbsp;•&nbsp; energy cost: disabled for this run")
+              : "") + "</dd>";
     html += "<dt>Outcome for this citizen</dt><dd>" + esc(outcome.summary) + "</dd>";
     html += "<dt>Chance of meeting at least one error here</dt><dd class='mono'>general " +
             pct(generalFail) + " &nbsp;|&nbsp; this persona " + pct(personaFail) + "</dd>";
@@ -2621,13 +3143,26 @@
     if (mech === "terminal") {
       text += " <strong>[Journey ends here. There is no alternative route.]</strong>";
     } else if (mech === "spoon") {
-      text += " <strong>[No wall — but it costs " + (outcome.spoon || 10) +
-        " spoons. " + state.spoons + " of " + SPOONS_MAX + " remain. Enough of these and I stop, without ever being told I failed.]</strong>";
+      if (!state.fatigueEnabled) {
+        text += " <strong>[No wall. Illustrative capacity costs are disabled, so no spoons were spent.]</strong>";
+      } else {
+        text += " <strong>[No wall — but it costs " +
+          (outcome.spoon !== undefined ? outcome.spoon : 10) +
+          " spoons. " + state.spoons + " of " + SPOONS_MAX +
+          " remain. Enough of these and I stop, without ever being told I failed.]</strong>";
+      }
     } else if (mech === "effort") {
-      text += " <strong>[I retry, at a cost of time and confidence. " +
-        (outcome.retries || 1) + " extra attempt(s) needed.]</strong>";
+      if (!state.fatigueEnabled) {
+        text += " <strong>[I retry. " + (outcome.retries || 1) +
+          " extra attempt(s); illustrative time and confidence costs are disabled.]</strong>";
+      } else {
+        text += " <strong>[I retry, at a cost of time and confidence. " +
+          (outcome.retries || 1) + " extra attempt(s) needed.]</strong>";
+      }
     } else {
-      text += " <strong>[I can continue. It costs comfort and trust, not access.]</strong>";
+      text += state.fatigueEnabled
+        ? " <strong>[I can continue. It costs comfort and trust, not access.]</strong>"
+        : " <strong>[I can continue. Illustrative fatigue costs are disabled.]</strong>";
     }
     return text;
   }
@@ -2829,6 +3364,14 @@
     }
 
     if (mech === "spoon") {
+      if (!state.fatigueEnabled) {
+        return {
+          met: true, mech: "spoon", cost: 0, spoon: 0,
+          terminates: false,
+          summary: "Defect met. Illustrative capacity costs are disabled for this run.",
+          detail: "No spoons, confidence or minutes were deducted."
+        };
+      }
       state.spoons -= cost;
       state.confidence = Math.max(0, state.confidence - Math.round(cost / 2));
       state.minutesLost += cost * 2;
@@ -2847,28 +3390,40 @@
     if (mech === "effort") {
       var retries = 1 + Math.floor(Math.random() * 2);
       if (Math.random() < exposure) retries += 1;
-      state.spoons -= Math.round(cost * 0.6);
-      state.confidence = Math.max(0, state.confidence - Math.round(cost / 3));
-      state.minutesLost += cost * 3;
+      if (state.fatigueEnabled) {
+        state.spoons -= Math.round(cost * 0.6);
+        state.confidence = Math.max(0, state.confidence - Math.round(cost / 3));
+        state.minutesLost += cost * 3;
+      }
       state.attempts += retries;
+      var effortExhausted = state.fatigueEnabled && state.spoons <= 0;
       return {
-        met: true, mech: "effort", cost: cost, retries: retries,
-        terminates: state.spoons <= 0,
-        endReason: state.spoons <= 0 ? "exhausted" : null,
-        summary: "Recovered after " + retries + " extra attempt(s).",
-        detail: "Effort cost " + Math.round(cost * 0.6) + " spoons and about " + (cost * 3) + " minutes."
+        met: true, mech: "effort", cost: state.fatigueEnabled ? cost : 0, retries: retries,
+        terminates: effortExhausted,
+        endReason: effortExhausted ? "exhausted" : null,
+        summary: "Recovered after " + retries + " extra attempt(s)." +
+          (state.fatigueEnabled ? "" : " Illustrative costs disabled."),
+        detail: state.fatigueEnabled
+          ? "Effort cost " + Math.round(cost * 0.6) + " spoons and about " + (cost * 3) + " minutes."
+          : "Capacity and fatigue costs are disabled; no spoons, confidence or minutes were deducted."
       };
     }
 
     /* friction */
-    state.spoons -= Math.max(1, Math.round(cost * 0.4));
-    state.confidence = Math.max(0, state.confidence - 1);
-    state.minutesLost += 2;
+    if (state.fatigueEnabled) {
+      state.spoons -= Math.max(1, Math.round(cost * 0.4));
+      state.confidence = Math.max(0, state.confidence - 1);
+      state.minutesLost += 2;
+    }
     return {
-      met: true, mech: "friction", cost: cost,
+      met: true, mech: "friction", cost: state.fatigueEnabled ? cost : 0,
       terminates: false,
-      summary: "Passes. It costs comfort and trust, but not access.",
-      detail: "This is a real violation, and it is not what stops anyone."
+      summary: state.fatigueEnabled
+        ? "Passes. It costs comfort and trust, but not access."
+        : "Passes. Illustrative fatigue and capacity costs are disabled for this run.",
+      detail: state.fatigueEnabled
+        ? "This is a real violation, and it is not what stops anyone."
+        : "This is a real violation. No spoons, confidence or minutes were deducted."
     };
   }
 
@@ -3004,6 +3559,12 @@
       }
 
       if (b.mech === "spoon") {
+        if (!state.fatigueEnabled) {
+          state.defectsHit.push({ step: stepNumber, mech: "spoon", systemic: true, title: b.title });
+          setRailState(stepNumber, "spoon", "Barrier — cost disabled");
+          addSystemicToLedger(b, { note: "Illustrative capacity cost disabled. The page is conformant." });
+          return;
+        }
         state.spoons -= cost;
         state.confidence = Math.max(0, state.confidence - Math.round(cost / 2));
         state.minutesLost += cost * 2;
@@ -3020,6 +3581,11 @@
       }
 
       /* effort */
+      if (!state.fatigueEnabled) {
+        state.defectsHit.push({ step: stepNumber, mech: "effort", systemic: true, title: b.title });
+        addSystemicToLedger(b, { note: "Illustrative capacity and fatigue costs disabled. The page is conformant." });
+        return;
+      }
       state.spoons -= Math.round(cost * 0.6);
       state.confidence = Math.max(0, state.confidence - Math.round(cost / 3));
       state.minutesLost += cost * 3;
@@ -3237,7 +3803,8 @@
    * 12. Reset + wiring
    * ------------------------------------------------------------------ */
   function reset() {
-    var keep = { override: state.override, qualityId: state.qualityId, difficultyId: state.difficultyId };
+    var keep = { override: state.override, qualityId: state.qualityId,
+      difficultyId: state.difficultyId, fatigueEnabled: state.fatigueEnabled };
     state = {
       persona: null,
       pPersona: P_BASE,
@@ -3254,7 +3821,8 @@
       runStarted: false,
       override: keep.override,
       qualityId: keep.qualityId,
-      difficultyId: keep.difficultyId
+      difficultyId: keep.difficultyId,
+      fatigueEnabled: keep.fatigueEnabled
     };
     runSeedCache = {};
     recomputeHazards(currentQuality().p);
@@ -3438,9 +4006,181 @@
     renderCohortMembership();
   }
 
+  /* ------------------------------------------------------------------ *
+   * 14. Phase 3 renderers: outcomes, effort totals and step history
+   * ------------------------------------------------------------------ */
+  function phase3OutcomeLabel(key) {
+    return {
+      independent: "Independent completion",
+      assisted: "Assisted completion",
+      blocked: "Blocked",
+      voluntary: "Voluntary abandonment",
+      unknown: "Unknown"
+    }[key] || key;
+  }
+
+  function phase3OutcomeShort(key) {
+    return {
+      independent: "Independent",
+      assisted: "Assisted",
+      blocked: "Blocked",
+      voluntary: "Voluntary abandonment",
+      unknown: "Unknown"
+    }[key] || key;
+  }
+
+  function phase3TriState(value) {
+    if (value === true) return "Yes";
+    if (value === false) return "No";
+    return "Unknown";
+  }
+
+  function renderPhase3Outcomes() {
+    var outcomeBody = document.getElementById("phase3OutcomeBody");
+    if (outcomeBody) {
+      outcomeBody.innerHTML = "";
+      PHASE3_SCENARIOS.forEach(function (scenario) {
+        var tr = document.createElement("tr");
+        var th = document.createElement("th");
+        th.scope = "row";
+        th.textContent = scenario.label;
+        tr.appendChild(th);
+        [
+          phase3OutcomeLabel(scenario.outcome),
+          phase3TriState(scenario.taskCompleted),
+          phase3TriState(scenario.confirmationReceived),
+          scenario.privacyConsequence === null ? "None recorded" : scenario.privacyConsequence
+        ].forEach(function (text) {
+          var td = document.createElement("td");
+          td.textContent = text;
+          tr.appendChild(td);
+        });
+        outcomeBody.appendChild(tr);
+      });
+    }
+    var effortBody = document.getElementById("phase3EffortBody");
+    if (effortBody) {
+      effortBody.innerHTML = "";
+      PHASE3_SCENARIOS.forEach(function (scenario) {
+        var totals = summariseEncounters(scenario.records);
+        var tr = document.createElement("tr");
+        var th = document.createElement("th");
+        th.scope = "row";
+        th.textContent = scenario.label;
+        tr.appendChild(th);
+        var outcomeTd = document.createElement("td");
+        outcomeTd.textContent = phase3OutcomeShort(scenario.outcome);
+        tr.appendChild(outcomeTd);
+        [
+          totals.encounterCount,
+          scenario.taskSteps,
+          totals.uniqueDefects,
+          totals.recoveryAttempts,
+          totals.totalTimeSeconds,
+          scenario.assistanceEvents
+        ].forEach(function (value) {
+          var td = document.createElement("td");
+          td.className = "num";
+          td.textContent = String(value);
+          tr.appendChild(td);
+        });
+        effortBody.appendChild(tr);
+      });
+    }
+    var summary = document.getElementById("phase3OutcomeSummary");
+    if (summary) {
+      var o = summariseOutcomes(PHASE3_SCENARIOS);
+      summary.textContent = "Outcome totals: " + o.outcomeCounts.independent + " independent, " +
+        o.outcomeCounts.assisted + " assisted, " + o.outcomeCounts.blocked + " blocked, " +
+        o.outcomeCounts.voluntary + " voluntary abandonment, " + o.outcomeCounts.unknown +
+        " unknown (" + o.totalPeople + " synthetic people). " + o.taskCompletedCount +
+        " task completions; " + o.confirmationReceivedCount + " confirmations received; " +
+        o.privacyConsequenceIds.length + " privacy consequences recorded; " +
+        o.assistanceEvents + " assistance event" + (o.assistanceEvents === 1 ? "" : "s") + ".";
+    }
+  }
+
+  function renderPhase3History() {
+    var select = document.getElementById("phase3Scenario");
+    var body = document.getElementById("phase3HistoryBody");
+    var totalsText = document.getElementById("phase3Totals");
+    var summaryText = document.getElementById("phase3ScenarioSummary");
+    if (!select || !body) return;
+    var scenario = PHASE3_SCENARIOS.filter(function (s) { return s.id === select.value; })[0] ||
+      PHASE3_SCENARIOS[0];
+    var totals = summariseEncounters(scenario.records);
+    body.innerHTML = "";
+    scenario.records.forEach(function (record) {
+      var tr = document.createElement("tr");
+      [
+        record.encounter,
+        record.step,
+        record.defectId,
+        record.functionalRequirement,
+        record.impact,
+        record.recoveryAttempt,
+        record.outcome,
+        record.timeSeconds
+      ].forEach(function (value, index) {
+        var td = document.createElement("td");
+        if (index === 0 || index === 1 || index === 7) td.className = "num";
+        td.textContent = String(value);
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    if (totalsText) {
+      var text = scenario.label + ": " + totals.encounterCount + " encounters counted; the task has " +
+        scenario.taskSteps + " steps; " + totals.uniqueDefects + " unique defect" +
+        (totals.uniqueDefects === 1 ? "" : "s") +
+        (totals.uniqueDefects ? " (" + totals.uniqueDefectIds.join(", ") + ")" : "") + "; " +
+        totals.recoveryAttempts + " recovery attempt" + (totals.recoveryAttempts === 1 ? "" : "s") +
+        "; " + totals.totalTimeSeconds + " seconds recorded";
+      if (totals.totalTimeSeconds >= 60) {
+        text += " (" + (totals.totalTimeSeconds / 60).toFixed(1) + " minutes)";
+      }
+      text += ".";
+      if (totals.defectsWithNoEffect > 0) {
+        text += " " + totals.defectsWithNoEffect + " defect encounter" +
+          (totals.defectsWithNoEffect === 1 ? "" : "s") + " had no effect.";
+      }
+      if (totals.encounterCount < scenario.taskSteps) {
+        text += " Later steps after termination are not counted.";
+      }
+      totalsText.textContent = text;
+    }
+    if (summaryText) {
+      var outcome = "Outcome: " + phase3OutcomeLabel(scenario.outcome) + ". Task completed: " +
+        phase3TriState(scenario.taskCompleted) + ". Confirmation received: " +
+        phase3TriState(scenario.confirmationReceived) + ". ";
+      outcome += scenario.privacyConsequence === null
+        ? "No privacy consequence recorded."
+        : "Privacy consequence: " + scenario.privacyConsequence;
+      if (scenario.assistanceEvents > 0) {
+        outcome += " Assistance events: " + scenario.assistanceEvents + ".";
+      }
+      summaryText.textContent = outcome;
+    }
+  }
+
+  function wirePhase3Examples() {
+    var select = document.getElementById("phase3Scenario");
+    if (select) select.addEventListener("change", renderPhase3History);
+    var reset = document.getElementById("phase3Reset");
+    if (reset) {
+      reset.addEventListener("click", function () {
+        if (select) select.value = "blocked";
+        renderPhase3History();
+      });
+    }
+    renderPhase3Outcomes();
+    renderPhase3History();
+  }
+
   function boot() {
     cacheEls();
     wirePhase2Examples();
+    wirePhase3Examples();
 
     /* Show the real pool before anything runs. Derived from the constant so
        the initial reading cannot drift from the value the model uses. */
@@ -3467,6 +4207,16 @@
       el.difficultySelect.addEventListener("change", function () {
         state.difficultyId = el.difficultySelect.value;
         announce("Recovery difficulty set to " + currentDifficulty().label + ".");
+      });
+    }
+
+    /* --- Illustrative fatigue and capacity costs --- */
+    if (el.fatigueSelect) {
+      el.fatigueSelect.addEventListener("change", function () {
+        state.fatigueEnabled = el.fatigueSelect.value === "on";
+        announce("Illustrative fatigue and capacity costs " +
+          (state.fatigueEnabled ? "enabled" : "disabled") +
+          (state.runStarted ? ". Applies from the next step onward." : "."));
       });
     }
 
@@ -3534,6 +4284,12 @@
     affectedPeopleModel: affectedPeopleModel,
     conditionalCompletionStages: conditionalCompletionStages,
     cohortMembershipSummary: cohortMembershipSummary
+  }; // harness hooks only
+  window.__phase3 = {
+    scenarios: PHASE3_SCENARIOS,
+    summariseEncounters: summariseEncounters,
+    summariseOutcomes: summariseOutcomes,
+    getState: function () { return state; }
   }; // harness hooks only
 
   if (document.readyState === "loading") {

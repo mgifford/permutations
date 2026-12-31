@@ -263,6 +263,24 @@ Perfect dependence and independence are shown as the two dependence cases; inter
 is not estimated. The cohort fixture is not a sample, and no population total is inferred from
 marginal need percentages alone.
 
+### 7.1b Phase 3 illustrative effort and outcome counts
+
+| Example | Inputs or fixture | Result | Kind |
+|---|---|---|---|
+| Repeated defect | One defect D-01, 30 encounters, 20 seconds per encounter, recovery succeeds each time | 30 encounters, 1 unique defect, 30 recovery attempts, 600 seconds (10 minutes), independent completion | Constructed illustrative example; 20 seconds is an assumed cost |
+| Unavoidable blocker | 10-step task, blocker at step 8 | 8 encounters counted, 2 unique defects, 20 seconds, blocked; steps 9 and 10 not counted | Constructed illustrative example |
+| Accessible alternative | Barrier at step 3, alternative route used | 6 encounters, 1 unique defect, 15 seconds, independent completion | Constructed illustrative example |
+| Retry | Two encounters at step 4, second attempt succeeds | 7 encounters across 6 task steps, 1 unique defect, 2 recovery attempts, 40 seconds, independent completion | Constructed illustrative example |
+| Equal completion A and B | Both complete the 10-step task independently | A: 0 seconds, 0 recovery attempts; B: 420 seconds, 6 recovery attempts | Constructed illustrative example |
+| Outcome fixture | 9 synthetic examples | 5 independent, 1 assisted, 1 blocked, 1 voluntary abandonment, 1 unknown; 6 task completions; 5 confirmations; 2 privacy consequences | Hand-specified synthetic fixture, not observed |
+
+The 20 seconds per encounter and the other time and effort values are illustrative assumptions, not
+measurements. They are not inferred from a diagnosis. The simulation's fatigue and capacity costs
+can be disabled with the native control; when disabled, no spoons, confidence or minutes are
+deducted and a terminal blocker still ends the scripted journey. Task completion and confirmation
+are separate fields, and privacy consequences are recorded only on the synthetic records where
+stated.
+
 ### 7.2 Shared versus unique elements — a question with no source
 
 **There is no published figure for what proportion of a real service's interaction steps are
