@@ -416,6 +416,20 @@ demand, this number should be replaced and the change recorded here.
 | [Manual Accessibility Testing Guide](https://github.com/mgifford/ACCESSIBILITY.md) | The human testing this project has not yet completed |
 | [Behavioural Accessibility Automation](https://github.com/mgifford/ACCESSIBILITY.md) | Reflow and focus-visible behavioural checks |
 
+### 8.1 Phase 5 journey-validation fixture
+
+| Item | Value | Use and limits |
+|---|---|---|
+| [Record a Goose Sighting](https://github.com/mgifford/record-a-goose-sighting) | MIT licence; pinned commit `7f78923ec5c593bf96dbe1d16519850295bafabd`; journey `JRN-001`, six steps, 19 unique declared defect references | A public controlled fixture for separating technical verification from participant evidence. The snapshot in `docs/research/goose-phase5-snapshot.json` is a subset of that commit; the source repository remains authoritative. |
+| Scenario `SCN-BASELINE-CHROMIUM-001` | Chromium, light, no forced colours, no reduced-motion preference, 1280×800, pointer and keyboard | Reproducible reference conditions. An emulated browser condition is not a real assistive-technology session. |
+| Scenario `SCN-KEYBOARD-GOOSE-001` | Chromium, keyboard-only input | Records the intended input condition; it does not establish that a person can complete the journey. |
+| [W3C Involving Users in Evaluating Web Accessibility](https://www.w3.org/WAI/test-evaluate/involving-users/) | Evaluation guidance, not a conformance requirement | Supports the voluntary, compensated participant protocol. |
+
+The project does not modify the Goose repository. The seven conditions in
+`docs/research/goose-conditions.json` are protocol specifications; most do not yet have isolated
+Goose fixtures. The 2026-12-31 technical checks record browser versions, route-level axe results
+and fixture gaps. They record no participant outcomes and no human validation.
+
 ---
 
 ## 9. Machine-readable and structured standards

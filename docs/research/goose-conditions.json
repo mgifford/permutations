@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "permutations-goose-conditions/1",
+  "sourceFixture": {
+    "repository": "https://github.com/mgifford/record-a-goose-sighting",
+    "commit": "7f78923ec5c593bf96dbe1d16519850295bafabd",
+    "journeyId": "JRN-001"
+  },
+  "task": {
+    "id": "GOOSE-JRN-001",
+    "objective": "Successfully submit a fictional goose sighting and receive a confirmation.",
+    "baselineSteps": 6
+  },
+  "assumptions": {
+    "perStepErrorChance": 0.01,
+    "illustrativeEncounterSeconds": 20,
+    "note": "The 1% per-step chance and 20-second encounter cost are teaching assumptions, not measurements. Controlled fixture conditions below are specifications for future work, not measurements of people."
+  },
+  "conditions": [
+    {
+      "id": "GOOSE-COND-BASELINE",
+      "label": "Baseline, no declared barriers",
+      "routeSteps": 6,
+      "barrierIds": [],
+      "expected": {
+        "barrierEncounters": 0,
+        "uniqueDefects": 0,
+        "repeatedEncounters": 0,
+        "completionWithNoOtherBarrier": true,
+        "blockedByCondition": false,
+        "illustrativeExtraSeconds": 0,
+        "fixedChanceAtLeastOneError": 0.0585
+      },
+      "fixtureStatus": "missing-clean-baseline",
+      "availableFixtureIds": ["JRN-001", "SCN-BASELINE-CHROMIUM-001"],
+      "missingFixtureWork": "JRN-001 is the available baseline journey, but it contains 19 declared defect references. A clean control version with the same task and no declared barriers is not published."
+    },
+    {
+      "id": "GOOSE-COND-ONE-BLOCKER",
+      "label": "One blocker",
+      "routeSteps": 6,
+      "barrierIds": ["geese-tabindex"],
+      "expected": {
+        "barrierEncounters": 1,
+        "uniqueDefects": 1,
+        "repeatedEncounters": 0,
+        "completionWithNoOtherBarrier": false,
+        "blockedAtStep": "JRN-001-S02",
+        "blockedByCondition": true,
+        "illustrativeExtraSeconds": 20,
+        "fixedChanceAtLeastOneError": 0.0585
+      },
+      "fixtureStatus": "partial-existing-barrier",
+      "availableFixtureIds": ["JRN-001-S02", "geese-tabindex"],
+      "missingFixtureWork": "The Continue button at JRN-001-S02 has tabindex=-1, so the blocker exists. It is not isolated: the page also declares geese-empty-title, geese-missing-legend and geese-low-contrast."
+    },
+    {
+      "id": "GOOSE-COND-FIVE-RECOVERABLE",
+      "label": "Five recoverable barriers",
+      "routeSteps": 6,
+      "barrierIds": [
+        "start-focus-style",
+        "start-ambiguous-link",
+        "start-new-tab",
+        "geese-low-contrast",
+        "goose-type-placeholder"
+      ],
+      "expected": {
+        "barrierEncounters": 5,
+        "uniqueDefects": 5,
+        "repeatedEncounters": 0,
+        "completionWithNoOtherBarrier": true,
+        "blockedByCondition": false,
+        "illustrativeExtraSeconds": 100,
+        "fixedChanceAtLeastOneError": 0.0585
+      },
+      "fixtureStatus": "missing-controlled-variant",
+      "availableFixtureIds": ["JRN-001"],
+      "missingFixtureWork": "The five named JRN-001 barriers exist, but no controlled variant offers exactly these five and no other barrier, with a conforming baseline for comparison."
+    },
+    {
+      "id": "GOOSE-COND-ONE-REPEATED-FIVE",
+      "label": "One recoverable barrier repeated five times",
+      "routeSteps": 6,
+      "barrierIds": ["geese-low-contrast"],
+      "expected": {
+        "barrierEncounters": 5,
+        "uniqueDefects": 1,
+        "repeatedEncounters": 5,
+        "completionWithNoOtherBarrier": true,
+        "blockedByCondition": false,
+        "illustrativeExtraSeconds": 100,
+        "fixedChanceAtLeastOneError": 0.0585
+      },
+      "fixtureStatus": "missing-controlled-variant",
+      "availableFixtureIds": ["geese-low-contrast"],
+      "missingFixtureWork": "The barrier exists once. No controlled fixture repeats the same declared barrier five times within the same objective."
+    },
+    {
+      "id": "GOOSE-COND-FIVE-DISTINCT",
+      "label": "Five distinct recoverable barriers",
+      "routeSteps": 6,
+      "barrierIds": [
+        "start-focus-style",
+        "start-ambiguous-link",
+        "start-new-tab",
+        "geese-low-contrast",
+        "goose-type-placeholder"
+      ],
+      "expected": {
+        "barrierEncounters": 5,
+        "uniqueDefects": 5,
+        "repeatedEncounters": 0,
+        "completionWithNoOtherBarrier": true,
+        "blockedByCondition": false,
+        "illustrativeExtraSeconds": 100,
+        "fixedChanceAtLeastOneError": 0.0585
+      },
+      "fixtureStatus": "missing-controlled-variant",
+      "availableFixtureIds": ["JRN-001"],
+      "missingFixtureWork": "The five distinct barriers exist in the wider JRN-001 registry, but there is no equivalent route containing exactly these barriers and no others."
+    },
+    {
+      "id": "GOOSE-COND-ACCESSIBLE-ALTERNATIVE",
+      "label": "Accessible alternative for the same objective",
+      "routeSteps": 6,
+      "barrierIds": ["geese-tabindex"],
+      "expected": {
+        "barrierEncounters": 1,
+        "uniqueDefects": 1,
+        "repeatedEncounters": 0,
+        "completionWithNoOtherBarrier": true,
+        "blockedByCondition": false,
+        "illustrativeExtraSeconds": 20,
+        "fixedChanceAtLeastOneError": 0.0585
+      },
+      "fixtureStatus": "contested-not-reproduced",
+      "availableFixtureIds": ["geese-tabindex", "SCN-KEYBOARD-GOOSE-001"],
+      "missingFixtureWork": "The issue #11 review said Enter on a radio button still submits the form. A Chrome 159 technical check on 2026-12-31 did not reproduce that alternative: pressing Enter or Space on the focused yes radio left the URL at steps/geese-liked/. A complete alternative route is not published."
+    },
+    {
+      "id": "GOOSE-COND-SHORTENED",
+      "label": "Shortened route, no declared barriers",
+      "routeSteps": 3,
+      "barrierIds": [],
+      "expected": {
+        "barrierEncounters": 0,
+        "uniqueDefects": 0,
+        "repeatedEncounters": 0,
+        "completionWithNoOtherBarrier": true,
+        "blockedByCondition": false,
+        "illustrativeExtraSeconds": 0,
+        "fixedChanceAtLeastOneError": 0.0297
+      },
+      "fixtureStatus": "missing-controlled-variant",
+      "availableFixtureIds": ["JRN-001"],
+      "missingFixtureWork": "No shortened three-step route with the same objective and a clean baseline is published. The three steps are a protocol specification, not an existing fixture."
+    }
+  ]
+}

@@ -1,0 +1,539 @@
+{
+  "schemaVersion": "permutations-goose-snapshot/1",
+  "source": {
+    "repository": "https://github.com/mgifford/record-a-goose-sighting",
+    "commit": "7f78923ec5c593bf96dbe1d16519850295bafabd",
+    "licence": "MIT",
+    "capturedAt": "2026-12-31",
+    "dataFiles": [
+      "data/journeys/journeys.json",
+      "data/scenarios/scenarios.json",
+      "data/known-defects.json"
+    ]
+  },
+  "journey": {
+    "id": "JRN-001",
+    "slug": "report-a-goose-sighting",
+    "title": "Report a goose sighting",
+    "status": "active",
+    "objective": "Successfully submit a fictional goose sighting and receive a confirmation.",
+    "entryPoint": "steps/start/",
+    "pageClassification": "mixed-environment",
+    "technologies": [
+      "nunjucks",
+      "html",
+      "govuk-frontend",
+      "sessionstorage"
+    ],
+    "prerequisites": [
+      "JavaScript is optional for data entry; the confirmation page still displays without it.",
+      "Use fictional information only."
+    ],
+    "taskInstructions": [
+      "Start at the exercise start page and continue through all six pages.",
+      "Answer each question using fictional information and submit the check-your-answers page.",
+      "Note every point where you cannot continue, cannot understand the state, or must use a workaround."
+    ],
+    "requiredInformation": [
+      "A preference for geese (yes or no).",
+      "A goose species, for example Canada goose.",
+      "A fictional observation date."
+    ],
+    "steps": [
+      {
+        "id": "JRN-001-S01",
+        "instruction": "Start the reporting service from the exercise start page.",
+        "expectedState": "The first question is available and the purpose of the service is clear.",
+        "route": "steps/start/",
+        "defectRefs": [
+          "start-two-h1",
+          "start-focus-style",
+          "start-ambiguous-link",
+          "start-new-tab",
+          "start-dom-visual-order",
+          "start-image-filename-alt"
+        ],
+        "controlRefs": []
+      },
+      {
+        "id": "JRN-001-S02",
+        "instruction": "Answer whether you like geese.",
+        "expectedState": "The question group is identifiable and the Continue control is reachable by keyboard.",
+        "route": "steps/geese-liked/",
+        "defectRefs": [
+          "geese-empty-title",
+          "geese-missing-legend",
+          "geese-tabindex",
+          "geese-low-contrast"
+        ],
+        "controlRefs": []
+      },
+      {
+        "id": "JRN-001-S03",
+        "instruction": "Identify the goose species.",
+        "expectedState": "The expected input format is available without relying on visual-only cues.",
+        "route": "steps/goose-type/",
+        "defectRefs": [
+          "goose-type-boop-title",
+          "goose-type-ghost-goose",
+          "goose-type-placeholder"
+        ],
+        "controlRefs": []
+      },
+      {
+        "id": "JRN-001-S04",
+        "instruction": "Enter the date you saw the goose.",
+        "expectedState": "The date fields are labelled and the entered values are retained.",
+        "route": "steps/date-saw-goose/",
+        "defectRefs": [],
+        "controlRefs": []
+      },
+      {
+        "id": "JRN-001-S05",
+        "instruction": "Review the answers and use a Change link if correction is needed.",
+        "expectedState": "Every answer is associated with a Change control whose accessible name identifies the answer it changes.",
+        "route": "steps/check-your-answers/",
+        "defectRefs": [
+          "check-hidden-change-text",
+          "check-heading-order"
+        ],
+        "controlRefs": []
+      },
+      {
+        "id": "JRN-001-S06",
+        "instruction": "Submit the sighting and read the confirmation.",
+        "expectedState": "The confirmation is announced and any animation can be paused or stopped.",
+        "route": "steps/end/",
+        "defectRefs": [
+          "end-uppercase-heading",
+          "end-justified-text",
+          "end-gif-alt",
+          "end-animation-control"
+        ],
+        "controlRefs": []
+      }
+    ],
+    "successConditions": [
+      "A confirmation page is presented.",
+      "The journey can be completed without a pointing device, or the exact blocking step is recorded.",
+      "Previously entered values remain available when returning to a step where the implementation intends to retain them."
+    ],
+    "scenarioRefs": [
+      "SCN-BASELINE-CHROMIUM-001",
+      "SCN-KEYBOARD-GOOSE-001",
+      "SCN-DARK-001",
+      "SCN-NARROW-001"
+    ],
+    "resetStrategy": "Clear site data for this origin, or open a new private browsing window. The exercise stores answers in sessionStorage under the goose-session key.",
+    "safety": [
+      "The exercise contains intentional barriers. Do not treat a completed submission as evidence that the experience is accessible."
+    ],
+    "hints": [
+      "Try the journey twice: once with Fast Pass and once with only a keyboard.",
+      "Record the step where focus or context changes unexpectedly."
+    ],
+    "reviewStatus": "pending"
+  },
+  "scenarios": [
+    {
+      "id": "SCN-BASELINE-CHROMIUM-001",
+      "title": "Weekly baseline in Chromium at a desktop viewport",
+      "purpose": "Stable longitudinal baseline for the core journeys and accessible visualisation infrastructure.",
+      "baseline": true,
+      "rotation": false,
+      "journeyRefs": [
+        "JRN-001",
+        "JRN-002",
+        "JRN-003",
+        "JRN-004",
+        "JRN-005",
+        "JRN-006"
+      ],
+      "targets": [
+        "steps/start/",
+        "kestrel/index.html?path=alpha",
+        "hedgehog/",
+        "explore/statistics/",
+        "search/",
+        "settings/"
+      ],
+      "conditions": {
+        "browser": "chromium",
+        "colorScheme": "light",
+        "forcedColors": "none",
+        "reducedMotion": "no-preference",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "orientation": "landscape",
+        "javascript": true,
+        "input": "pointer-and-keyboard"
+      },
+      "expectedDefectRefs": [],
+      "expectedControlRefs": [
+        "visualisation-accessible-baseline"
+      ],
+      "reviewStatus": "pending",
+      "note": "Reference expectations are resolved from the defect and control registries. The baseline does not claim that a clean scan proves conformance."
+    },
+    {
+      "id": "SCN-KEYBOARD-GOOSE-001",
+      "title": "Keyboard-only completion of the goose reporting journey",
+      "purpose": "Record where the reporting journey cannot be completed or understood without a pointing device.",
+      "baseline": false,
+      "rotation": false,
+      "journeyRefs": [
+        "JRN-001"
+      ],
+      "targets": [],
+      "conditions": {
+        "browser": "chromium",
+        "colorScheme": "light",
+        "forcedColors": "none",
+        "reducedMotion": "no-preference",
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "orientation": "landscape",
+        "javascript": true,
+        "input": "keyboard-only"
+      },
+      "expectedDefectRefs": [
+        "geese-tabindex",
+        "goose-type-ghost-goose",
+        "start-focus-style",
+        "start-dom-visual-order"
+      ],
+      "expectedControlRefs": [],
+      "reviewStatus": "pending",
+      "note": "Functional completion and accessibility observations are reported separately."
+    }
+  ],
+  "referencedDefects": [
+    {
+      "id": "start-two-h1",
+      "title": "Two first-level headings",
+      "classification": "best-practice",
+      "category": "structure",
+      "url": "steps/start/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "start-focus-style",
+      "title": "Related links lose their focus indicator",
+      "classification": "wcag-failure",
+      "category": "focus-visible",
+      "url": "steps/start/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "start-ambiguous-link",
+      "title": "Ambiguous 'More' link text",
+      "classification": "best-practice",
+      "category": "content",
+      "url": "steps/start/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "start-new-tab",
+      "title": "External link opens a new tab without warning",
+      "classification": "best-practice",
+      "category": "navigation",
+      "url": "steps/start/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "start-dom-visual-order",
+      "title": "Related links appear in a different order to the DOM",
+      "classification": "usability-concern",
+      "category": "focus-order",
+      "url": "steps/start/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "start-image-filename-alt",
+      "title": "Image alternative is a file name",
+      "classification": "wcag-failure",
+      "category": "images",
+      "url": "steps/start/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "geese-empty-title",
+      "title": "Missing page title",
+      "classification": "wcag-failure",
+      "category": "page-title",
+      "url": "steps/geese-liked/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "geese-missing-legend",
+      "title": "Radio group has no legend",
+      "classification": "wcag-failure",
+      "category": "forms",
+      "url": "steps/geese-liked/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "geese-tabindex",
+      "title": "Continue button removed from sequential focus",
+      "classification": "disputed",
+      "category": "keyboard",
+      "url": "steps/geese-liked/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "geese-low-contrast",
+      "title": "Low-contrast hint text",
+      "classification": "wcag-failure",
+      "category": "colour",
+      "url": "steps/geese-liked/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "goose-type-boop-title",
+      "title": "Page title is 'Boop - Record a goose sighting'",
+      "classification": "wcag-failure",
+      "category": "page-title",
+      "url": "steps/goose-type/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "goose-type-ghost-goose",
+      "title": "Visually hidden, keyboard-focusable 'Ghost goose'",
+      "classification": "wcag-failure",
+      "category": "focus-visible",
+      "url": "steps/goose-type/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "goose-type-placeholder",
+      "title": "Formatting hint only available as placeholder text",
+      "classification": "best-practice",
+      "category": "forms",
+      "url": "steps/goose-type/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "check-hidden-change-text",
+      "title": "Change links use incorrect visually hidden text",
+      "classification": "candidate-wcag-failure",
+      "category": "content",
+      "url": "steps/check-your-answers/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "check-heading-order",
+      "title": "Heading level jumps from h1 to h3",
+      "classification": "disputed",
+      "category": "structure",
+      "url": "steps/check-your-answers/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "end-uppercase-heading",
+      "title": "All-caps confirmation heading",
+      "classification": "best-practice",
+      "category": "content",
+      "url": "steps/end/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "end-justified-text",
+      "title": "Justified paragraph",
+      "classification": "best-practice",
+      "category": "typography",
+      "url": "steps/end/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "end-gif-alt",
+      "title": "Animated GIF has no alternative text",
+      "classification": "wcag-failure",
+      "category": "images",
+      "url": "steps/end/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    },
+    {
+      "id": "end-animation-control",
+      "title": "Animation cannot be paused or stopped",
+      "classification": "wcag-failure",
+      "category": "motion",
+      "url": "steps/end/",
+      "reviewStatus": {
+        "lifecycle": "reproduced-automatically",
+        "dimensions": {
+          "automatedReproduction": "verified",
+          "manualReproduction": "not-run",
+          "assistiveTechnology": "not-run",
+          "independentReview": "not-run"
+        },
+        "note": "Automated reproduction asserts the DOM or rendered condition. That is not an assistive-technology observation and it does not independently confirm the WCAG claim."
+      }
+    }
+  ]
+}
