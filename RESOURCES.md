@@ -138,6 +138,23 @@ rarely. The weights and combinations are invented teaching choices. They are not
 estimates and do not claim how common any combination, diagnosis or support need is in the
 population.
 
+### 3.5 Plain-language, numeracy and cognitive-accessibility guidance
+
+These references inform editorial review. They do not create a conformance claim.
+
+| Reference | Status | Use here |
+|---|---|---|
+| [W3C, *Making Content Usable for People with Cognitive and Learning Disabilities*](https://www.w3.org/TR/coga-usable/) | W3C guidance, supplemental to WCAG | Plain-language, cognitive-load and comprehension design considerations. Not a numbered success criterion in the project’s WCAG 2.2 AA target. |
+| [W3C, Understanding SC 3.1.5 Reading Level](https://www.w3.org/WAI/WCAG22/Understanding/reading-level.html) | Understanding document is informative; SC 3.1.5 itself is Level AAA in WCAG 2.2 | Explains that supplemental content can help when text is complex. The project targets Level AA and makes no AAA claim. Readability formulas are diagnostic, not proof of understanding. |
+| [W3C WAI, *Involving Users in Evaluating Web Accessibility*](https://www.w3.org/WAI/test-evaluate/involving-users/) | Evaluation guidance, not a conformance requirement | Supports the voluntary, compensated participant-review protocol in `docs/research/comprehension-testing.md` and issue #12. |
+| [Canada.ca Content Style Guide](https://design.canada.ca/style-guide/) | Government of Canada style guidance | Plain-language, structure and terminology reference. Not a normative requirement for this repository. |
+| [GOV.UK, Writing for GOV.UK](https://www.gov.uk/guidance/content-design/writing-for-gov-uk) | UK government content guidance | Plain-language, active-voice and structure reference. Not a normative requirement for this repository. |
+| [AGENTS.md §5](AGENTS.md#5-plain-language-numeracy-and-comprehension) and `.verify/readability.mjs` | Project-specific editorial preferences and diagnostics | Approximate quantities before precise ones, explicit denominators, short explanations, hard length limits and advisory review prompts. |
+
+These sources are guidance for the writing. They do not establish that readers understand the
+material. The project has not completed participant comprehension testing or expert accessibility
+evaluation; see `ACCESSIBILITY.md` §17 and issue #17.
+
 ---
 
 ## 4. Automated coverage — different questions, different denominators

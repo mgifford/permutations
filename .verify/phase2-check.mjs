@@ -217,24 +217,24 @@ if (h) {
   if (condInitial && condRate1 && condRate2) {
     condInitial.value = "0";
     condInitial.dispatchEvent(new window.Event("input"));
-    ok(/undefined/.test(conditionalBody.textContent),
-       "zero entrants show an undefined success rate, not 0 %");
-    ok(/undefined because there are no entrants/i.test(conditionalSummary.textContent),
-       "zero entrants make overall completion undefined");
+    ok(/Not calculable/.test(conditionalBody.textContent),
+       "zero entrants show that a rate cannot be calculated, not 0 %");
+    ok(/No completion rate can be calculated because nobody entered stage 1/i.test(conditionalSummary.textContent),
+       "zero entrants make overall completion not calculable");
     condInitial.value = "1000";
     condRate1.value = "0";
     condRate2.value = "80";
     condRate1.dispatchEvent(new window.Event("input"));
     const rows = conditionalBody.querySelectorAll("tr");
-    ok(rows.length === 2 && /undefined/.test(rows[1].textContent),
-       "a stage reached by zero people shows an undefined rate");
+    ok(rows.length === 2 && /Not calculable/.test(rows[1].textContent),
+       "a stage reached by zero people shows that a rate cannot be calculated");
     ok(/0\.0/.test(conditionalSummary.textContent),
        "1000 entrants and no successes give 0.0 % overall");
     condInitial.value = "-1";
     condInitial.dispatchEvent(new window.Event("input"));
     ok(condInitial.getAttribute("aria-invalid") === "true",
        "invalid entrants are marked aria-invalid");
-    ok(/Enter a whole number/.test(doc.getElementById("conditionalError").textContent),
+    ok(/whole number/.test(doc.getElementById("conditionalError").textContent),
        "invalid input gives a plain-language error");
     const reset = doc.getElementById("condReset");
     if (reset) reset.click();

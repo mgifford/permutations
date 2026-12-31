@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Permutations &amp; Digital Accessibility — two ideas that turn out to be one</title>
+<title>How accessibility problems add up | Permutations &amp; Digital Accessibility</title>
 <style>
   :root {
     --ink:#16181d; --muted:#5a6170; --line:#d8dce4; --bg:#f7f8fa; --card:#fff;
@@ -29,7 +29,8 @@
     color:#9fb4d6; margin:0 0 .5rem; font-weight:700;
   }
   h1 { font-size:clamp(1.5rem, 3.4vw, 2.3rem); line-height:1.2; margin:0 0 .6rem; }
-  .sub { color:#c7d2e2; max-width:62ch; margin:0; }
+  .sub { color:#c7d2e2; max-width:62ch; margin:0 0 .7rem; }
+  .masthead .sub { font-size:clamp(1.05rem, 2vw, 1.35rem); line-height:1.35; }
 
   main { padding:1.6rem 0 4rem; }
 
@@ -89,6 +90,7 @@
   .btn {
     font:inherit; font-weight:650; background:var(--brand); color:#fff;
     border:0; border-radius:9px; padding:.7rem 1.15rem; cursor:pointer;
+    display:inline-block; text-decoration:none;
   }
   .btn:hover { background:#16407e; }
   .btn.ghost { background:#fff; color:var(--brand); border:1px solid var(--line); }
@@ -232,9 +234,11 @@
     .cell-r { border-left:0; background:#fff; }
     .bar-row { grid-template-columns:6.5rem 1fr 4rem; }
   }
+  .print-only { display:none; }
   @media print {
     body { background:#fff; }
     .btn, .pager, .reveal > summary { display:none !important; }
+    .print-only { display:block; }
     .beatrow[hidden] { display:grid !important; }
     .panel { break-inside:avoid; box-shadow:none; }
   }
@@ -403,6 +407,8 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<p class="print-only">Print view. Interactive controls are omitted. The six short lessons, exact
+arithmetic, example explanation and sources are shown in full.</p>
 <noscript>
   <style>
     .beatrow[hidden] { display: grid !important; }
@@ -411,8 +417,9 @@
     #runEx { display: none !important; }
   </style>
   <p class="callout">
-    <strong>JavaScript is off.</strong> All six teaching beats and the explanatory text below are
-    shown. The slide deck and the interactive running example need JavaScript.
+    <strong>JavaScript is off.</strong> All six short lessons and the explanatory text below are
+    shown. The slide deck and the interactive example need JavaScript. The interactive example
+    is hidden, and its eight cited steps and explanation remain below.
   </p>
 </noscript>
 
@@ -423,11 +430,11 @@
      render as the scrollable page below. Nothing exists only here.
      ================================================================ -->
 <div class="deck-stage" id="deckStage" role="dialog" aria-modal="true"
-     aria-label="The six-beat introduction" hidden>
+     aria-label="The six short lessons" hidden>
   <div class="deck-bar">
     <span class="deck-brand">Permutations <span aria-hidden="true">|</span> Digital Accessibility</span>
     <span class="deck-dots" id="deckDots" aria-hidden="true"></span>
-    <span class="deck-count" id="deckCount">Beat 1 of 6</span>
+    <span class="deck-count" id="deckCount">Lesson 1 of 6</span>
   </div>
 
   <!-- tabindex="0" is deliberate: the slide surface scrolls, so a keyboard-only
@@ -438,9 +445,9 @@
   <div class="deck-body" id="deckBody" tabindex="0" role="region"
        aria-label="Slide content">
     <section class="panel" aria-labelledby="h-deck">
-      <h2 id="h-deck" class="sr-only">The six beats, one per screen</h2>
+      <h2 id="h-deck" class="sr-only">Six short lessons, one per screen</h2>
       <p class="beat" id="deckKicker" style="margin-bottom:1rem">
-        The two ideas, taught side by side. One beat per screen.
+        Six short lessons. One idea per screen.
       </p>
 
       <!-- The grid is MOVED here from the page when the deck opens, and moved
@@ -452,29 +459,34 @@
 
   <div class="deck-foot">
     <p class="deck-hint" id="deckHint">
-      <strong>Click anywhere, or press →</strong> for the next beat.
+      <strong>Use Next lesson, or press the Right Arrow key</strong>, to continue.
     </p>
     <div class="btn-row" style="margin:0">
-      <button type="button" class="btn ghost" id="deckBack" disabled>Back</button>
-      <button type="button" class="btn" id="deckNext">Next beat →</button>
-      <button type="button" class="btn ghost" id="deckSkip">Skip to the full page</button>
-      <button type="button" class="btn ghost" id="deckExit">Skip the intro</button>
+      <button type="button" class="btn ghost" id="deckBack" disabled>Previous lesson</button>
+      <button type="button" class="btn" id="deckNext">Next lesson</button>
+      <button type="button" class="btn ghost" id="deckSkip">Show the full page</button>
+      <button type="button" class="btn ghost" id="deckExit">Close the lessons</button>
     </div>
   </div>
 </div>
 
 <header class="masthead" id="masthead">
   <div class="wrap">
-    <p class="kicker">Accessibility <span aria-hidden="true">·</span> explained from first principles</p>
-    <h1>Permutations <span aria-hidden="true">|</span> Digital Accessibility</h1>
-    <p class="sub">
-      Two ideas, taught side by side. Read one, then the other. They turn out to be the same idea —
-      and when you see that, the rest of this site is just arithmetic. Know them already? Skip to
-      the examples.
-    </p>
+    <p class="kicker">Accessibility, explained step by step</p>
+    <h1>How accessibility problems add up</h1>
+    <h2 class="sub">Can everyone finish what they started?</h2>
+    <div id="openingExample">
+      <p>Imagine applying for a government benefit. You create an account, answer questions about
+      your income and upload your documents.</p>
+      <p>Then you reach a button you cannot use.</p>
+      <p>You’ve done almost everything. You still can’t submit your application.</p>
+      <p><strong>A single accessibility problem can stop someone from finishing.</strong> Others may
+      finish only with extra time, effort or help.</p>
+    </div>
     <div class="btn-row" style="margin-top:.9rem">
-      <button type="button" class="btn" id="startDeck">Start the six-beat intro</button>
-      <a class="btn ghost" href="#h-running" id="skipIntro">Skip the intro</a>
+      <a class="btn" href="#h-running" id="skipIntro">Explore an example</a>
+      <a class="btn ghost" href="#h-grid">Explore the maths</a>
+      <button type="button" class="btn ghost" id="startDeck">Six short lessons as slides</button>
     </div>
   </div>
 </header>
@@ -483,58 +495,56 @@
 
   <!-- ============================================================ -->
   <section class="panel" aria-labelledby="h-start">
-    <h2 id="h-start">What this page is for</h2>
+    <h2 id="h-start">What can an accessibility score tell us?</h2>
     <p>
-      An automated score of <strong>99&nbsp;%</strong> is not 99&nbsp;% of people. It covers what a
-      tool can test on one page, not manual testing or the whole journey.
+      An automated tool might give every page a score of 99%. It checks only some things. It can’t
+      tell you whether you can submit your application.
     </p>
     <p class="muted">
-      Thirty independent required interactions at 99&nbsp;% each give <strong>73.97&nbsp;%</strong>
-      all clear and <strong>26.03&nbsp;%</strong> with at least one error. That is not a WCAG
-      score or a share of people blocked. <strong>Left:</strong> how independent steps combine.
-      <strong>Right:</strong> who accessibility is for.
+      Each step is another place where something could go wrong. Let’s see how problems can add up.
     </p>
     <div class="btn-row">
-      <button type="button" class="btn" id="revealBtn">Reveal the next beat</button>
-      <button type="button" class="btn ghost" id="revealAllBtn">Reveal everything</button>
+      <button type="button" class="btn" id="revealBtn">Show the next lesson</button>
+      <button type="button" class="btn ghost" id="revealAllBtn">Show all six lessons</button>
     </div>
     <p class="muted" style="font-size:.9rem;margin-top:.5rem" id="revealStatus" role="status">
-      Beat 0 of 6 revealed. Nothing is hidden from you — the same content follows in order.
+      0 of 6 lessons shown. You can show them one at a time or show all six.
     </p>
   </section>
 
   <!-- ============================================================ -->
   <section class="panel" aria-labelledby="h-grid">
-    <h2 id="h-grid">The two ideas, beat by beat</h2>
+    <h2 id="h-grid">Six short lessons</h2>
     <p class="muted">
-      Each row is one idea, seen from both sides. Read across a row, not down a column — the
-      right-hand cell is the left-hand cell wearing different clothes.
+      Each lesson pairs a familiar idea with an accessibility example. Read the maths, the
+      accessibility example, or both.
     </p>
 
     <div class="btn-row">
-      <button type="button" class="btn" id="startDeckInline">Show these as full-screen slides</button>
+      <button type="button" class="btn" id="startDeckInline">Show the six lessons as slides</button>
     </div>
 
     <div class="thegrid" id="thegridPage">
-      <div class="head-l" id="grid-head-l">Permutations — the mathematics</div>
-      <div class="head-r" id="grid-head-r">Digital accessibility — the domain</div>
+      <div class="head-l" id="grid-head-l">The maths idea</div>
+      <div class="head-r" id="grid-head-r">Accessibility in practice</div>
 
       <!-- Placeholder: makes the two-column shape visible before anything is
            revealed. Without it the grid renders as two headers over empty
            space, which reads as a broken layout rather than a waiting one. -->
       <div class="beatrow placeholder" id="gridPlaceholder">
         <div class="cell-l">
-          <p class="muted">The mathematics column. Six ideas, revealed one at a time.</p>
+          <p class="muted">Six short lessons appear here. Each pairs a maths idea with its
+          accessibility meaning.</p>
         </div>
         <div class="cell-r">
-          <p class="muted">The accessibility column. Each row pairs with the one beside it.</p>
+          <p class="muted">Start with the first lesson, or show all six.</p>
         </div>
       </div>
 
       <!-- BEAT 1 -->
       <div class="beatrow" hidden data-beat="1">
         <div class="cell-l">
-          <p class="beat">Beat 1 — how things combine</p>
+          <p class="beat">Lesson 1: counting choices</p>
           <h3>Each new choice multiplies the possibilities</h3>
           <p>Flip two coins. Each can be heads or tails. How many outcomes are possible?</p>
           <p class="formula">2 coins × 2 outcomes = 4 outcomes</p>
@@ -593,7 +603,7 @@
           here: an error at step 1 is not the same journey as an error at step 30.</p>
         </div>
         <div class="cell-r">
-          <p class="beat">Beat 1 — who this is for</p>
+          <p class="beat">Lesson 1: access needs</p>
           <h3>Accessibility is about people, not checkboxes</h3>
           <p>Digital accessibility means a service works for everyone who needs it. That includes
           people with disabilities.</p>
@@ -640,27 +650,28 @@
             </li>
           </ul>
 
-          <p>About <strong>1 in 4 US adults</strong> has a disability. The US Census counts
-          <strong>45.8 million people</strong> of all ages (ACS 2024).</p>
-          <p>They are your users whether or not your analytics show them. A screen reader user. A
-          keyboard-only user. Someone with a migraine today. Someone holding a baby.</p>
+          <p>About <strong>1 in 4 US adults</strong> reports a disability (CDC, 28.7%). The US
+          Census uses a narrower definition and counts <strong>13.6%</strong> of all ages:
+          45.8 million people.</p>
+          <p>Access needs are common whether or not analytics show them: a screen reader user, a
+          keyboard-only user, someone with a migraine today, someone holding a baby.</p>
         </div>
       </div>
 
       <!-- BEAT 2 -->
       <div class="beatrow" hidden data-beat="2">
         <div class="cell-l">
-          <p class="beat">Beat 2 — when one thing doesn't affect the next</p>
+          <p class="beat">Lesson 2: independent events</p>
           <h3>Independent events multiply</h3>
           <p>Flip a coin twice. The first flip landing heads tells you nothing about the second.
           The flips are <strong>independent</strong>.</p>
           <p>When events are independent, the chance of <em>both</em> happening is the
           <strong>product</strong> of their chances:</p>
           <p class="formula">both heads = ½ × ½ = ¼ = 25 %</p>
-          <p>This is the rule the whole page rests on. Remember it.</p>
+          <p>This rule only applies when events are independent.</p>
         </div>
         <div class="cell-r">
-          <p class="beat">Beat 2 — four things that must all work</p>
+          <p class="beat">Lesson 2: four principles</p>
           <h3>Accessibility has four parts, and you need all four</h3>
           <p>WCAG — the international accessibility standard — groups its rules into four
           principles:</p>
@@ -671,50 +682,48 @@
             <li><b>Robust</b><span>Does it work with my technology?</span></li>
           </ul>
           <p>POUR names four <strong>logical requirements</strong>, not four scores to average.
-          A site that is perceivable but not operable fails. You need <strong>all four</strong> —
-          the same "and" as two coin flips.</p>
+          A site must meet all four. They combine as requirements, not as four independent
+          chances to fail.</p>
         </div>
       </div>
 
       <!-- BEAT 3 -->
       <div class="beatrow" hidden data-beat="3">
         <div class="cell-l">
-          <p class="beat">Beat 3 — the multiplication bites</p>
-          <h3>99 % each, many times, is not 99 % overall</h3>
-          <p>A 30-step form where each step works 99&nbsp;% of the time:</p>
-          <p class="formula">0.99 × 0.99 × ... 30 times = 0.7397</p>
-          <p>All 30 steps work <strong>73.97&nbsp;%</strong> of the time. So
-          <strong>26.03&nbsp;%</strong> of such journeys meet at least one error. Each step looked
-          nearly perfect. The journey's chance of meeting an error did not.</p>
+          <p class="beat">Lesson 3: repeating a risk</p>
+          <h3>What happens when there are 30 steps?</h3>
+          <p>Imagine a form with 30 steps. Suppose each step has a 1 in 100 chance of containing an
+          error. An error at one step doesn’t change the chances at any other step.</p>
+          <p>In this example, there’s about a <strong>1 in 4 chance</strong> of finding at least one
+          error somewhere in the form. That is about <strong>26%</strong>.</p>
+          <p>We chose those odds for the example. They don’t come from the automated score.</p>
+          <p>Some people can work around an error. Others need help or can’t finish. The calculation
+          can’t tell us which will happen.</p>
         </div>
         <div class="cell-r">
-          <p class="beat">Beat 3 — a benefit form is a chain</p>
-          <h3>You cannot skip a step and still finish</h3>
+          <p class="beat">Lesson 3: required steps</p>
+          <h3>A required step can stop the journey</h3>
           <p>Applying for a benefit is a sequence: check eligibility, prove who you are, enter your
           finances, upload documents, sign, confirm.</p>
-          <p>If any required step has no usable path for you, that route cannot be completed. There
-          is no partial credit.</p>
-          <p>So the number of steps is not a detail. <strong>Every required step is one more place
-          where an error can occur.</strong></p>
+          <p>If a required step has no usable path for you, that route stops. Another route or help
+          may exist.</p>
+          <p><strong>Every required step is one more place where an error can occur.</strong></p>
         </div>
       </div>
 
       <!-- BEAT 4 -->
       <div class="beatrow" hidden data-beat="4">
         <div class="cell-l">
-          <p class="beat">Beat 4 — combining more than two</p>
+          <p class="beat">Lesson 4: more steps</p>
           <h3>The same rule, all the way up</h3>
-          <p>The rule does not change as things get bigger. Multiply the chances of any number
-          of independent steps together.</p>
-          <p>Notice <em>independent</em> — each step its own coin. Thirty steps, thirty coins.
-          Whether a real form works that way is a later question.</p>
-          <p>Going from 99&nbsp;% per step to 99.9&nbsp;% lifts the chance that all 30 steps
-          work from <strong>74&nbsp;%</strong> to <strong>97&nbsp;%</strong>.</p>
+          <p>With the same independence assumption, raising each step’s chance of working from
+          99% to 99.9% raises the chance that all 30 work from about <strong>74%</strong> to about
+          <strong>97%</strong>.</p>
           <p>Fixing a step lowers the chance of meeting an error. It does not by itself give a
           blocked person a path.</p>
         </div>
         <div class="cell-r">
-          <p class="beat">Beat 4 — disability is not one fixed thing</p>
+          <p class="beat">Lesson 4: disability changes</p>
           <h3>It is permanent, temporary, or situational</h3>
           <p>The same barrier is met in three ways:</p>
           <ul class="tight">
@@ -722,187 +731,177 @@
             <li><strong>Temporary</strong> — someone recovering from eye surgery.</li>
             <li><strong>Situational</strong> — anyone squinting at a screen in bright sun.</li>
           </ul>
-          <p>The last one includes <em>you</em>. And because disability rises sharply with age —
-          <strong>46&nbsp;%</strong> of people over 75 — most of us will meet it personally.</p>
+          <p>The last one can affect anyone. Disability is more common at older ages:
+          <strong>46%</strong> of people aged 75 or older report one (Census ACS, via Pew).</p>
         </div>
       </div>
 
       <!-- BEAT 5 -->
       <div class="beatrow" hidden data-beat="5">
         <div class="cell-l">
-          <p class="beat">Beat 5 — not every failure is a wall</p>
+          <p class="beat">Lesson 5: three kinds of harm</p>
           <h3>Three kinds of harm</h3>
           <ul class="tight">
-            <li><strong>Total blocker</strong> — no way past. A drag-only upload with no keyboard
-            alternative. The journey just ends.</li>
-            <li><strong>Partial blocker</strong> — a way past exists, but not for everyone.
-            A date-picker that needs a mouse.</li>
-            <li><strong>Degrader</strong> — slows people down, stops nobody. Low contrast is the
-            classic example.</li>
+            <li><strong>Stops the journey</strong> — no usable path for this person. A drag-only
+            upload with no keyboard alternative ends the route.</li>
+            <li><strong>Some people need another route</strong> — a way past exists, but not for
+            everyone. A mouse-only date-picker may block someone without a mouse.</li>
+            <li><strong>Makes the task harder</strong> — low contrast adds effort but may not stop
+            the task.</li>
           </ul>
-          <p>Only the first kind shows up as "the user failed". The other two cost you people
-          quietly, and no report counts them.</p>
+          <p>A pass/fail report may record only the first as a failure. It may miss delay, effort
+          and exclusion.</p>
         </div>
         <div class="cell-r">
-          <p class="beat">Beat 5 — why a green tick fools people</p>
+          <p class="beat">Lesson 5: what tools can check</p>
           <h3>Automated tools only check part of the job</h3>
           <p>Tools like Lighthouse, axe and WAVE are useful. But they count different things:
           success criteria, rules, or detected defects. Reported coverage varies widely with what
           is counted.</p>
           <p>A perfect score means <em>"nothing this tool knows how to check is broken."</em></p>
-          <p>It does not mean the task works, or that an error stops nobody. Some barriers, such as
-          a drag-only upload with no alternative, are outside what the tool tests.</p>
+          <p>It does not mean the task works, or that an error will not stop someone. Some barriers,
+          such as a drag-only upload with no alternative, are outside what the tool tests.</p>
         </div>
       </div>
 
       <!-- BEAT 6 -->
       <div class="beatrow" hidden data-beat="6">
         <div class="cell-l">
-          <p class="beat">Beat 6 — the two ideas are one idea</p>
-          <h3>Same arithmetic, different words</h3>
-          <p>Permutations multiply because independent things must <em>all</em> work.</p>
-          <p>A journey multiplies because every step must work, <em>and</em> all four accessibility
-          principles must hold.</p>
-          <p>Both are the same "and". Both multiply. <strong>Neither averages.</strong></p>
+          <p class="beat">Lesson 6: requirements and chances</p>
+          <h3>Requirements combine. Chances multiply.</h3>
+          <p>Required steps multiply when they are independent: every step must work.</p>
+          <p>Accessibility principles are requirements that must all hold. They are not measured
+          chances to multiply.</p>
+          <p>Only the step arithmetic uses probabilities.</p>
         </div>
         <div class="cell-r">
-          <p class="beat">Beat 6 — so what?</p>
+          <p class="beat">Lesson 6: what the result means</p>
           <h3>A 99 % score is not a completion rate</h3>
-          <p>Put the two columns together. Thirty independent steps at 99&nbsp;% each give a
-          <strong>26.03&nbsp;%</strong> chance of meeting at least one error.</p>
-          <p class="formula">0.99³⁰ = 0.7397 → <span class="hl">73.97 %</span> all free of error</p>
+          <p>Put the two parts together. Thirty independent steps at 99% each give a
+          <strong>26.03%</strong> chance of meeting at least one error.</p>
+          <p>That leaves about 74% of these journeys with no error; the exact figure is
+          <strong>73.97%</strong>.</p>
           <p>That is arithmetic about errors, not a score for people. It cannot tell you who is
           blocked, or whether a person who meets an error recovers.</p>
-          <p>Ready for the proof? The next page runs all 30 steps.</p>
+          <p>Want to test the inputs? The next page has an illustrative 30-step simulation and the
+          fixed arithmetic.</p>
         </div>
       </div>
     </div>
 
-    <div class="callout" style="margin-top:1.2rem">
-      <p><strong>That is the whole argument.</strong> The beats state it. The running example below
-      lets you watch it happen, one click at a time.</p>
-    </div>
+    <details class="notes" id="show-maths" style="margin-top:1.2rem" data-technical="true">
+      <summary>Show the exact arithmetic for 30 independent steps at 99% each</summary>
+      <p>Each step has a 99% chance of being error-free. Assuming independent steps,
+      <span class="mono">0.99³⁰ ≈ 0.7397</span>, or <strong>73.97%</strong> of such journeys are
+      free of errors. The remaining <strong>26.03%</strong> is the chance of meeting at least one
+      error.</p>
+      <p class="formula">0.99 × 0.99 × ... 30 times = 0.7397</p>
+      <p class="formula">1 − 0.99³⁰ = 0.2603 = 26.03%</p>
+      <p>The 1 in 100 chance is a teaching assumption. It is not a tool score, a measured error
+      rate, or a share of people blocked. Independence is an assumption; other dependence can
+      change the result.</p>
+    </details>
+
+    <p class="muted" style="margin-top:.8rem">Next: try the eight-step example below.</p>
   </section>
 
   <!-- ============================================================ -->
   <section class="panel" aria-labelledby="h-running">
-    <h2 id="h-running">Feel it: a running example at 1&nbsp;%</h2>
+    <h2 id="h-running">Try an eight-step example</h2>
     <p>
-      Reading "0.99³⁰" is abstract. Clicking through it is not. Below is a short journey — a
-      benefit application, the same shape as the full 30-step task — where <strong>every step has a
-      1&nbsp;% chance of containing an error</strong>. That is a teaching assumption: 99&nbsp;% of
-      required parts would be free of error.
+      This made-up benefit application has eight required steps. Each step has a
+      <strong>1% chance of containing an error</strong>. That is a teaching assumption, not a
+      measured error rate or a tool score.
     </p>
     <p>
-      <strong>Press "Attempt step 1" and keep going.</strong> At 1&nbsp;%, most attempts pass.
-      Occasionally one does not — and what happens next depends on what <em>kind</em> of defect
-      it was, which is the second half of the argument. Watch the running total, and notice that it
-      never comes back down.
+      Use <strong>Attempt step 1</strong> to go one step at a time, or <strong>Run the remaining
+      steps</strong> to finish the current run. The chance of meeting at least one error rises with
+      every step, even when a step passes.
+    </p>
+    <p>
+      The example also tracks a made-up energy budget, displayed as “spoons”. It is an
+      illustration, not a measure of anyone’s energy.
     </p>
 
-    <div class="callout" style="margin:.9rem 0 0">
-      <p style="margin:0"><strong>The honest note the whole project rests on.</strong> At 1&nbsp;%,
-      most single runs pass every step. That is exactly why the problem is invisible to the person
-      checking one page, and invisible to a report giving one number. The risk is not visible in any
-      single run — it is in the <strong>26.03&nbsp;%</strong> of journeys that meet at least one
-      error. That is a chance of meeting an error, not a measure of people blocked.</p>
-    </div>
-
-    <div class="callout warn" style="margin:.7rem 0 0">
-      <p style="margin:0 0 .5rem"><strong>What this example is, and is not.</strong></p>
-      <ul class="tight" style="margin:0">
-        <li><strong>The 1&nbsp;% is illustrative.</strong> It is the industry-standard headline
-        number — "99&nbsp;% accessible" — not a measurement of any real service and not a tool
-        score used as an error rate. No service was audited to produce it.</li>
-        <li><strong>The eight steps are illustrative too.</strong> They are the <em>shape</em> of a
-        benefit application, written to make the arithmetic visible. They are not a transcript of a
-        real journey.</li>
-        <li><strong>What is not illustrative</strong> is the arithmetic. Once you fix a per-step
-        error chance and assume independence, the compounding is not a matter of opinion. Without
-        independence, the chance can be lower or higher. See the bounds below.</li>
-        <li><strong>1&nbsp;% is a stipulation, not a measurement.</strong> An annual crawl finds
-        many detected errors per page. Detected counts are not a per-step error rate. See below.</li>
-      </ul>
-    </div>
-
-    <p>
-      WCAG's <a href="https://www.w3.org/TR/WCAG22/#cc3">complete processes requirement</a> says
+    <details class="notes">
+      <summary>What this example is and is not</summary>
+      <p>The 1% per-step chance and the eight steps are teaching inputs, not measurements from a
+      real service or a tool score. The arithmetic is exact given those inputs and the independence
+      assumption. Other dependence can lower or raise the chance.</p>
+      <p>That is a chance of meeting an error, not a measure of people blocked.</p>
+      <p>The steps are the shape of a benefit application, not a transcript. The defect classes are
+      cited, but the outcomes are hypothetical.</p>
+      <p>WCAG's <a href="https://www.w3.org/TR/WCAG22/#cc3">complete processes requirement</a> says
       that if a sequence of pages is needed to complete an activity, every page in that process
-      must conform. A page score cannot establish that, because it does not test the whole process.
-    </p>
+      must conform. A page score cannot establish that, because it does not test the whole process.</p>
+    </details>
 
-    <h3>Why 1&nbsp;% per step is the optimistic case</h3>
-    <p>
-      The example above gives every step a 1&nbsp;% chance of containing an error, and treats each
-      step as a single component. An annual crawl of one million live home pages shows how many
-      errors automated tools detect. These are counts, not a per-step error rate.
-    </p>
-    <table class="data">
-      <caption>Detected accessibility errors on the top one million home pages
-      (WebAIM Million, February 2026 crawl)</caption>
-      <thead>
-        <tr>
-          <th scope="col">Measure</th>
-          <th scope="col">Value</th>
-          <th scope="col">What it tells us</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <th scope="row">Detected errors per home page (average)</th>
-          <td>56.1</td>
-          <td>Not one defect per page. Fifty-six.</td>
-        </tr>
-        <tr>
-          <th scope="row">Home pages with detectable WCAG&nbsp;2 failures</th>
-          <td>95.9&nbsp;%</td>
-          <td>Failing is the norm, not the exception.</td>
-        </tr>
-        <tr>
-          <th scope="row">Average page elements per home page</th>
-          <td>1,437</td>
-          <td>Up 14.3&nbsp;% in a single year.</td>
-        </tr>
-        <tr>
-          <th scope="row">Elements carrying a detected error</th>
-          <td>3.9&nbsp;%</td>
-          <td>One error in every 26 elements a person meets.</td>
-        </tr>
-        <tr>
-          <th scope="row">Errors on pages that use ARIA vs pages that do not</th>
-          <td>59.1 vs 42.0</td>
-          <td>Complexity, not intent, drives the count.</td>
-        </tr>
-      </tbody>
-    </table>
-    <p class="muted" style="font-size:.9rem">
-      These are counts of what automation <em>can see</em>. They are not a detection rate, and they
-      do not measure whether a person can finish a task. Tools count different things; see
-      <a href="#h-layers">"99&nbsp;% accessible" — 99&nbsp;% of what?</a>
-    </p>
-    <p>
-      The report's own conclusion is the point of this page, in one line: home pages are getting
-      larger and more technologically complex, <strong>and complexity correlates with more
-      errors.</strong> The same year-over-year increase held for ARIA usage. A longer, richer
-      journey is not the same journey with more steps — it is a journey with more error
-      <em>opportunities per step</em>.
-    </p>
-    <p>
-      So the running example above uses a generous stipulation. Set the quality dial to 97&nbsp;% or
-      95&nbsp;% in the simulation and the same compounding runs against a higher error chance. The
-      argument does not need the worst case. It only needs the arithmetic and an honest input.
-    </p>
+    <details class="notes">
+      <summary>Evidence: what error counts on one million home pages can and cannot show</summary>
+      <p>The example gives every step a 1% chance of containing an error and treats each step as
+      one component. An annual crawl of one million home pages counts the errors automated tools
+      detect on each page. Those counts cannot be converted into a per-step error rate. The 1%
+      remains a teaching assumption.</p>
+      <p><strong>ARIA</strong> (Accessible Rich Internet Applications) adds roles and states that can
+      help assistive technology.</p>
+      <table class="data">
+        <caption>Detected accessibility errors on the top one million home pages
+        (WebAIM Million, February 2026 crawl)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Measure</th>
+            <th scope="col">Value</th>
+            <th scope="col">What it tells us</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Detected errors per home page (average)</th>
+            <td>56.1</td>
+            <td>About 56 detected errors per home page on average.</td>
+          </tr>
+          <tr>
+            <th scope="row">Home pages with detectable WCAG&nbsp;2 failures</th>
+            <td>95.9&nbsp;%</td>
+            <td>Most home pages had at least one failure a tool could detect.</td>
+          </tr>
+          <tr>
+            <th scope="row">Average page elements per home page</th>
+            <td>1,437</td>
+            <td>Up 14.3&nbsp;% in a single year.</td>
+          </tr>
+          <tr>
+            <th scope="row">Elements carrying a detected error</th>
+            <td>3.9&nbsp;%</td>
+            <td>About 3.9% of page elements carried a detected error.</td>
+          </tr>
+          <tr>
+            <th scope="row">Errors on pages that use ARIA vs pages that do not</th>
+            <td>59.1 vs 42.0</td>
+            <td>ARIA pages averaged more errors. This association is not proof of cause.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted" style="font-size:.9rem">
+        These are counts of what automation <em>can see</em>. They are not a detection rate, and they
+        do not measure whether a person can finish a task. Tools count different things; see
+        <a href="#h-layers">"99&nbsp;% accessible" — 99&nbsp;% of what?</a>
+      </p>
+      <p>The report associates more complex pages with more detected errors. It does not show that
+      ARIA or complexity causes them. A longer journey adds steps and more places where an error can
+      occur. The 1% input is a teaching assumption; the simulation lets you try other rates.</p>
+    </details>
 
     <div class="runex" id="runEx">
       <div class="runex-head">
         <div>
           <p class="beat" style="margin:0" id="runExCount">Not started — 0 of 8 steps attempted</p>
           <p class="mono" style="margin:.2rem 0 0" id="runExFormula">
-            P(all clear so far) = 0.99⁰ = 100.00 %
+            Chance of no error so far = 0.99⁰ = 100.00 %
           </p>
         </div>
         <div class="runex-odds">
-          <span class="label">Chance of meeting an error</span>
+          <span class="label">Chance of meeting at least one error</span>
           <span class="value" id="runExRisk">0.00 %</span>
         </div>
       </div>
@@ -920,13 +919,13 @@
 
       <div class="btn-row">
         <button type="button" class="btn" id="runExStep">Attempt step 1</button>
-        <button type="button" class="btn ghost" id="runExAll">Play the whole journey</button>
+        <button type="button" class="btn ghost" id="runExAll">Run the remaining steps</button>
         <button type="button" class="btn ghost" id="runExReset" disabled>Start again</button>
       </div>
       <p class="muted" style="font-size:.9rem;margin:.5rem 0 0" id="runExStatus" role="status"></p>
     </div>
 
-    <h3>Where the running example's defects come from</h3>
+    <h3>Where the example's defects come from</h3>
       <p>
         Each step is a real defect class, cited. The <em>chance</em> that any given run hits a
         particular one is set to 1&nbsp;% for this illustration. A multi-step journey gives errors
@@ -936,14 +935,14 @@
       <p>
         That last point is worth sitting with. A completion report counts only the people who
         finish. It does not show the people who finish with extra effort, or the people who were
-        stopped. The partial blockers and degraders — the ones that cost minutes, capacity and
-        willingness — never appear in it. <strong>The number everyone reports misses most of the harm.</strong>
+        stopped. Barriers that cost minutes, energy or the need for help never appear in it.
+        <strong>A completion rate misses most of the harm.</strong>
         These are hypothetical effects, not a measurement of any group.
       </p>
   </section>
 
   <!-- ============================================================ -->
-  <section class="panel" aria-labelledby="h-layers">
+  <section class="panel" aria-labelledby="h-layers" data-technical="true">
     <h2 id="h-layers">"99&nbsp;% accessible" — 99&nbsp;% of what?</h2>
     <p>
       A number like 99&nbsp;% sounds precise. It is only as good as the question it answers, and
@@ -959,9 +958,9 @@
         </div>
         <div class="l-bar" aria-hidden="true"><span style="width:100%"></span></div>
         <p class="l-note">
-          Can a real person, using their own setup, finish the task? This is the only layer that is
-          about outcomes, and the hardest to measure. <strong>Nobody puts a percentage on this</strong>
-          — that absence is the reason this site exists.
+          Can a real person, using their own setup, finish the task? This is the outcome that
+          matters, and the hardest to measure. No source here gives a percentage for it — that
+          absence is the reason this site exists.
         </p>
       </li>
       <li>
@@ -1003,11 +1002,11 @@
       <li>
         <div class="l-head">
           <span class="l-num">5</span>
-          <span class="l-name">What axe actually returns today</span>
+          <span class="l-name">What axe-core reports</span>
         </div>
         <div class="l-bar" aria-hidden="true"><span style="width:22%"></span></div>
         <p class="l-note">
-          The most widely used testing engine. Crucially, <strong>axe deliberately reports only what
+          One widely used testing engine. Crucially, <strong>axe-core deliberately reports only what
           it can be certain about</strong> — it suppresses rules that would produce false positives.
           That is the right engineering decision, and it makes the green tick narrower still.
         </p>
@@ -1016,16 +1015,16 @@
 
     <p class="l-note" style="margin-top:.9rem">
       The bar lengths show relative breadth only. No tool or standards body publishes a tested
-      percentage for each layer, so the widths are an illustration, not a measurement. A count of
-      rules, a share of success criteria, a share of detected defects and task completion are
-      different measures. None converts into another.
+      percentage for each layer that we found, so the widths are an illustration, not a
+      measurement. A count of rules, a share of success criteria, a share of detected defects and
+      task completion are different measures. None converts into another.
     </p>
 
     <details>
-      <summary>Why the top layer is the one that matters here</summary>
+      <summary>Why the first layer is the one that matters here</summary>
       <p>
-        Layers 3 to 5 are all countable, which is why they end up in dashboards. Layer 1 is not, so
-        it usually goes unmeasured. A service can pass layer 5 completely, comply with layer 3 on
+        The other four layers are countable, which is why they end up in dashboards. Layer 1 is
+        not, so it usually goes unmeasured. A service can pass layer 5 completely, comply with layer 3 on
         every criterion a scanner can reach, and still leave people unable to finish the task.
         Whether that happens is learned from people, not from a score.
       </p>
@@ -1037,10 +1036,10 @@
   </section>
 
   <!-- ============================================================ -->
-  <section class="panel" aria-labelledby="h-shared">
-    <h2 id="h-shared">Is it 30 coins, or one coin used 30 times?</h2>
+  <section class="panel" aria-labelledby="h-shared" data-technical="true">
+    <h2 id="h-shared">What changes when the 30 steps share an element?</h2>
     <p>
-      Beat 4 used the word <em>independent</em>: each step its own coin. That is an assumption.
+      The 30-step model assumes <em>independent</em> steps: each step its own coin. That is an assumption.
       With a 1&nbsp;% chance of an error at each of 30 steps, the chance of meeting at least one
       error can be as low as <strong>1&nbsp;%</strong> and as high as <strong>30&nbsp;%</strong>,
       depending on how the errors are related.
@@ -1104,19 +1103,16 @@
         fixed marginal probability. They are not a claim about any real service.
       </p>
       <p>
-        <strong>A correction worth recording.</strong> The first version of the arithmetic behind
-        this section also claimed a <em>third</em> reading — that a shared element was worse still,
-        because once broken it fails on every use. That claim was wrong. "Counted once" and "same
-        coin used many times" are the same algebra: both give
-        <span class="mono">1 − 0.99<sup>(N − g + 1)</sup></span>. A 200,000-trial simulation
-        agreed with the closed form to within 0.17 percentage points at every level of sharing. The
-        invented third reading was removed rather than shipped, because a number that cannot be
-        derived is exactly the kind of thing this site exists to argue against.
+        <strong>A correction worth recording.</strong> The first version of this section also
+        claimed a <em>third</em> reading — that a shared element was worse still, because once
+        broken it fails on every use. That claim was wrong. "Counted once" and "same coin used many
+        times" are the same calculation. A 200,000-trial simulation agreed with the closed form to
+        within 0.17 percentage points at every level of sharing. The invented third reading was
+        removed rather than shipped.
       </p>
       <p class="muted">
-        The simulation on the next page carries this as a stated assumption. See
-        <span class="mono">computeSharedElementModel</span> in
-        <span class="mono">cumulative-accessibility-risk-simulator.html</span>.
+        The <a href="cumulative-accessibility-risk-simulator.html#h-arithmetic">simulation on the
+        next page</a> carries this as a stated assumption.
       </p>
     </details>
   </section>
@@ -1125,29 +1121,32 @@
   <section class="panel" aria-labelledby="h-next">
     <h2 id="h-next">Where to go next</h2>
     <p>
-      If both ideas already make sense, nothing here is required reading — move straight to the
-      simulation, which is the evidence. If one column landed and the other did not, the reveal
-      controls replay any beat.
+      The next page has an illustrative 30-step simulation and the fixed arithmetic. The simulation
+      helps show how problems add up; it is not evidence that a real service behaves this way.
     </p>
     <div class="pager">
       <div>
         <a class="btn" href="cumulative-accessibility-risk-simulator.html" style="display:inline-block;text-decoration:none">
-          Continue to the simulation &amp; arithmetic
+          Continue to the simulation and fixed arithmetic
         </a>
       </div>
       <p class="muted" style="margin:0">
-        A 30-step interactive journey with persona controls, and the fixed arithmetic, bounds and
-        limits.
+        A 30-step interactive journey with example-person controls, and the fixed arithmetic,
+        bounds and limits.
       </p>
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="h-sources">
+  <section class="panel" aria-labelledby="h-sources" data-technical="true">
     <h2 id="h-sources">Sources for this page</h2>
     <ul class="tight" style="font-size:.92rem">
-      <li>CDC, <em>Disability Impacts All of Us</em> / DHDS (BRFSS 2022): 28.7&nbsp;% of US adults report a disability.</li>
-      <li>US Census Bureau, American Community Survey 2024 (via Disability Statistics): 13.6&nbsp;% of all ages, 45,846,700 people.</li>
-      <li>Census ACS 1-year estimates / Pew Research 2023: disability prevalence 12&nbsp;% (18–64), 24&nbsp;% (65–74), 46&nbsp;% (75+).</li>
+      <li>US Centers for Disease Control and Prevention (CDC), <em>Disability Impacts All of Us</em>
+        / Disability and Health Data System (DHDS), Behavioral Risk Factor Surveillance System
+        (BRFSS 2022): 28.7&nbsp;% of US adults report a disability.</li>
+      <li>US Census Bureau, American Community Survey (ACS) 2024 (via Disability Statistics):
+        13.6&nbsp;% of all ages, 45,846,700 people.</li>
+      <li>Census ACS 1-year estimates / Pew Research 2023: disability prevalence 12&nbsp;%
+        (18–64), 24&nbsp;% (65–74), 46&nbsp;% (75+).</li>
       <li>Microsoft Inclusive Design, Persona Spectrum: permanent, temporary, situational.</li>
       <li>W3C, WCAG 2.2 — the four POUR principles.</li>
       <li>EN&nbsp;301&nbsp;549 — the European standard that adopts WCAG for public-sector and regulated procurement.</li>
@@ -2070,7 +2069,7 @@
     var clear = allClearProbabilityEqual(P, n);
     e.count.textContent = (run.ended ? "Ended" : "In progress") +
       " — " + n + " of " + RUN_STEPS.length + " steps attempted";
-    e.formula.textContent = "P(all clear so far) = 0.99^" + n + " = " + pct(clear);
+    e.formula.textContent = "Chance of no error so far = 0.99^" + n + " = " + pct(clear);
     var risk = chanceOfAtLeastOneErrorEqual(P, n);
     e.risk.textContent = pct(risk);
     e.bar.style.width = Math.min(100, risk * 100).toFixed(2) + "%";
@@ -2083,8 +2082,8 @@
 
     var showSpoons = run.spoons < SPOONS_MAX;
     e.status.textContent = showSpoons
-      ? "Capacity remaining: " + run.spoons + " / " + SPOONS_MAX +
-        " spoons · time lost: " + run.minutes + " min · attempts: " + run.attempts
+      ? "Energy remaining: " + run.spoons + " / " + SPOONS_MAX +
+        " spoons · extra time: " + run.minutes + " min · attempts: " + run.attempts
       : "";
   }
 
@@ -2138,31 +2137,31 @@
     var entry = null;
 
     if (!hit) {
-      outcome.label = "✓ clear"; outcome.cls = "pass";
-      entry = logEntry("pass", "<span class='who'>Step " + (idx + 1) + " passed.</span>" +
-        "<p>No defect this time. A 1 % rate mostly passes — which is the point.</p>");
+      outcome.label = "✓ no error"; outcome.cls = "pass";
+      entry = logEntry("pass", "<span class='who'>Step " + (idx + 1) + " had no error.</span>" +
+        "<p>At a 1% chance per step, most steps have no error.</p>");
     } else {
       switch (s.mech) {
         case "terminal":
-          outcome.label = "✕ BLOCKED"; outcome.cls = "stop";
+          outcome.label = "✕ journey stops"; outcome.cls = "stop";
           run.ended = true; run.endReason = "walled";
           entry = logEntry("terminal",
             "<span class='who'>Step " + (idx + 1) + " — the journey stops here.</span>" +
             "<p>This is a <strong>total blocker</strong> for " + s.who + ". There is no alternative " +
             "path, so it is not a lower score and not a retry — it is a full stop. " +
-            "A conformance report can record this as compliant, because the criterion it fails " +
-            "either has no automated test or none that reached this state.</p>");
+            "An automated report may show no failure because it has no rule for this criterion, " +
+            "or because its tests never reached this state. That does not make the page conform.</p>");
           break;
         case "spoon":
-          outcome.label = "◐ capacity lost"; outcome.cls = "spent";
+          outcome.label = "◐ energy reduced"; outcome.cls = "spent";
           run.spoons -= s.spoon;
           if (run.spoons <= 0) {
             run.spoons = 0; run.ended = true; run.endReason = "spent";
-            outcome.label = "◐ gave up"; outcome.cls = "spent";
+            outcome.label = "◐ energy exhausted"; outcome.cls = "spent";
             entry = logEntry("spoon",
-              "<span class='who'>Step " + (idx + 1) + " — capacity exhausted. The person stops.</span>" +
+              "<span class='who'>Step " + (idx + 1) + " — the energy budget is exhausted.</span>" +
               "<p>Nothing " + s.who + " encountered was impassable. But each barrier drew on a " +
-              "finite pool of capacity, and the pool ran out. This ending — <em>gave up</em> — " +
+              "finite pool of capacity, and the pool ran out. This ending — <em>energy exhausted</em> — " +
               "appears in no conformance report at all, because every individual criterion may " +
               "have been satisfied.</p>");
           } else {
@@ -2182,11 +2181,11 @@
             "This is the failure mode that dashboards and completion rates both miss.</p>");
           break;
         default:
-          outcome.label = "△ friction"; outcome.cls = "hurt";
+          outcome.label = "△ harder, continues"; outcome.cls = "hurt";
           run.minutes += 2;
           entry = logEntry("friction",
-            "<span class='who'>Step " + (idx + 1) + " — a real violation that stops nobody.</span>" +
-            "<p>This is a genuine WCAG failure and worth fixing. It is also not why anyone fails. " +
+            "<span class='who'>Step " + (idx + 1) + " — a real violation that does not end this run.</span>" +
+            "<p>This is a genuine WCAG failure and worth fixing. It can still add time and effort. " +
             "Conflating this with the blockers above is how a build gets described as 99 %.</p>");
       }
     }
@@ -2205,18 +2204,17 @@
   function endRunEx() {
     var e = runExEls();
     var msg = run.endReason === "walled"
-      ? "The journey ended: the person was blocked and there is no way forward."
-      : "The journey ended: the person gave up. Nobody was blocked — the capacity simply ran out.";
+      ? "The journey ended because this step offered no usable route."
+      : "The journey ended because the example's energy budget reached zero. This was not a voluntary choice.";
     var entry = logEntry(run.endReason === "walled" ? "terminal" : "spoon",
       "<span class='who'>Run finished.</span><p>" + msg +
-      " Click <em>Start again</em> and try another run — at 1 % per step, the outcome changes " +
-      "every time, and that variability is itself the finding.</p>");
+      " Select <em>Start again</em> to try another run. The result can differ from run to run.</p>");
     var r = riskNow();
     if (r) {
       entry.insertAdjacentHTML("beforeend",
         "<p class='riskline'><strong>Chance of meeting an error at the point the journey stopped: " + pct(r.risk) +
         "</strong> after " + r.n + " of " + RUN_STEPS.length + " steps. Meeting an error at this " +
-        "stage is the 1 % per step compounding — no single step was bad.</p>");
+        "stage is the 1% per-step chance adding up.</p>");
     }
   }
 
@@ -2225,10 +2223,10 @@
     var e = runExEls();
     if (e.log) e.log.innerHTML = "";
     renderRunEx();
-    logEntry("", "<span class='who'>Starting a fresh journey.</span>" +
+    logEntry("", "<span class='who'>Starting a new run.</span>" +
       "<p>Every step from here has a 1 % chance of hitting one of the cited defects. " +
-      "Press <em>Attempt step 1</em> to go one at a time, or <em>Play the whole journey</em> " +
-      "to see a complete run.</p>");
+      "Select <em>Attempt step 1</em> to go one at a time, or <em>Run the remaining steps</em> " +
+      "to continue the run.</p>");
   }
 
   function wireRunEx() {
@@ -2300,14 +2298,14 @@
     if (ph) { if (shown === 0) ph.removeAttribute("hidden"); else ph.setAttribute("hidden", ""); }
 
     status(shown === 0
-      ? "Beat 0 of 6 revealed. Nothing is hidden from you — the same content follows in order."
-      : "Beat " + shown + " of 6 revealed.");
+      ? "0 of 6 lessons shown. You can show them one at a time or show all six."
+      : "Lesson " + shown + " of 6 shown.");
     var btn = document.getElementById("revealBtn");
     if (btn) {
       btn.disabled = shown >= BEATS;
       btn.textContent = shown >= BEATS
-        ? "All beats revealed"
-        : (shown === 0 ? "Reveal the next beat" : "Reveal beat " + (shown + 1) + " of 6");
+        ? "All six lessons shown"
+        : (shown === 0 ? "Show the next lesson" : "Show lesson " + (shown + 1) + " of 6");
     }
 
     /* A revealed beat can land far below the fold, which made the reveal look
@@ -2344,18 +2342,18 @@
     if (ph) ph.setAttribute("hidden", "");
 
     var count = document.getElementById("deckCount");
-    if (count) count.textContent = "Beat " + slide + " of " + BEATS;
+    if (count) count.textContent = "Lesson " + slide + " of " + BEATS;
 
     var back = document.getElementById("deckBack");
     var next = document.getElementById("deckNext");
     if (back) back.disabled = slide <= 1;
-    if (next) next.textContent = slide >= BEATS ? "Finish →" : "Next beat →";
+    if (next) next.textContent = slide >= BEATS ? "Finish" : "Next lesson";
 
     var hint = document.getElementById("deckHint");
     if (hint) {
       hint.innerHTML = slide >= BEATS
-        ? "That is all six. <strong>Click Finish, or press →</strong> to return to the full page."
-        : "<strong>Click anywhere, or press →</strong> for the next beat.";
+        ? "That is all six. <strong>Use Finish, or press the Right Arrow key,</strong> to return to the full page."
+        : "<strong>Use Next lesson, or press the Right Arrow key,</strong> to continue.";
     }
     renderDots();
     var body = document.getElementById("deckBody");
@@ -2563,6 +2561,18 @@
 
   setShown(0);
   wireRunEx();
+  window.addEventListener("beforeprint", function () {
+    if (deckOpen) closeDeck();
+    Array.prototype.forEach.call(document.querySelectorAll("details"), function (d) {
+      if (!d.open) { d.dataset.printOpened = "1"; d.open = true; }
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    Array.prototype.forEach.call(document.querySelectorAll('details[data-print-opened="1"]'), function (d) {
+      d.open = false;
+      delete d.dataset.printOpened;
+    });
+  });
   window.__setBeats = setShown;      // harness hooks only
   window.__openDeck = openDeck;      // harness hooks only
   window.__closeDeck = closeDeck;

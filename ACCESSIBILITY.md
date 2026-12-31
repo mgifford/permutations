@@ -383,7 +383,7 @@ single tool or score establishes conformance.
 | `.verify/phase3-check.mjs` | jsdom + Node | Functional assertion, not WCAG | Encounter fields, outcome categories, confirmation/privacy separation, termination, effort totals and the fatigue toggle | Manual | Maintainer |
 | `.verify/phase4-check.mjs` | jsdom + Node | Functional assertion, not WCAG | Journey format validation, bounded loops, optional steps, seeded pairs, strict scenario export/restore and route controls | Manual | Maintainer |
 | `.verify/claims-check.mjs` | Node | Functional assertion, not WCAG | Withdrawn claims absent and revised claims present in both pages and docs | Manual | Maintainer |
-| `.verify/readability.mjs` | Node | Content limits, not WCAG | Beat word counts, sentence length and reading grade | Manual | Maintainer |
+| `.verify/readability.mjs` | Node | Content limits and editorial diagnostics, not WCAG | Lesson word/sentence limits; orientation and opening limits; both pages, control labels, captions, disclosures and representative generated/error states; advisory terminology and numeracy warnings | Manual | Maintainer |
 | `.verify/layout-check.mjs` | Chrome | Geometry assertion, not WCAG | Page-one layout geometry | Manual | Maintainer |
 | `.verify/nojs-check.mjs` | Chrome | Fallback and geometry assertion, not WCAG | Both pages with script execution disabled | Manual | Maintainer |
 | `.verify/run-example-check.mjs` | Chrome | Behaviour and geometry, not WCAG | Running example at narrow width | Manual | Maintainer |
@@ -675,10 +675,68 @@ Review this file:
 | 2026-12-30 | Phase 3 examples added: separate encounter fields, outcome categories, task completion versus confirmation and privacy consequences, terminated step histories, equal-completion effort comparison, and a toggle to disable illustrative fatigue/capacity costs | Issue #7. `phase3-check.mjs` added; `nojs-check.mjs` extended for the static Phase 3 tables. Human review, assistive-technology testing and browser zoom remain outstanding | Maintainer |
 | 2026-12-31 | Phase 4 branching fixture added: versioned journey format 1.0, bounded validation retry, optional evidence upload, authentication recovery, expiry, save/resume, submission/confirmation, stable seeded pairs and strict scenario export/restore | Issue #8. `phase4-check.mjs` added; `nojs-check.mjs` extended for the static route/pair tables. `verify.mjs` now exits non-zero on assertion failures, and `run-example-check.mjs` accepts either an early stop or a clean eight-step run. The original 30-step example remains. Human review, assistive-technology testing and browser zoom remain outstanding | Maintainer |
 | 2026-12-31 | Persona generation changed from independent four-axis draws to curated single and combined teaching situations | The change responds to maintainer review of an implausible four-condition persona. The teaching draw now includes one or two active constraints, favours single, temporary and situational examples, includes multiple permanent constraints rarely, and adds the new-parent presentation and senior head-cold examples. The unpinned nudge never adds a second permanent constraint. `persona-check.mjs` added; `phase3-check.mjs` now pins the motor domain for its fatigue-toggle test. The scenario weights are invented teaching choices, not prevalence estimates. Human review and assistive-technology testing remain outstanding | Maintainer |
+| 2026-12-31 | Phase 0B plain-language, numeracy and cognitive-accessibility review | Issue #17, related to #11 and #12. The opening now begins with a benefit-application example; lesson and simulator labels use everyday language; approximate quantities precede exact figures; calculations and evidence are progressively disclosed; readability verification covers both pages, controls, captions and representative generated/error states and separates hard limits from advisory diagnostics; `docs/content/plain-language-review.md` and `docs/research/comprehension-testing.md` added. Human comprehension testing and expert accessibility evaluation remain outstanding | Maintainer |
 
 ---
 
-## 17. References
+## 17. Plain language and cognitive accessibility
+
+This project commits to making its argument understandable to people with different levels of
+literacy, numeracy and technical experience. This is a commitment about the communication of both
+artefacts, not a claim that readers already understand them and not a WCAG AAA conformance claim.
+
+### Who this is for
+
+The commitment includes people with cognitive and learning disabilities, dyslexia and dyscalculia,
+attention and working-memory differences, and people who experience mathematical anxiety. It also
+includes people reading in an additional language and people who do not know accessibility
+terminology such as WCAG, ACT or FPC.
+
+### What the project supports
+
+- familiar language before technical vocabulary;
+- short explanations that introduce one idea at a time;
+- meaningful headings and control labels;
+- consistent terms in the interface;
+- progressive disclosure of calculations, evidence and implementation detail;
+- accessible mathematical content: ordinary language first, with `<details>` calculations and
+  text equivalents for figures and diagrams;
+- clear instructions and understandable results;
+- error messages that say what to change and how to recover;
+- alternatives to visual explanations, including tables and text for charts;
+- no dependence on left/right position, colour or memory of a previous section.
+
+### Evidence types and current status
+
+These are different kinds of evidence. A passing readability check is not evidence that a reader
+understands, and an axe pass is not an accessibility evaluation.
+
+| Evidence type | Scope | Method | Responsible party | Current evidence | Known limitations | Frequency or trigger | Outstanding work |
+|---|---|---|---|---|---|---|---|
+| Automated readability and editorial diagnostics | Both pages: lesson cells, orientation, opening, controls, captions, disclosures and representative generated/error states | `.verify/readability.mjs` using Flesch reading ease, Flesch-Kincaid, word/sentence limits and deterministic advisory diagnostics | Maintainer, with AI assistance for drafting | Local harness passes; baseline and final lesson metrics recorded in the PR and `docs/content/plain-language-review.md` | English-specific, approximate syllable counts, heuristics can flag legitimate technical terms; does not measure comprehension | Every public-content change and `npm run all` | Review all advisory warnings; human editorial review; participant testing |
+| Automated accessibility checks | Both pages and interactive states | axe-core 4.14 in a real browser via `.verify/a11y-gate.mjs` | Maintainer | Automated scans pass at the recorded threshold | Covers only a narrow set of rules; not a conformance claim | Every content or component change and `npm run all` | Manual and screen-reader evaluation |
+| Editorial review | Public prose, generated strings, headings, labels, errors and fallbacks | Before/after review against issue #17, AGENTS.md and `docs/content/plain-language-review.md` | Maintainer and contributors | `docs/content/plain-language-review.md` records significant changes and unresolved issues | Editorial judgement is not validated comprehension evidence | Every public-content PR | Review unresolved model/fallback issues and obtain external editorial review |
+| Expert accessibility evaluation | Both artefacts, including the full journey and dynamic results | Manual keyboard, screen reader, zoom/reflow, contrast and preference testing | Maintainer and invited experts | No completed expert evaluation is recorded in §5 | None claimed; the current evidence matrix records the gaps | Before a conformance claim, and on significant changes | Complete the manual matrix and document results |
+| Comprehension testing with participants | Communication of the central argument and selected simulator outcomes | Voluntary, compensated teach-back sessions with people with different disabilities, numeracy levels, technical experience and language backgrounds | Maintainer, coordinating with issue #12 | Protocol prepared in `docs/research/comprehension-testing.md`; no sessions have been run | No participants, findings or claims yet; representation gaps must be recorded | Before treating plain-language changes as validated; after major explanatory changes | Recruit, compensate, run, anonymize, revise and retest |
+
+Related issues: [#11](https://github.com/mgifford/permutations/issues/11) (what the numbers mean and
+local testing), [#12](https://github.com/mgifford/permutations/issues/12) (people with disabilities
+as paid experts and wording reviewers) and
+[#17](https://github.com/mgifford/permutations/issues/17) (plain language, numeracy and cognitive
+accessibility).
+
+### Limits
+
+No claim is made that readers understand the site. The project has not completed expert
+accessibility evaluation or comprehension testing. Readability scores do not prove WCAG AAA
+conformance, understanding, or a successful experience. The advisory diagnostics are heuristics
+and require human judgement. The no-JavaScript and print states, generated first-person narratives
+and the page-one running-example model inconsistencies recorded in
+`docs/content/plain-language-review.md` remain outstanding.
+
+---
+
+## 18. References
 
 ### Project guidance
 

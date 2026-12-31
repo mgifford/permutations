@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cumulative Accessibility Risk Simulator — an illustrative 30-step journey</title>
+<title>Can everyone finish the application? An illustrative 30-step simulation | Permutations &amp; Digital Accessibility</title>
 <style>
   :root {
     --ink: #12161c;
@@ -328,9 +328,11 @@
 
   footer.foot { color: var(--muted); font-size: .88rem; margin-top: 2rem; }
 
+  .print-only { display:none; }
   @media print {
     body { background: #fff; }
-    .controls, .skip { display: none !important; }
+    .controls, .setup, .skip, button, input, select, textarea { display: none !important; }
+    .print-only { display: block; }
     .panel, .record { box-shadow: none; break-inside: avoid; }
     a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .8em; color: #444; }
   }
@@ -338,61 +340,59 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to simulation</a>
+<p class="print-only">Print view. Interactive controls and settings are omitted. Static examples
+and any run that was open when printed are shown in full. A run that ends early is not evidence
+about a real person or service.</p>
 <noscript>
+  <style>
+    .controls, .setup, .run-state, .chart, .metrics, #personaCard, #rail,
+    #recordOut, #ledgerOut, #execSummary { display: none !important; }
+  </style>
   <p class="callout warn">
-    <strong>JavaScript is off.</strong> The interactive controls do not run. The fixed arithmetic in
-    section 3, the automated-coverage table in section 11 and the method notes are all static text and
-    remain available.
+    <strong>JavaScript is off.</strong> You can read the fixed arithmetic, the made-up examples and
+    the method notes. You cannot run the simulation or change the examples here. Controls that need
+    JavaScript are hidden below, so the tables show the default examples only. These are teaching
+    examples, not findings about real people or services.
   </p>
 </noscript>
 
 <header class="masthead">
   <div class="wrap">
-    <p class="kicker">Service Design Evidence Artefact</p>
-    <h1>Cumulative Accessibility Risk Simulator</h1>
+    <p class="kicker">An illustrative 30-step simulation</p>
+    <h1>Can everyone finish the application?</h1>
     <p class="sub">
-      An illustrative, step-by-step journey model of a critical public service:
-      <strong>Applying for an Emergency Heating Assistance Benefit</strong> on a state/provincial portal.
-      30 discrete interactions, 4 sequential stages. The 30-step arithmetic is fixed. The simulated
-      defects and costs are hypothetical.
+      Imagine applying for an Emergency Heating Assistance Benefit. The application has 30 required
+      steps across four stages. Some people meet a problem that can slow them down or stop their
+      route. This page is a teaching simulation: it creates a fictional applicant and a made-up
+      application. The results are not observations of a real service or its users.
     </p>
-    <ul class="masthead-badges">
-      <li>Microsoft Persona Spectrum</li>
-      <li>WCAG 2.2</li>
-      <li>W3C ACT Rules</li>
-      <li>Section 508 / EN 301 549 FPC</li>
-    </ul>
   </div>
 </header>
 
 <main id="main" class="wrap" tabindex="-1">
 
   <section class="panel" aria-labelledby="h-brief">
-    <h2 id="h-brief">The proposition under test</h2>
+    <h2 id="h-brief">What this page can and cannot show</h2>
     <p>
-      A dashboard reports the portal is <strong>99&nbsp;% accessible</strong>. A tool reports no errors
-      on the page it tested. Neither number is an error rate. Neither says whether a person can finish
-      the task. Automated scores leave out manual testing and the experience of people with disabilities.
+      This is a teaching simulation. It creates a fictional applicant, then makes repeatable random
+      choices about what goes wrong at each step. You can change the assumptions. The fixed
+      arithmetic further down uses the same 30-step example and does not change with those settings.
     </p>
-    <div class="callout warn">
-      <p><strong>The arithmetic this page explores:</strong> suppose 30 required interactions each have
-      a 1&nbsp;% chance of containing an error, independently. The chance that all 30 are free of
-      error is <span class="mono">0.99³⁰ = 73.97&nbsp;%</span>. The chance of meeting at least one
-      error is <span class="mono">26.03&nbsp;%</span>.</p>
-      <p style="margin-bottom:0">That 1&nbsp;% is a teaching assumption. It is not a tool score, a
-      WCAG conformance result, or a share of people who are blocked. An error can slow someone or stop
-      them; which one happens depends on the person and the path they have.</p>
-    </div>
+    <p>
+      In the fixed example, there is about a <strong>1 in 4 chance</strong> of meeting at least one
+      error if the chance of an error at one step does not change whether another step has an error.
+      The exact result is <strong>26.03%</strong>. That is a teaching assumption, not a tool score
+      or the share of people blocked. A person can meet an error and still finish.
+    </p>
   </section>
 
   <section class="panel" aria-labelledby="h-persona">
-    <h2 id="h-persona">1. Illustrative persona (assigned at random)</h2>
+    <h2 id="h-persona">1. A fictional applicant (drawn at random)</h2>
     <p>
-      Each run draws a fictional teaching situation from the four Persona Spectrum domains:
-      Vision, Motor/Touch, Cognition and Hearing/Speech. A situation may have one active
-      constraint or two. Multiple permanent constraints are included rarely. That mix is chosen
-      for teaching, not taken from prevalence data. A persona with more than one active constraint
-      experiences <em>compounding</em> risk, not additive risk. Its weights and costs are invented.
+      Each run creates a fictional applicant from a small teaching set. The applicant may have one
+      or two access constraints: lasting, short-term or situation-specific examples across vision,
+      motor and touch, cognition, and hearing and speech. The mix is chosen for teaching, not to
+      show how common these situations are. It is not data from disabled people.
     </p>
 
     <div class="grid-2">
@@ -402,53 +402,71 @@
         </div>
       </div>
       <div>
+        <p class="setup-note">
+          Choose settings below or keep the defaults. <strong>Start a fictional journey</strong>
+          begins a new example. <strong>Advance 1 step</strong> shows one interaction.
+          <strong>Run until this journey ends</strong> stops at step 30 or earlier if a barrier or
+          the energy budget ends the route. <strong>Reset this run</strong> clears the journey but
+          keeps your settings.
+        </p>
         <div class="controls">
-          <button type="button" id="startBtn">Run simulation</button>
+          <button type="button" id="startBtn">Start a fictional journey</button>
           <button type="button" id="stepBtn" class="secondary" disabled>Advance 1 step</button>
-          <button type="button" id="runAllBtn" class="ghost" disabled>Run to completion</button>
-          <button type="button" id="resetBtn" class="ghost" disabled>Reset</button>
+          <button type="button" id="runAllBtn" class="ghost" disabled>Run until this journey ends</button>
+          <button type="button" id="resetBtn" class="ghost" disabled>Reset this run (keeps settings)</button>
         </div>
 
         <fieldset class="setup">
           <legend>Run settings — random by default, override any domain</legend>
 
           <div class="setup-row">
-            <label for="qualitySelect">Component quality (per interaction)</label>
+            <label for="qualitySelect">Assumed chance that one step is error-free (illustrative)</label>
             <select id="qualitySelect">
-              <option value="0.999">99.9 % per component (excellent)</option>
-              <option value="0.99" selected>99 % per component (the brief's baseline)</option>
-              <option value="0.97">97 % per component (typical complex service)</option>
-              <option value="0.95">95 % per component (pre-remediation)</option>
+              <option value="0.999">999 in 1,000 steps</option>
+              <option value="0.99" selected>99 in 100 (starting example)</option>
+              <option value="0.97">97 in 100 steps</option>
+              <option value="0.95">95 in 100 steps</option>
             </select>
           </div>
+          <p class="setup-note">
+            This changes only the simulation. The fixed arithmetic always starts from 1 in 100.
+          </p>
 
           <div class="setup-row">
-            <label for="difficultySelect">Recovery difficulty</label>
+            <label for="difficultySelect">Support and retry conditions (illustrative)</label>
             <select id="difficultySelect">
-              <option value="forgiving">Forgiving — good support, easy retries (0.5× cost)</option>
-              <option value="standard" selected>Standard — web form, no help offered (1.0× cost)</option>
-              <option value="hostile">Hostile — deadline pressure, no channel (1.6× cost)</option>
+              <option value="forgiving">Good support, easy retries (0.5×)</option>
+              <option value="standard" selected>Form only, no help (1×)</option>
+              <option value="hostile">Deadline pressure, no channel (1.6×)</option>
             </select>
           </div>
+          <p class="setup-note">
+            These change the model’s invented time, energy and confidence costs, not the chance of
+            an error.
+          </p>
 
           <div class="setup-row">
-            <label for="fatigueSelect">Illustrative fatigue and capacity costs</label>
+            <label for="fatigueSelect">Show the model’s illustrative capacity and effort costs</label>
             <select id="fatigueSelect">
-              <option value="on" selected>Apply illustrative costs (spoons, confidence, minutes)</option>
-              <option value="off">Disable illustrative costs</option>
+              <option value="on" selected>Show these costs</option>
+              <option value="off">Hide these costs</option>
             </select>
           </div>
+          <p class="setup-note">
+            These costs are spoons (energy), confidence and minutes. They are invented. Hiding
+            them does not remove a barrier that ends the route.
+          </p>
 
           <p class="setup-note" id="personaStatus">
-            A teaching situation is drawn at random. Pin any domain below to add or replace that
-            constraint; unpinned domains follow the drawn situation. Pinning chooses <em>who</em>
-            meets the build's defects; it does not change which defects the build has.
+            Leave a choice at “Use the drawn example” to follow the drawn applicant. A different
+            choice replaces that part of the applicant for the next run. It changes who meets the
+            errors in the run, not which errors the run contains.
           </p>
 
           <div class="setup-row" data-domain="vision">
             <label for="ovVision">Vision</label>
             <select id="ovVision" data-override="vision">
-              <option value="">Follow drawn situation</option>
+              <option value="">Use the drawn example</option>
               <option value="Permanent">Permanent — blind</option>
               <option value="Temporary">Temporary — low vision after treatment</option>
               <option value="Situational">Situational — screen glare</option>
@@ -457,7 +475,7 @@
           <div class="setup-row" data-domain="motor">
             <label for="ovMotor">Motor / touch</label>
             <select id="ovMotor" data-override="motor">
-              <option value="">Follow drawn situation</option>
+              <option value="">Use the drawn example</option>
               <option value="Permanent">Permanent — keyboard-only</option>
               <option value="Temporary">Temporary — one-handed injury</option>
               <option value="Situational">Situational — holding a toddler</option>
@@ -466,7 +484,7 @@
           <div class="setup-row" data-domain="cognition">
             <label for="ovCognition">Cognition</label>
             <select id="ovCognition" data-override="cognition">
-              <option value="">Follow drawn situation</option>
+              <option value="">Use the drawn example</option>
               <option value="Permanent">Permanent — executive function</option>
               <option value="Temporary">Temporary — migraine</option>
               <option value="Situational">Situational — crisis and time pressure</option>
@@ -475,7 +493,7 @@
           <div class="setup-row" data-domain="hearing">
             <label for="ovHearing">Hearing / speech</label>
             <select id="ovHearing" data-override="hearing">
-              <option value="">Follow drawn situation</option>
+              <option value="">Use the drawn example</option>
               <option value="Permanent">Permanent — Deaf</option>
               <option value="Temporary">Temporary — laryngitis</option>
               <option value="Situational">Situational — noisy transit</option>
@@ -483,7 +501,7 @@
           </div>
 
           <div class="setup-actions">
-            <button type="button" id="randomBtn" class="ghost">Clear overrides — go random</button>
+            <button type="button" id="randomBtn" class="ghost">Clear these choices</button>
           </div>
         </fieldset>
 
@@ -495,32 +513,33 @@
             <span class="note" id="mStage">Not started</span>
           </li>
           <li class="metric">
-            <span class="label">Chance of meeting an error — general</span>
+            <span class="label">Chance of one or more errors — equal-risk example</span>
             <span class="value" id="mAll">0.00 %</span>
-            <span class="note">1 − (1 − p)ⁿ</span>
+            <span class="note">assumes the rate in your settings</span>
           </li>
           <li class="metric">
-            <span class="label">Chance of meeting an error — this persona</span>
+            <span class="label">Chance of one or more errors — this fictional applicant</span>
             <span class="value" id="mPersona">0.00 %</span>
-            <span class="note" id="mPersonaNote">illustrative weighted model</span>
+            <span class="note" id="mPersonaNote">uses this applicant’s invented rate</span>
           </li>
           <li class="metric">
-            <span class="label">Defects revealed</span>
+            <span class="label">Barriers encountered</span>
             <span class="value" id="mBlocks">0</span>
-            <span class="note" id="mBlockNote">no defects revealed yet</span>
+            <span class="note" id="mBlockNote">no barriers met yet</span>
           </li>
         </ul>
 
         <div id="runStateCard" class="run-state">
-          <h3 id="runStateHeading">Run state — the citizen's finite capacity</h3>
+          <h3 id="runStateHeading">Energy and confidence during the run</h3>
           <p class="run-state-intro">
-            Spoon Theory: a citizen has a finite pool of capacity for one journey. Each barrier draws
-            it down. Nothing "fails" them — they run out, and then they stop, which is a different
-            ending. The pool covers this form, not a whole day.
+            The model gives the applicant an invented budget of 20 energy points, called “spoons”
+            after Spoon Theory. Some barriers use points. If the budget reaches zero, the run stops.
+            This budget covers this form; it is not a measurement of a person’s energy or capacity
+            for a day.
           </p>
           <ul class="metrics compact">
             <li class="metric">
-              <span class="label">Spoons remaining</span>
+              <span class="label">Energy left (spoons)</span>
               <!-- Filled from SPOONS_MAX at start-up so the display can never
                    disagree with the pool the model actually uses. It was
                    hard-coded "100 / 100" and printed a stale figure. -->
@@ -528,19 +547,19 @@
               <span class="bar-track small"><span class="bar-fill spoon" id="mSpoonsBar" style="width:100%"></span></span>
             </li>
             <li class="metric">
-              <span class="label">Confidence in the service</span>
+              <span class="label">Modeled confidence (illustrative)</span>
               <span class="value" id="mConfidence">100 %</span>
               <span class="bar-track small"><span class="bar-fill persona" id="mConfidenceBar" style="width:100%"></span></span>
             </li>
             <li class="metric">
-              <span class="label">Time spent</span>
+              <span class="label">Extra time counted</span>
               <span class="value" id="mTime">0 min</span>
-              <span class="note">friction and retries only</span>
+              <span class="note">from modeled barriers and retries, not the whole form</span>
             </li>
             <li class="metric">
-              <span class="label">Interaction attempts</span>
+              <span class="label">Attempts counted</span>
               <span class="value" id="mAttempts">0</span>
-              <span class="note">steps plus retries</span>
+              <span class="note">steps plus retry attempts</span>
             </li>
           </ul>
         </div>
@@ -553,29 +572,29 @@
 
     <div class="legend-grid">
       <section class="legend" aria-labelledby="legend-mech">
-        <h3 id="legend-mech">Four ways a defect can treat a citizen</h3>
+        <h3 id="legend-mech">Four possible effects of a barrier in this model</h3>
         <ul id="mechLegend" class="legend-list">
-          <li><span class="tag mech-terminal">TERMINAL</span> Pass or fail. One roll, the journey is over.
-            Example: a drag-only upload with no keyboard path.</li>
-          <li><span class="tag mech-spoon">SPOON COST</span> No wall at all. Each encounter drains a finite
-            energy pool. Enough of them and the citizen gives up — an ending no conformance report records.</li>
-          <li><span class="tag mech-effort">EFFORT</span> Recoverable, at a price: extra attempts, minutes,
-            and confidence spent on working around the service instead of using it.</li>
-          <li><span class="tag mech-friction">FRICTION</span> A genuine violation that stops nobody.
-            Real, reportable, and not the reason anyone fails.</li>
+          <li><span class="tag mech-terminal">STOPS THIS ROUTE</span> The scripted journey ends here,
+            with no other route offered in this example. Example: a drag-only upload with no keyboard path.</li>
+          <li><span class="tag mech-spoon">SPOON COST</span> The route continues and the fictional
+            energy budget falls. Reaching zero ends the run.</li>
+          <li><span class="tag mech-effort">EFFORT</span> The applicant retries. The model adds extra
+            attempts and, when enabled, time, energy and confidence costs.</li>
+          <li><span class="tag mech-friction">FRICTION</span> This does not end this run. When costs are
+            enabled, it can still use a little energy and time and lower the confidence measure.</li>
         </ul>
       </section>
       <section class="legend" aria-labelledby="legend-origin">
-        <h3 id="legend-origin">Five places the obligation comes from</h3>
+        <h3 id="legend-origin">Where the requirement comes from</h3>
         <ul id="originLegend" class="legend-list">
           <li><span class="tag src-wcag">WCAG 2.2</span> A success criterion is failed.</li>
-          <li><span class="tag src-act">ACT RULE</span> The standardised test surface — and where it
-            silently passes.</li>
-          <li><span class="tag src-fpc">FPC</span> Section 508 / EN 301 549 functional performance criteria,
-            which describe the citizen rather than the code.</li>
-          <li><span class="tag src-sys">SYSTEMIC</span> A barrier entirely outside WCAG 2.2 — a policy,
-            channel, device, language, or identity-proofing exclusion. No SC is violated and the citizen
-            is still stopped.</li>
+          <li><span class="tag src-act">ACT RULE</span> A standardised automated test. It can pass
+            while a person still meets a barrier.</li>
+          <li><span class="tag src-fpc">FPC</span> A functional performance criterion. It describes
+            what a person needs to do, not how the code is written.</li>
+          <li><span class="tag src-sys">SYSTEMIC</span> A barrier outside WCAG 2.2: a policy, channel,
+            device, language or identity-proofing exclusion. No success criterion is violated and the
+            person can still be stopped.</li>
           <li><span class="tag src-other">LAW / POLICY</span> A statutory or business rule with no
             rendering requirement attached.</li>
         </ul>
@@ -584,33 +603,34 @@
 
     <div class="chart" role="img" aria-labelledby="chartCaption">
       <p id="chartCaption" class="sr-only">
-        Bar chart of the chance of meeting at least one error under two illustrative models: the
-        general 1 % per step model and the persona-weighted multi-domain model.
-        The data table immediately below the chart is the accessible equivalent.
+        Bar chart comparing the chance of one or more errors under two illustrative models: an
+        equal-risk model using the selected per-step rate, and this fictional applicant’s invented
+        rate. The data table below contains the same values.
       </p>
       <div class="bar-row">
-        <span>General model</span>
+        <span>Equal-risk example</span>
         <span class="bar-track"><span class="bar-fill" id="barAll" style="width:0%"></span></span>
         <span class="bar-val" id="barAllVal">0 %</span>
       </div>
       <div class="bar-row">
-        <span>This persona</span>
+        <span>This applicant</span>
         <span class="bar-track"><span class="bar-fill persona" id="barPersona" style="width:0%"></span></span>
         <span class="bar-val" id="barPersonaVal">0 %</span>
       </div>
     </div>
 
     <details class="notes" style="margin-top:.8rem">
-      <summary>Accessible equivalent: cumulative completion data table</summary>
+      <summary>Show the values as a table</summary>
       <div class="table-scroll">
         <table id="completionTable">
-          <caption>Chance of meeting an error by step count, general model (p = 0.01 per step)</caption>
+          <caption>Chance of one or more errors after n steps under the two illustrative assumptions.
+          The applicant column uses an invented rate and is not a subgroup estimate.</caption>
           <thead>
             <tr>
-              <th scope="col">Steps completed (n)</th>
-              <th scope="col" class="num">At least one error — general</th>
-              <th scope="col" class="num">No error — general</th>
-              <th scope="col" class="num">At least one error — persona</th>
+              <th scope="col">Number of steps reached (n)</th>
+              <th scope="col" class="num">One or more errors — equal-risk example</th>
+              <th scope="col" class="num">No error — equal-risk example</th>
+              <th scope="col" class="num">One or more errors — this applicant</th>
             </tr>
           </thead>
           <tbody id="completionBody"></tbody>
@@ -619,7 +639,7 @@
     </details>
 
     <details class="notes" style="margin-top:.6rem">
-      <summary>How the illustrative persona-weighted chance is calculated</summary>
+      <summary>Show the maths for this applicant’s chance</summary>
       <ol class="formula">
         <li><strong>Teaching assumption.</strong> Baseline chance that a required step contains an
           error: <span class="mono">p = 0.01</span>. This is not a tool score or a measured error rate.</li>
@@ -642,12 +662,12 @@
     </details>
   </section>
 
-  <section class="panel" aria-labelledby="h-arithmetic">
-    <h2 id="h-arithmetic">3. What the arithmetic can and cannot say</h2>
+  <section class="panel" aria-labelledby="h-arithmetic" data-technical="true">
+    <h2 id="h-arithmetic">3. The fixed 30-step arithmetic</h2>
     <p>
-      The simulation above is an illustration. This section contains the fixed arithmetic a reader can
-      check without running the simulation. It does not draw a random sample and it does not predict a
-      population.
+      This section does not run a simulation or draw a random sample. It shows what follows from two
+      stated assumptions about 30 required steps: each step has a 1 in 100 chance of containing an
+      error, and an error at one step does not change whether another has an error.
     </p>
 
     <h3>The fixed 30-step baseline</h3>
@@ -830,19 +850,19 @@
         <li><strong>Effort costs.</strong> Spoon costs, the pool of 20, minutes, confidence and the
           recovery-difficulty multipliers are invented to make the mechanics visible. They are not
           measurements of effort.</li>
-        <li><strong>Persona selection.</strong> Random personas are not a sample of people. Pinning a
-          persona chooses who meets the build's defects; it does not change which defects exist. The
-          persona-weighted rates are illustrative, not population estimates.</li>
+        <li><strong>Applicant selection.</strong> Random applicants are not a sample of people.
+          Choosing a constraint changes who meets the build's errors; it does not change which errors
+          exist. The illustrative rates are not population estimates.</li>
         <li><strong>Automated coverage.</strong> A count of rules, a share of success criteria, a share
           of detected issues and task completion are different measures. See section 11.</li>
       </ul>
     </details>
   </section>
 
-  <section class="panel" aria-labelledby="h-conditional">
-    <h2 id="h-conditional">4. Conditional completion, shared causes and overlapping needs</h2>
+  <section class="panel" aria-labelledby="h-conditional" data-technical="true">
+    <h2 id="h-conditional">4. How people and barriers overlap</h2>
     <p>
-      These examples use synthetic people and constructed counts. They are not observed people, a
+      These examples use made-up people and constructed counts. They are not observed people, a
       random sample or a prevalence estimate. No random draw is used in this section.
     </p>
 
@@ -971,7 +991,7 @@
         </tbody>
       </table>
     </div>
-    <p id="conditionalSummary" class="callout" role="status">720 of 1,000 people continue after stage 2: 72.0&nbsp;% overall completion.</p>
+    <p id="conditionalSummary" class="callout" role="status">720 of 1,000 people finish both stages: 72.0&nbsp;% of the starting group.</p>
     <p id="conditionalError" class="setup-note" role="status" aria-live="polite"></p>
 
     <h3>Multiple functional needs in one synthetic cohort</h3>
@@ -1048,12 +1068,12 @@
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="h-exposure">
-    <h2 id="h-exposure">5. Exposure, recovery, effort and completion</h2>
+  <section class="panel" aria-labelledby="h-exposure" data-technical="true">
+    <h2 id="h-exposure">5. What a barrier costs someone</h2>
     <p>
-      These synthetic, deterministic histories separate what happened from what it cost. Time is
-      recorded in seconds. The time and effort values are illustrative assumptions, not
-      measurements and not inferred from a diagnosis. No random draw is used in this section.
+      These made-up histories separate what happened from what it cost. Time is recorded in
+      seconds. The time and effort values are illustrative assumptions, not measurements and not
+      inferred from a diagnosis. No random draw is used in this section.
     </p>
 
     <h3>Outcome categories and confirmation are separate</h3>
@@ -1195,35 +1215,38 @@
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="h-phase4">
-    <h2 id="h-phase4">6. Branching journeys and reproducible simulations</h2>
+  <section class="panel" aria-labelledby="h-phase4" data-technical="true">
+    <h2 id="h-phase4">6. Compare a journey before and after a fix</h2>
     <p>
-      The journey format is versioned as <span class="mono">permutations-journey</span> version
+      This is a separate example of a shorter application that can take different routes. It shows
+      how sign-in, checking answers, saving and confirmation can change what happens. Choose a case
+      to follow or let the model make repeatable random choices. The routes, times and probabilities
+      are invented and are not measurements. The original 30-step example remains in section 7.
+    </p>
+    <details class="notes">
+      <summary>How this example is stored and replayed</summary>
+      <p>The journey format is <span class="mono">permutations-journey</span> version
       <span class="mono">1.0</span>, with stable step IDs, conditions, alternatives, terminal
-      states and bounded visits. The separate fixture
-      <span class="mono">auth-recovery-v1</span> covers authentication recovery, optional evidence
-      upload, validation retry, session expiry, save and resume, submission and confirmation.
-      The original 30-step example remains in section 7. All fixture data here is synthetic; no
-      personal data is collected or exported.
-    </p>
-    <p>
-      Teaching mode selects the fixture's conditional routes deliberately from the settings below.
-      Sampling mode ignores those teaching settings, draws each fallback transition from its stated
-      probability using a stable seed keyed by journey, step and visit ID, and never re-aims a
-      persona at a defect. Deterministic validation and summaries are seed-free.
-    </p>
+      states and bounded visits. The fixture <span class="mono">auth-recovery-v1</span> covers
+      authentication recovery, optional evidence upload, validation retry, session expiry, save
+      and resume, submission and confirmation. All data is synthetic; no personal data is
+      collected or exported.</p>
+      <p>Choosing a case uses its six conditional routes from the settings below. Repeatable random
+      choices ignore those settings and use the fixture probabilities with a stable seed keyed by
+      journey, step and visit ID. No applicant is matched to a defect in random mode.</p>
+    </details>
 
     <fieldset class="setup">
-      <legend>Reproducible synthetic scenario</legend>
+      <legend>Replayable teaching scenario</legend>
       <div class="setup-row">
-        <label for="phase4Mode">Mode</label>
+        <label for="phase4Mode">How should this example choose a route?</label>
         <select id="phase4Mode">
-          <option value="teaching" selected>Deliberately selected teaching case</option>
-          <option value="sampling">Statistical sampling (seeded, no persona matching)</option>
+          <option value="teaching" selected>Follow a case I choose</option>
+          <option value="sampling">Use repeatable random choices</option>
         </select>
       </div>
       <div class="setup-row">
-        <label for="phase4Seed">Seed (whole number, 0 or more)</label>
+        <label for="phase4Seed">Number used to repeat random choices (seed)</label>
         <input id="phase4Seed" type="number" min="0" step="1" value="20261231" inputmode="numeric">
       </div>
       <div class="setup-row">
@@ -1268,15 +1291,15 @@
           <option value="failed" selected>Confirmation fails after submission</option>
         </select>
       </div>
-      <p id="phase4ModeNote" class="setup-note">Teaching mode uses these six settings. The seed is still exported for reproducibility.</p>
+      <p id="phase4ModeNote" class="setup-note">The route follows the six settings below. The number above is still saved so the case can be repeated.</p>
       <div class="controls">
-        <button type="button" id="phase4Run">Run journey</button>
-        <button type="button" id="phase4Pair" class="ghost">Run before/after pair</button>
-        <button type="button" id="phase4Reset" class="ghost">Reset settings</button>
+        <button type="button" id="phase4Run">Show this route</button>
+        <button type="button" id="phase4Pair" class="ghost">Compare before and after</button>
+        <button type="button" id="phase4Reset" class="ghost">Reset settings and rerun</button>
       </div>
     </fieldset>
 
-    <h3>Route summary</h3>
+    <h3>Route step by step</h3>
     <div class="table-scroll" role="region" aria-labelledby="phase4-event-caption" tabindex="0">
       <table id="phase4EventTable">
         <caption id="phase4-event-caption">Route summary for the selected synthetic scenario. Draw values appear only when a seeded probabilistic transition is used. Time is in seconds.</caption>
@@ -1309,7 +1332,7 @@
     </div>
     <p id="phase4Summary" class="callout" role="status">Outcome: confirmation-failed. Task completed: Yes. Confirmation received: No. Privacy consequence: Confirmation was not delivered; status displayed the benefit amount on a shared device. Total time: 235 seconds. Steps visited: 12. Skipped optional steps: none.</p>
 
-    <h3>Before and after pair</h3>
+    <h3>Before and after the fix</h3>
     <p>
       The paired run uses the same seed and settings for the before and after variants. The after
       variant fixes the confirmation failure. Draws are keyed by stable journey, step and visit IDs,
@@ -1330,11 +1353,11 @@
           </tr>
         </thead>
         <tbody id="phase4PairBody">
-          <tr><td colspan="7">No paired run yet. Choose “Run before/after pair”.</td></tr>
+          <tr><td colspan="7">No comparison yet. Select “Compare before and after”.</td></tr>
         </tbody>
       </table>
     </div>
-    <p id="phase4PairSummary" class="callout" role="status">No paired run yet.</p>
+    <p id="phase4PairSummary" class="callout" role="status">No before/after comparison yet.</p>
 
     <fieldset class="setup">
       <legend>Export and restore synthetic scenario</legend>
@@ -1364,68 +1387,69 @@
   </section>
 
   <section class="panel" aria-labelledby="h-journey">
-    <h2 id="h-journey">7. The 30-interaction journey</h2>
+    <h2 id="h-journey">7. The full 30-step journey</h2>
     <p>
-      Milestone steps (1, 5, 10, 20, 30) carry full narrative treatment as the run advances.
-      Defects are seeded at the stipulated per-step rates for this illustration and revealed live.
+      At five points — steps 1, 5, 10, 20 and 30 — the page shows more detail about the current
+      step. Before you start, the run chooses which steps contain a modeled error using your chosen
+      chances. The list fills in as you advance.
     </p>
     <ol class="rail" id="rail"></ol>
   </section>
 
-  <section class="panel" aria-labelledby="h-readout">
-    <h2 id="h-readout">8. Live probabilistic readout</h2>
+  <section class="panel" aria-labelledby="h-readout" data-technical="true">
+    <h2 id="h-readout">8. What the chances mean so far</h2>
     <div class="readout">
       <div class="box all">
-        <h3>General illustrative model</h3>
+        <h3>Equal-risk example</h3>
         <span class="big-num" id="roAll">0.00 %</span>
         <p style="margin:0"><span class="mono" id="roAllFormula">1 − (0.99)^0 = 0.00 %</span></p>
         <p style="margin:.3rem 0 0; font-size:.85rem">
-          Chance of meeting at least one error if each step has a 1&nbsp;% chance and steps are
-          independent. After 30 steps, 26.03&nbsp;%.
+          Chance of one or more errors if each step has the rate selected above and steps are
+          independent. For the fixed 1 in 100 example, after 30 steps the chance is 26.03%.
         </p>
       </div>
       <div class="box persona">
-        <h3>This persona's illustrative model</h3>
+        <h3>This fictional applicant’s illustrative chance</h3>
         <span class="big-num" id="roPersona">0.00 %</span>
         <p style="margin:0"><span class="mono" id="roPersonaFormula">p = 0.0100, n = 0</span></p>
         <p style="margin:.3rem 0 0; font-size:.85rem" id="roPersonaNote">
-          Weighted for combined domain constraints. Illustrative, not a prediction about a person.
+          Uses this applicant’s invented rate. It is illustrative and not a prediction about a person.
         </p>
       </div>
     </div>
     <p id="milestoneOut" class="callout" style="margin-top:1rem" hidden></p>
   </section>
 
-  <section class="panel" aria-labelledby="h-record">
-    <h2 id="h-record">9. Defect record</h2>
+  <section class="panel" aria-labelledby="h-record" data-technical="true">
+    <h2 id="h-record">9. What happened at this step</h2>
     <div id="recordOut" aria-live="polite">
-      <p style="margin:0">No defect has manifested yet. Run the simulation to reveal the first
-      barrier the citizen meets — with its mechanic, obligation source, WCAG/ACT/FPC citation,
-      first-person account, and an automated-scanner verdict.</p>
+      <p style="margin:0">No barrier has appeared yet. Start or advance the run to see what happens
+      at one step, what requirement, if any, is involved, and how an automated check might treat it.
+      This is a teaching example, not a test result.</p>
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="h-ledger">
-    <h2 id="h-ledger">10. Journey defect ledger</h2>
-    <p>Every barrier this run has revealed, in order of occurrence, tagged by mechanic and
-    obligation source. Note how few of them are walls — and how many are not conformance
-    failures at all.</p>
+  <section class="panel" aria-labelledby="h-ledger" data-technical="true">
+    <h2 id="h-ledger">10. Barriers met in this run</h2>
+    <p>Every barrier the run records appears here in order, with its effect and where the
+    requirement comes from, if any. The model records barriers that stop the route separately from
+    barriers that do not.</p>
     <ol class="ledger" id="ledgerOut">
-      <li class="ledger-empty"><span class="where">Empty ledger</span><span class="meta">No defects revealed yet.</span></li>
+      <li class="ledger-empty"><span class="where">No barriers recorded yet</span><span class="meta">Advance the run to see what happens.</span></li>
     </ol>
 
     <div id="sysLedgerWrap" hidden>
-      <h3 style="margin-top:1.2rem">Non-WCAG systemic barriers</h3>
+      <h3 style="margin-top:1.2rem">Barriers outside WCAG</h3>
       <p>Barriers that stop citizens cold while violating no success criterion. They are the
       clearest demonstration that conformance and access are not the same measurement.</p>
       <ol class="ledger" id="sysLedger">
-        <li class="ledger-empty"><span class="where">Empty ledger</span><span class="meta">No non-WCAG barriers triggered yet.</span></li>
+        <li class="ledger-empty"><span class="where">No barriers outside WCAG recorded yet</span><span class="meta">Advance the run to see what happens.</span></li>
       </ol>
     </div>
   </section>
 
-  <section class="panel" aria-labelledby="h-scanner">
-    <h2 id="h-scanner">11. Automated coverage is not one number</h2>
+  <section class="panel" aria-labelledby="h-scanner" data-technical="true">
+    <h2 id="h-scanner">11. What automated checks can and cannot measure</h2>
     <p>
       "How much can automation find?" has more than one answer because sources count different things.
       A count of rules, a share of success criteria, a share of detected issues and a task completion
@@ -1485,12 +1509,12 @@
   </section>
 
   <section class="panel" id="execSummary" aria-labelledby="h-exec" hidden>
-    <h2 id="h-exec">12. Executive summary</h2>
+    <h2 id="h-exec">12. What this run shows</h2>
     <div id="execBody"></div>
   </section>
 
-  <section class="panel" aria-labelledby="h-method">
-    <h2 id="h-method">Method notes, sources, and limits</h2>
+  <section class="panel" aria-labelledby="h-method" data-technical="true">
+    <h2 id="h-method">Method, sources and limits</h2>
     <details class="notes" open>
       <summary>What the mathematical model does and does not claim</summary>
       <ul>
@@ -1563,9 +1587,8 @@
   </section>
 
   <footer class="foot">
-    <p>Single-file artefact. No network requests, no external fonts, no tracking. Keyboard-operable end to end;
-    status changes are announced through ARIA live regions; charts have data-table equivalents; motion is
-    limited to a status pulse.</p>
+    <p>This page works as one file. It does not send your choices anywhere or collect personal data.
+    The examples are teaching models, not measurements of real services.</p>
   </footer>
 </main>
 
@@ -2746,17 +2769,17 @@
 
   /* Default component quality options, selectable by the user. */
   var QUALITY = [
-    { id: "0.999", label: "99.9 % per component (excellent)", p: 0.001 },
-    { id: "0.99",  label: "99 % per component (the brief's baseline)", p: 0.01 },
-    { id: "0.97",  label: "97 % per component (typical complex service)", p: 0.03 },
-    { id: "0.95",  label: "95 % per component (pre-remediation)", p: 0.05 }
+    { id: "0.999", label: "999 in 1,000 steps", p: 0.001 },
+    { id: "0.99",  label: "99 in 100 (starting example)", p: 0.01 },
+    { id: "0.97",  label: "97 in 100 steps", p: 0.03 },
+    { id: "0.95",  label: "95 in 100 steps", p: 0.05 }
   ];
 
   /* Recovery difficulty: multiplies the spoon/effort cost of every defect. */
   var DIFFICULTY = [
-    { id: "forgiving", label: "Forgiving — good support, easy retries", mult: 0.5 },
-    { id: "standard",  label: "Standard — web form, no help offered",    mult: 1.0 },
-    { id: "hostile",   label: "Hostile — deadline pressure, no channel", mult: 1.6 }
+    { id: "forgiving", label: "Good support, easy retries (0.5×)", mult: 0.5 },
+    { id: "standard",  label: "Form only, no help (1×)",    mult: 1.0 },
+    { id: "hostile",   label: "Deadline pressure, no channel (1.6×)", mult: 1.6 }
   ];
 
   var STAGES = [
@@ -3548,7 +3571,7 @@
 
       var status = document.createElement("span");
       status.className = "status";
-      status.textContent = "Pending";
+      status.textContent = "Not yet reached";
 
       li.appendChild(num);
       li.appendChild(nameWrap);
@@ -3702,7 +3725,7 @@
     card.innerHTML = "";
 
     var h = document.createElement("h3");
-    h.textContent = "Illustrative persona";
+    h.textContent = "Fictional applicant";
     card.appendChild(h);
 
     var dl = document.createElement("dl");
@@ -3735,7 +3758,7 @@
 
     var summary = document.createElement("p");
     summary.style.marginTop = ".7rem";
-    summary.innerHTML = "Illustrative per-step chance of meeting an error: " +
+    summary.innerHTML = "Illustrative chance per step of meeting an error: " +
       "<span class='mono'>p = " + state.pPersona.toFixed(4) + "</span> across " +
       p.domains.length + " active domain" + (p.domains.length === 1 ? "" : "s") + ".";
     card.appendChild(summary);
@@ -3744,7 +3767,7 @@
     note.style.fontSize = ".85rem";
     note.style.color = "var(--muted)";
     note.style.marginBottom = "0";
-    note.textContent = "This persona is fictional, not a real person and not a sample of people with disabilities. " +
+    note.textContent = "This applicant is fictional, not a real person and not a sample of people with disabilities. " +
       "The scenario mix and weights are invented for teaching, not prevalence estimates. " +
       "A Temporary or Situational constraint is not a lesser disability. It is the same barrier, met by more " +
       "people, for a shorter time.";
@@ -3764,8 +3787,8 @@
     el.mStage.textContent = n === 0
       ? "Not started"
       : (state.endedAt !== null
-          ? (state.endReason === "exhausted" ? "Gave up at step " + state.endedAt
-                                             : "Blocked at step " + state.endedAt)
+          ? (state.endReason === "exhausted" ? "Energy budget ended at step " + state.endedAt
+                                             : "Ended at step " + state.endedAt)
           : stageName(STEPS[Math.max(0, n - 1)].s));
 
     el.mAll.textContent = pct(generalFail);
@@ -3795,7 +3818,7 @@
     el.roPersonaFormula.textContent = "p = " + state.pPersona.toFixed(4) + ", n = " + n;
     el.roPersonaNote.textContent =
       "1 − (1 − " + state.pPersona.toFixed(4) + ")^" + n + " = " + pct(personaFail) +
-      " — the same arithmetic, applied to the citizens the average hides.";
+      ". This is the same calculation using this applicant’s invented rate.";
 
     var wAll = Math.min(100, generalFail * 100);
     var wPer = Math.min(100, personaFail * 100);
@@ -3804,13 +3827,14 @@
     el.barAllVal.textContent = (wAll).toFixed(1) + " %";
     el.barPersonaVal.textContent = (wPer).toFixed(1) + " %";
     el.barAll.parentElement.parentElement.setAttribute("aria-label",
-      "General illustrative model: chance of meeting at least one error " + pct(generalFail));
+      "Equal-risk example: chance of one or more errors " + pct(generalFail));
     el.barPersona.parentElement.parentElement.setAttribute("aria-label",
-      "This persona: chance of meeting at least one error " + pct(personaFail));
+      "This fictional applicant: chance of one or more errors " + pct(personaFail));
 
     updateCompletionTable();
-    el.progressLive.textContent = "Step " + n + " of " + N + ". General chance of meeting an error " +
-      pct(generalFail) + ". Illustration for this persona " + pct(personaFail) + ".";
+    el.progressLive.textContent = "Step " + n + " of " + N +
+      ". Equal-risk chance of one or more errors " + pct(generalFail) +
+      ". This fictional applicant’s illustrative chance " + pct(personaFail) + ".";
   }
 
   function updateCompletionTable() {
@@ -3849,10 +3873,10 @@
 
   function mechanicBadge(mech) {
     switch (mech) {
-      case "terminal": return { cls: "mech-terminal", label: "TERMINAL — pass or fail" };
-      case "spoon":    return { cls: "mech-spoon",    label: "SPOON COST — energy drain" };
-      case "effort":   return { cls: "mech-effort",   label: "EFFORT — retry with cost" };
-      default:         return { cls: "mech-friction", label: "FRICTION — never stops progress" };
+      case "terminal": return { cls: "mech-terminal", label: "STOPS THIS ROUTE: no usable path" };
+      case "spoon":    return { cls: "mech-spoon",    label: "SPOON COST: energy budget falls" };
+      case "effort":   return { cls: "mech-effort",   label: "EFFORT: retry with extra cost" };
+      default:         return { cls: "mech-friction", label: "FRICTION: this run continues" };
     }
   }
 
@@ -3868,41 +3892,44 @@
 
     var mech = outcome.mech || def.mech;
     var mb = mechanicBadge(mech);
+    var occurred = outcome.met !== false;
     var ob = originBadge(def.origin);
     var generalFail = chanceOfAtLeastOneErrorEqual(currentQuality().p, stepNumber);
     var personaFail = chanceOfAtLeastOneErrorEqual(state.pPersona, stepNumber);
 
     var html = "";
     html += "<div class='record " + mb.cls + "'>";
-    html += "<span class='stamp " + mb.cls + "'>" + mb.label + "</span>";
-    html += "<h3>" + MILESTONE_NAMES[stepNumber] + ": " + step.name + "</h3>";
+    html += "<span class='stamp " + mb.cls + "'>" +
+            (occurred ? mb.label : "NOT MET IN THIS RUN — potential barrier shown for teaching") + "</span>";
+    html += "<h3>" + (occurred ? MILESTONE_NAMES[stepNumber] + ": " + step.name
+      : "Potential barrier at this step: " + step.name) + "</h3>";
     html += "<p style='margin:.2rem 0 .6rem'><strong>Element type:</strong> " + esc(step.elem) +
             " &nbsp;•&nbsp; <strong>Stage " + step.s + ":</strong> " + esc(stageName(step.s)) + "</p>";
 
     html += "<dl class='defect-dl'>";
-    html += "<dt>Defect</dt><dd>" + esc(def.title) + "</dd>";
-    html += "<dt>Obligation source</dt><dd><span class='tag " + ob.cls + "'>" + ob.label + "</span></dd>";
-    html += "<dt>Standard / citation</dt><dd>" + esc(def.crit) + "</dd>";
+    html += "<dt>What is wrong at this step</dt><dd>" + esc(def.title) + "</dd>";
+    html += "<dt>Where the requirement comes from</dt><dd><span class='tag " + ob.cls + "'>" + ob.label + "</span></dd>";
+    html += "<dt>Standard or citation</dt><dd>" + esc(def.crit) + "</dd>";
     html += "<dt>ACT rule</dt><dd>" + esc(def.act) + "</dd>";
     html += "<dt>FPC</dt><dd>" + esc(def.fpc) + "</dd>";
-    html += "<dt>Mechanic</dt><dd>" + mb.label +
+    html += "<dt>" + (occurred ? "Mechanic" : "Mechanic if met") + "</dt><dd>" + mb.label +
             (def.spoon
               ? (state.fatigueEnabled
                   ? " &nbsp;•&nbsp; energy cost: <span class='mono'>" + def.spoon + " spoons</span>"
                   : " &nbsp;•&nbsp; energy cost: disabled for this run")
               : "") + "</dd>";
-    html += "<dt>Outcome for this citizen</dt><dd>" + esc(outcome.summary) + "</dd>";
-    html += "<dt>Chance of meeting at least one error here</dt><dd class='mono'>general " +
-            pct(generalFail) + " &nbsp;|&nbsp; this persona " + pct(personaFail) + "</dd>";
+    html += "<dt>What the model says happens</dt><dd>" + esc(outcome.summary) + "</dd>";
+    html += "<dt>Chance of meeting at least one error here</dt><dd class='mono'>equal-risk example " +
+            pct(generalFail) + " &nbsp;|&nbsp; this applicant " + pct(personaFail) + "</dd>";
     html += "</dl>";
 
-    html += "<h4>What this fictional persona might experience (not a quote from a person)</h4>";
+    html += "<h4>What this fictional applicant might experience (not a quote from a person)</h4>";
     html += "<p class='quote'>" + personaQuote(def.domain, state.persona.byDomain[def.domain], step, outcome) + "</p>";
 
-    html += "<h4>Automated scanner behaviour</h4>";
+    html += "<h4>Why an automated check can miss this (illustrative)</h4>";
     var vClass = def.scanner === "green" ? "green" : (def.scanner === "partial" ? "partial" : "flag");
     var vText = def.scanner === "green"
-      ? "Reported as PASSING"
+      ? "In this example, a tool would report no problem"
       : (def.scanner === "partial" ? "Partial flag — the decisive question is invisible to the tool" : "Flagged by automation");
     html += "<p class='verdict " + vClass + "'>" + vText + "</p>";
     html += "<p style='margin:.6rem 0 0'>" + esc(def.scannerText) + "</p>";
@@ -4042,7 +4069,7 @@
       "</strong> (" + esc(step.elem) + ")<br>" +
       "<span class='mono'>Chance of at least one error, general = 1 − (" + (1 - q.p).toFixed(4) + ")^" + stepNumber +
       " = " + pct(g) + "</span><br>" +
-      "<span class='mono'>Chance of at least one error, this persona = " + pct(p) + "</span><br>" +
+      "<span class='mono'>Chance of at least one error, this applicant = " + pct(p) + "</span><br>" +
       "<span class='mono'>Spoons remaining: " + state.spoons + " / " + SPOONS_MAX +
       " &nbsp;|&nbsp; confidence: " + state.confidence + " %</span><br>";
     if (def) {
@@ -4173,7 +4200,7 @@
         met: true, mech: "terminal", cost: cost,
         terminates: true,
         summary: "Journey ends. The task cannot be completed by this route.",
-        detail: "Exposure for this persona: " + (exposure * 100).toFixed(0) +
+        detail: "Exposure for this applicant: " + (exposure * 100).toFixed(0) +
                 "%. The mechanism is unusable and no alternative is offered."
       };
     }
@@ -4196,7 +4223,7 @@
         terminates: exhausted,
         endReason: exhausted ? "exhausted" : null,
         summary: exhausted
-          ? "Energy exhausted. The citizen stops — not blocked, just spent."
+          ? "Energy exhausted. The fictional applicant’s energy budget reached zero."
           : "Progress continues, at a cost of " + cost + " spoons.",
         detail: "Spoons remaining: " + Math.max(0, state.spoons) + " / " + SPOONS_MAX + "."
       };
@@ -4261,13 +4288,13 @@
 
     renderPersona();
     buildRail();
-    el.ledgerOut.innerHTML = "<li class='ledger-empty'><span class='where'>Empty ledger</span><span class='meta'>No defects revealed yet.</span></li>";
+    el.ledgerOut.innerHTML = "<li class='ledger-empty'><span class='where'>No barriers recorded yet</span><span class='meta'>Advance the run to see what happens.</span></li>";
     if (el.sysLedger) {
-      el.sysLedger.innerHTML = "<li class='ledger-empty'><span class='where'>Empty ledger</span><span class='meta'>No non-WCAG barriers triggered yet.</span></li>";
+      el.sysLedger.innerHTML = "<li class='ledger-empty'><span class='where'>No barriers outside WCAG recorded yet</span><span class='meta'>Advance the run to see what happens.</span></li>";
       if (el.sysLedgerWrap) el.sysLedgerWrap.hidden = true;
     }
     if (el.endBanner) el.endBanner.hidden = true;
-    el.recordOut.innerHTML = "<p style='margin:0'>No defect has manifested yet. Advance the simulation to reveal the first barrier this citizen meets — with its mechanic, obligation source, WCAG/ACT/FPC citation, first-person account, and an automated-scanner verdict.</p>";
+    el.recordOut.innerHTML = "<p style='margin:0'>No barrier has appeared yet. Start or advance the run to see what happens at one step, what requirement, if any, is involved, and how an automated check might treat it. This is a teaching example, not a test result.</p>";
     el.milestoneOut.hidden = true;
     el.execSummary.hidden = true;
     updateMetrics();
@@ -4275,11 +4302,11 @@
     el.stepBtn.disabled = false;
     el.runAllBtn.disabled = false;
     el.resetBtn.disabled = false;
-    el.startBtn.textContent = "New citizen";
+    el.startBtn.textContent = "Start a new fictional journey";
 
-    announce("Simulation started. " + state.persona.domains.map(function (k) {
+    announce("Example started. This fictional applicant has " + state.persona.domains.map(function (k) {
       return DOMAINS[k].label + " " + state.persona.byDomain[k].level;
-    }).join("; ") + ". Illustrative persona per-step error chance " + state.pPersona.toFixed(4) + ".");
+    }).join("; ") + ". The model’s illustrative chance per step is " + state.pPersona.toFixed(4) + ".");
   }
 
   function announce(msg) {
@@ -4296,10 +4323,14 @@
     state.cursor = next;
 
     if (!outcome.met) {
-      setRailState(next, "pass", "Passed");
+      setRailState(next, "pass", "No modeled error");
       if (MILESTONES.indexOf(next) !== -1) {
         renderMilestone(next);
-        renderRecord(next, { mech: "friction", summary: "No defect manifested at this step in this run.", met: false });
+        renderRecord(next, {
+          mech: "friction",
+          summary: "No modeled barrier occurred at this step.",
+          met: false
+        });
       }
       updateMetrics();
       if (state.cursor >= N) finishJourney();
@@ -4312,13 +4343,15 @@
     if (outcome.terminates) {
       state.endedAt = next;
       state.endReason = outcome.endReason || "terminal";
-      setRailState(next, "block", outcome.endReason === "exhausted" ? "STOPPED — energy spent" : "BLOCKED — task ends");
+      setRailState(next, "block", outcome.endReason === "exhausted"
+        ? "Ended — energy budget reached zero"
+        : "Ended — no usable route in this script");
     } else if (outcome.mech === "spoon") {
-      setRailState(next, "spoon", "Cost " + outcome.cost + " spoons");
+      setRailState(next, "spoon", "Uses " + outcome.cost + " spoons");
     } else if (outcome.mech === "effort") {
-      setRailState(next, "effort", "Retry ×" + (outcome.retries || 1));
+      setRailState(next, "effort", "Retries: " + (outcome.retries || 1));
     } else {
-      setRailState(next, "friction", "Friction only");
+      setRailState(next, "friction", "Adds effort; run continues");
     }
 
     addToLedger(next, outcome);
@@ -4367,7 +4400,7 @@
         state.endedAt = stepNumber;
         state.endReason = "terminal";
         state.defectsHit.push({ step: stepNumber, mech: "terminal", systemic: true, title: b.title });
-        setRailState(stepNumber, "block", "BLOCKED — non-WCAG barrier");
+        setRailState(stepNumber, "block", "Ended — barrier outside WCAG");
         addSystemicToLedger(b, { note: "Terminal. No conformance criterion is violated." });
         stampBarrierRecord(b, stepNumber);
         return;
@@ -4443,15 +4476,18 @@
     var completed = state.cursor >= N && state.endedAt === null;
     var text;
     if (completed) {
-      text = "Reached the confirmation screen at step " + state.cursor + ", with " +
-             Math.max(0, state.spoons) + " spoons and " + state.confidence + " % confidence remaining.";
+      text = "The scripted journey reached step " + state.cursor + ": " +
+             STEPS[state.cursor - 1].name + ". Energy left: " +
+             Math.max(0, state.spoons) + " of " + SPOONS_MAX +
+             " spoons. Modeled confidence: " + state.confidence + "%.";
     } else if (state.endReason === "exhausted") {
-      text = "Stopped at step " + state.endedAt + ": " + STEPS[state.endedAt - 1].name +
-             ". Not blocked — out of capacity. " + state.confidence + " % confidence, " +
-             state.minutesLost + " minutes spent.";
+      text = "The run ended at step " + state.endedAt + ": " + STEPS[state.endedAt - 1].name +
+             ". The example’s energy budget reached zero, not a step with no usable route. " +
+             "Modeled confidence: " + state.confidence + "%. Extra modeled time: " +
+             state.minutesLost + " minutes.";
     } else {
-      text = "Blocked at step " + state.endedAt + ": " + STEPS[state.endedAt - 1].name +
-             ". No alternative route offered.";
+      text = "The run ended at step " + state.endedAt + ": " + STEPS[state.endedAt - 1].name +
+             ". In this script, the step offers no usable alternative route.";
     }
     el.endBannerText.textContent = text;
     el.endBanner.hidden = false;
@@ -4490,7 +4526,7 @@
 
     var html = "";
 
-    html += "<div class='callout'><p style='margin:0'><strong>The arithmetic, stated plainly.</strong> " +
+    html += "<div class='callout'><p style='margin:0'><strong>The equal-risk calculation for your chosen settings.</strong> " +
       "With " + N + " independent required steps and a " + baselinePct + "&nbsp;% chance that each step contains an error, " +
       "the chance that all " + N + " are free of error is <span class='mono'>(" + baselineDec + ")&#94;" + N + " = " +
       pct(allClearProbabilityEqual(q.p, N), 2) + "</span>. The chance of meeting at least one error is " +
@@ -4499,27 +4535,27 @@
 
     html += "<h3>What happened in this illustrative run</h3>";
     html += "<ul>";
-    html += "<li><strong>Persona drawn (fictional):</strong> " +
+    html += "<li><strong>Fictional applicant drawn:</strong> " +
       state.persona.domains.map(function (k) {
         return DOMAINS[k].label + " — " + state.persona.byDomain[k].level +
           " (" + state.persona.byDomain[k].name + ")";
       }).join("; ") + ".</li>";
     html += "<li><strong>Settings:</strong> component quality " + esc(q.label) +
       "; recovery difficulty " + esc(dif.label) + " (cost multiplier " + dif.mult + "×). These are illustrative inputs.</li>";
-    html += "<li><strong>Illustrative persona per-step error chance:</strong> <span class='mono'>p = " +
+    html += "<li><strong>Illustrative chance per step for this applicant:</strong> <span class='mono'>p = " +
       state.pPersona.toFixed(4) + "</span> versus the general <span class='mono'>p = " + q.p.toFixed(4) + "</span>. " +
       "The weights are invented for teaching. This is not a population estimate or a measurement of any person.</li>";
     html += "<li><strong>Steps reached:</strong> " + n + " of " + N + ". ";
     if (completed) {
-      html += "This fictional persona reached the end of the scripted journey, with " + Math.max(0, state.spoons) +
+      html += "This fictional applicant reached the end of the scripted journey, with " + Math.max(0, state.spoons) +
         " of " + SPOONS_MAX + " spoons and " + state.confidence + "&nbsp;% confidence remaining. " +
         "That is an outcome of this model, not a prediction about a person.";
     } else if (state.endReason === "exhausted") {
-      html += "This fictional persona stopped at step " + state.endedAt + " — " +
+      html += "This fictional applicant stopped at step " + state.endedAt + " — " +
         esc(STEPS[state.endedAt - 1].name) + ". The scripted capacity ran out. " +
         "This ending is hypothetical and is not a measurement of effort.";
     } else {
-      html += "This fictional persona's journey ended at step " + state.endedAt + " — " +
+      html += "This fictional applicant's journey ended at step " + state.endedAt + " — " +
         esc(STEPS[state.endedAt - 1].name) + ". No alternative route was offered in the script.";
     }
     html += "</li>";
@@ -4527,10 +4563,10 @@
       " / " + SPOONS_MAX + ", confidence " + state.confidence + "&nbsp;%, " +
       state.minutesLost + " minutes spent, " + (n + state.attempts) + " interaction attempts. " +
       "These costs are illustrative assumptions.</li>";
-    html += "<li><strong>Chance of meeting an error at that point:</strong> general " + pct(g) +
-      ", this persona " + pct(p) + ".</li>";
+    html += "<li><strong>Chance of meeting an error at that point:</strong> equal-risk example " + pct(g) +
+      ", this applicant " + pct(p) + ".</li>";
 
-    html += "<li><strong>Defects revealed, by mechanic:</strong> " +
+    html += "<li><strong>Barriers met, by effect:</strong> " +
       state.defectsHit.length + " total — " +
       "<strong>" + terminals.length + " terminal</strong> (pass/fail walls), " +
       "<strong>" + spoons.length + " spoon-cost</strong> (energy drain, no wall), " +
@@ -4644,10 +4680,10 @@
 
     el.personaCard.innerHTML = "<p class='tag tag-none'>Not yet generated</p>";
     el.rail.innerHTML = "";
-    el.recordOut.innerHTML = "<p style='margin:0'>No defect has manifested yet. Run the simulation to reveal the first barrier the citizen meets — with its mechanic, obligation source, WCAG/ACT/FPC citation, first-person account, and an automated-scanner verdict.</p>";
-    el.ledgerOut.innerHTML = "<li class='ledger-empty'><span class='where'>Empty ledger</span><span class='meta'>No defects revealed yet.</span></li>";
+    el.recordOut.innerHTML = "<p style='margin:0'>No barrier has appeared yet. Start or advance the run to see what happens at one step, what requirement, if any, is involved, and how an automated check might treat it. This is a teaching example, not a test result.</p>";
+    el.ledgerOut.innerHTML = "<li class='ledger-empty'><span class='where'>No barriers recorded yet</span><span class='meta'>Advance the run to see what happens.</span></li>";
     if (el.sysLedger) {
-      el.sysLedger.innerHTML = "<li class='ledger-empty'><span class='where'>Empty ledger</span><span class='meta'>No non-WCAG barriers triggered yet.</span></li>";
+      el.sysLedger.innerHTML = "<li class='ledger-empty'><span class='where'>No barriers outside WCAG recorded yet</span><span class='meta'>Advance the run to see what happens.</span></li>";
       if (el.sysLedgerWrap) el.sysLedgerWrap.hidden = true;
     }
     if (el.endBanner) el.endBanner.hidden = true;
@@ -4656,9 +4692,9 @@
     el.stepBtn.disabled = true;
     el.runAllBtn.disabled = true;
     el.resetBtn.disabled = true;
-    el.startBtn.textContent = "Run simulation";
+    el.startBtn.textContent = "Start a fictional journey";
     updateMetrics();
-    announce("Simulation reset.");
+    announce("Run cleared.");
   }
 
   /* ------------------------------------------------------------------ *
@@ -4723,7 +4759,17 @@
     if (!body || !summary || !error) return;
     var inputs = readConditionalInputs();
     if (!inputs.valid) {
-      error.textContent = "Enter a whole number of people (0 or more) and success rates from 0 to 100.";
+      var problems = [];
+      var initialEl = document.getElementById("condInitial");
+      var rate1El = document.getElementById("condRate1");
+      var rate2El = document.getElementById("condRate2");
+      var initialOk = initialEl && initialEl.getAttribute("aria-invalid") !== "true";
+      var rate1Ok = rate1El && rate1El.getAttribute("aria-invalid") !== "true";
+      var rate2Ok = rate2El && rate2El.getAttribute("aria-invalid") !== "true";
+      if (!initialOk) problems.push("People starting stage 1 must be a whole number, 0 or more.");
+      if (!rate1Ok) problems.push("Stage 1 success rate must be from 0 to 100.");
+      if (!rate2Ok) problems.push("Stage 2 success rate must be from 0 to 100.");
+      error.textContent = problems.join(" ");
       return;
     }
     error.textContent = "";
@@ -4737,7 +4783,9 @@
       tr.appendChild(th);
       [
         formatCount(stage.entrants),
-        stage.successRateAmongEntrants === null ? "undefined" : pct(stage.successRateAmongEntrants, 1),
+        stage.successRateAmongEntrants === null
+          ? "Not calculable: nobody reached this stage"
+          : pct(stage.successRateAmongEntrants, 1),
         formatCount(stage.successes),
         formatCount(stage.continuing)
       ].forEach(function (text) {
@@ -4749,11 +4797,11 @@
       body.appendChild(tr);
     });
     if (result.overallCompletionRate === null) {
-      summary.textContent = "Overall completion is undefined because there are no entrants.";
+      summary.textContent = "No completion rate can be calculated because nobody entered stage 1.";
     } else {
       summary.textContent = formatCount(result.finalPeople) + " of " +
-        formatCount(result.initialPeople) + " people continue after the final stage: " +
-        pct(result.overallCompletionRate, 1) + " overall completion.";
+        formatCount(result.initialPeople) + " people finish both stages: " +
+        pct(result.overallCompletionRate, 1) + " of the starting group.";
     }
   }
 
@@ -5046,8 +5094,8 @@
     var note = document.getElementById("phase4ModeNote");
     if (note) {
       note.textContent = sampling
-        ? "Sampling mode ignores the six teaching settings. Transitions use the fixture probabilities and stable seeded draws; no persona is matched to a defect."
-        : "Teaching mode uses these six settings. The seed is still exported for reproducibility.";
+        ? "Repeatable random choices ignore the six teaching settings. The route uses the example’s probabilities and the same random number at the same step and visit. No applicant is matched to a defect."
+        : "The route follows the six settings below. The number above is still saved so the case can be repeated.";
     }
   }
 
@@ -5236,9 +5284,9 @@
     var exportEl = document.getElementById("phase4Export");
     if (exportEl) exportEl.removeAttribute("aria-invalid");
     var body = document.getElementById("phase4PairBody");
-    if (body) body.innerHTML = "<tr><td colspan='7'>No paired run yet. Choose “Run before/after pair”.</td></tr>";
+    if (body) body.innerHTML = "<tr><td colspan='7'>No comparison yet. Select “Compare before and after”.</td></tr>";
     var pairSummary = document.getElementById("phase4PairSummary");
-    if (pairSummary) pairSummary.textContent = "No paired run yet.";
+    if (pairSummary) pairSummary.textContent = "No before/after comparison yet.";
     showPhase4Error("");
     runPhase4Single();
   }
@@ -5298,7 +5346,7 @@
         recomputeHazards(currentQuality().p);
         updateMetrics();
         if (state.runStarted && state.endedAt === null) {
-          announce("Component quality changed to " + currentQuality().label +
+          announce("Assumed step reliability changed to " + currentQuality().label +
             ". Applies from the next step onward.");
         }
       });
@@ -5308,7 +5356,7 @@
     if (el.difficultySelect) {
       el.difficultySelect.addEventListener("change", function () {
         state.difficultyId = el.difficultySelect.value;
-        announce("Recovery difficulty set to " + currentDifficulty().label + ".");
+        announce("Support and retry conditions set to " + currentDifficulty().label + ".");
       });
     }
 
@@ -5316,8 +5364,8 @@
     if (el.fatigueSelect) {
       el.fatigueSelect.addEventListener("change", function () {
         state.fatigueEnabled = el.fatigueSelect.value === "on";
-        announce("Illustrative fatigue and capacity costs " +
-          (state.fatigueEnabled ? "enabled" : "disabled") +
+        announce("Illustrative capacity and effort costs " +
+          (state.fatigueEnabled ? "shown" : "hidden") +
           (state.runStarted ? ". Applies from the next step onward." : "."));
       });
     }
@@ -5327,7 +5375,7 @@
       sel.addEventListener("change", function () {
         state.override[sel.dataset.override] = sel.value || null;
         updatePersonaStatus();
-        announce(sel.dataset.override + " axis set to " + (sel.value || "random") + ".");
+        announce(sel.dataset.override + " set to " + (sel.value || "use the drawn example") + ".");
       });
     });
     if (el.randomBtn) {
@@ -5337,7 +5385,7 @@
           sel.value = "";
         });
         updatePersonaStatus();
-        announce("All persona overrides cleared. Axes are drawn at random.");
+        announce("All applicant choices cleared. The drawn example will be used.");
       });
     }
     updatePersonaStatus();
@@ -5366,18 +5414,19 @@
     var pinned = Object.keys(state.override).filter(function (k) { return state.override[k]; });
     if (!pinned.length) {
       el.personaStatus.innerHTML =
-        "A teaching situation is drawn at random. Pin any domain below to add or replace that " +
-        "constraint; unpinned domains follow the drawn situation. Pinning chooses <em>who</em> " +
-        "meets the build's defects; it does not change which defects the build has.";
+        "Leave a choice at “Use the drawn example” to follow the drawn applicant. A different " +
+        "choice replaces that part of the applicant for the next run. It changes who meets the " +
+        "errors in the run, not which errors the run contains.";
       return;
     }
     el.personaStatus.innerHTML =
-      "<strong>" + pinned.length + " axis" + (pinned.length === 1 ? "" : "es") + " pinned:</strong> " +
+      "<strong>" + pinned.length + " applicant choice" + (pinned.length === 1 ? "" : "s") +
+      " selected:</strong> " +
       pinned.map(function (k) {
         return DOMAINS[k].label + " = " + state.override[k];
       }).join("; ") +
-      ". Unpinned domains follow the drawn teaching situation. Because the build's defects are unaffected, a pinned " +
-      "citizen is not guaranteed to hit one — removing the defects is the only way to change that.";
+      ". Other areas follow the drawn applicant. These choices do not guarantee that the applicant " +
+      "meets an error, and they do not change where errors occur.";
   }
 
   window.__persona = {
@@ -5415,6 +5464,18 @@
     exportScenarioJson: exportScenarioJson,
     parseScenarioJson: parseScenarioJson
   }; // harness hooks only
+
+  window.addEventListener("beforeprint", function () {
+    Array.prototype.forEach.call(document.querySelectorAll("details"), function (d) {
+      if (!d.open) { d.dataset.printOpened = "1"; d.open = true; }
+    });
+  });
+  window.addEventListener("afterprint", function () {
+    Array.prototype.forEach.call(document.querySelectorAll('details[data-print-opened="1"]'), function (d) {
+      d.open = false;
+      delete d.dataset.printOpened;
+    });
+  });
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);

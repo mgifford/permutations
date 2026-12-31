@@ -92,6 +92,27 @@ In summary:
   depending on dependence. Independence gives 26.03 %. One perfectly correlated block of ten plus
   20 independent steps gives **19.03 %**.
 
+### What changed in Phase 0B
+
+Issue #17 reviewed plain language, numeracy and cognitive accessibility across both pages.
+
+- Page one now opens with a benefit-application example and the consequence of meeting an
+  inaccessible button. The project title and “just arithmetic” framing are no longer the first
+  thing a reader meets.
+- Lessons use familiar language first. Approximate quantities such as “about a 1 in 4 chance”
+  precede precise figures such as 26.03%. Exact calculations remain available in optional
+  disclosures.
+- The six beats are presented as six short lessons in the interface. “Beat”, “persona” and other
+  internal terms remain in code and labelled technical explanations where they are useful.
+- Simulator controls, outcomes and summaries distinguish an error, a barrier, a recoverable cost,
+  an energy stop and successful completion more plainly.
+- `.verify/readability.mjs` now reuses shared helper functions, scans both pages and representative
+  generated/error states, keeps the hard lesson/orientation limits, and reports advisory
+  terminology and numeracy diagnostics separately.
+- `docs/content/plain-language-review.md` records significant before/after decisions and unresolved
+  issues. `docs/research/comprehension-testing.md` is a protocol only: no participants, findings or
+  claims of understanding exist yet.
+
 ---
 
 ## What is in this repository
@@ -104,6 +125,8 @@ In summary:
 | [AGENTS.md](AGENTS.md) | Instructions for AI coding agents working in this repository. |
 | [ACCESSIBILITY.md](ACCESSIBILITY.md) | The project's accessibility commitment: scope, conformance status, testing strategy, known limitations. |
 | [RESOURCES.md](RESOURCES.md) | Sources, standards references, prior art, and the withdrawal record behind the claims. |
+| [docs/content/plain-language-review.md](docs/content/plain-language-review.md) | Phase 0B editorial audit, before/after decisions, and unresolved wording or model issues. |
+| [docs/research/comprehension-testing.md](docs/research/comprehension-testing.md) | Protocol for voluntary, compensated comprehension testing with participants. No findings yet. |
 | [.verify/](.verify/) | Node + jsdom and real-browser harnesses asserting the pages, the arithmetic and the absence of withdrawn claims. |
 
 Both HTML files are **self-contained**: no build step, no external requests, no server, no
@@ -347,7 +370,7 @@ node phase2-check.mjs                                   # conditional completion
 node phase3-check.mjs                                   # encounter history, outcomes and fatigue toggle
 node phase4-check.mjs                                   # branching fixture, seeded pairs and scenario export
 node claims-check.mjs                                   # withdrawn claims absent, revised claims present
-node readability.mjs                                    # beat word counts and reading grade
+node readability.mjs                                    # lesson limits plus editorial diagnostics on both pages
 node layout-check.mjs                                   # real browser: page-one layout geometry
 node nojs-check.mjs                                     # real browser: both pages with JavaScript disabled
 node run-example-check.mjs                              # real browser: the running example

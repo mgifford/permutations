@@ -211,7 +211,7 @@ if (h) {
   state.pPersona = h.personaRate(parentPersona);
   h.renderPersona();
   const cardText = doc.getElementById("personaCard").textContent.replace(/\s+/g, " ");
-  ok(/Illustrative persona/.test(cardText), "the persona card renders its heading");
+  ok(/Fictional applicant/.test(cardText), "the persona card renders its heading");
   ok(/Motor \/ Touch/.test(cardText) && /Cognition/.test(cardText),
      "the persona card renders the active domains");
   ok(!/Vision/.test(cardText) && !/Hearing \/ Speech/.test(cardText),

@@ -238,7 +238,7 @@ const sharedTable = tableText(simHtml, "sharedTable");
 for (const v of ["26.03", "19.03", "1.00"]) {
   ok(sharedTable.includes(v), `page two shared table prints ${v} %`);
 }
-const pageOneShared = (indexHtml.match(/<section class="panel" aria-labelledby="h-shared">[\s\S]*?<\/section>/) || [""])[0];
+const pageOneShared = (indexHtml.match(/<section class="panel" aria-labelledby="h-shared"[^>]*>[\s\S]*?<\/section>/) || [""])[0];
 for (const v of ["1.00", "19.03", "26.03", "30.00"]) {
   ok(pageOneShared.includes(v), `page one dependence table prints ${v} %`);
 }
