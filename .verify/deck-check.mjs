@@ -2,6 +2,8 @@
  * Moving DOM nodes between containers, full-screen sizing and click-to-advance
  * are all invisible to jsdom, so they are asserted here. */
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { spawn } from "node:child_process";
 import WebSocket from "ws";
 
@@ -26,6 +28,7 @@ if (!fs.existsSync(CHROME)) {
 }
 
 const PORT = 9388;
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "oc-deck-"));
 const PAGE = "file://" + process.cwd().replace(/\/.verify$/, "") + "/index.html";
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
@@ -33,7 +36,7 @@ const chrome = spawn(CHROME, [
   "--headless=new", "--disable-dev-shm-usage", `--remote-debugging-port=${PORT}`,
   ...NO_SANDBOX,
   "--no-first-run", "--no-default-browser-check",
-  "--user-data-dir=/tmp/oc-deck-check", "--window-size=1280,860", "about:blank",
+  `--user-data-dir=${profile}`, "--window-size=1280,860", "about:blank",
 ], { stdio: "ignore" });
 
 async function wsUrl() {
@@ -299,7 +302,7 @@ try {
   fails++; msgs.add("harness error: " + e.message);
 } finally {
   ws.close(); chrome.kill("SIGKILL");
-  try { fs.rmSync("/tmp/oc-deck-check", { recursive: true, force: true }); } catch {}
+  try { fs.rmSync(profile, { recursive: true, force: true }); } catch {}
 }
 
 console.log("=== slide deck, real browser ===");
