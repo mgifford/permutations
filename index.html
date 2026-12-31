@@ -1270,6 +1270,127 @@
     return Math.exp(logSuccess);
   }
 
+  function affectedPeopleModel(mode, population, steps, affectedPerStep) {
+    var modes = ["identical", "disjoint", "independent"];
+    if (typeof mode !== "string" || modes.indexOf(mode) === -1) {
+      throw new TypeError("mode must be identical, disjoint or independent");
+    }
+    assertStepCount(population, "population");
+    if (population === 0) throw new RangeError("population must be greater than 0");
+    assertStepCount(steps, "steps");
+    assertStepCount(affectedPerStep, "affectedPerStep");
+    if (affectedPerStep > population) {
+      throw new RangeError("affectedPerStep cannot exceed population");
+    }
+    var stepEncounters = steps * affectedPerStep;
+    var distinctPeople;
+    if (mode === "identical") {
+      distinctPeople = steps === 0 ? 0 : affectedPerStep;
+    } else if (mode === "disjoint") {
+      distinctPeople = Math.min(population, stepEncounters);
+    } else {
+      distinctPeople = population *
+        chanceOfAtLeastOneErrorEqual(affectedPerStep / population, steps);
+    }
+    return {
+      mode: mode,
+      population: population,
+      steps: steps,
+      affectedPerStep: affectedPerStep,
+      stepEncounters: stepEncounters,
+      distinctPeople: distinctPeople,
+      shareOfPopulation: distinctPeople / population,
+      countKind: mode === "independent" ? "expected" : "constructed"
+    };
+  }
+
+  function conditionalCompletionStages(initialPeople, successRates) {
+    assertStepCount(initialPeople, "initialPeople");
+    var rates = assertProbabilityList(successRates, "successRates");
+    var current = initialPeople;
+    var stages = [];
+    for (var i = 0; i < rates.length; i++) {
+      var entrants = current;
+      var rate = rates[i];
+      var successes = entrants === 0 ? 0 : entrants * rate;
+      stages.push({
+        stage: i + 1,
+        entrants: entrants,
+        inputSuccessRate: rate,
+        successRateAmongEntrants: entrants === 0 ? null : rate,
+        successes: successes,
+        continuing: successes
+      });
+      current = successes;
+    }
+    return {
+      initialPeople: initialPeople,
+      stages: stages,
+      finalPeople: current,
+      overallCompletionRate: initialPeople === 0 ? null : current / initialPeople
+    };
+  }
+
+  function cohortMembershipSummary(cohort, needKeys) {
+    if (!Array.isArray(cohort)) throw new TypeError("cohort must be an array");
+    if (!Array.isArray(needKeys)) throw new TypeError("needKeys must be an array");
+    var memberships = {};
+    for (var k = 0; k < needKeys.length; k++) {
+      var key = needKeys[k];
+      if (typeof key !== "string" || key.length === 0) {
+        throw new TypeError("needKeys entries must be non-empty strings");
+      }
+      if (Object.prototype.hasOwnProperty.call(memberships, key)) {
+        throw new RangeError("duplicate need key: " + key);
+      }
+      memberships[key] = 0;
+    }
+    if (cohort.length === 0) {
+      return { totalPeople: 0, peopleWithAnyNeed: 0, peopleWithoutAnyNeed: 0,
+        memberships: memberships, membershipTotal: 0 };
+    }
+    var seenIds = {};
+    var peopleWithAnyNeed = 0;
+    var membershipTotal = 0;
+    for (var p = 0; p < cohort.length; p++) {
+      var person = cohort[p];
+      if (!person || typeof person !== "object" || Array.isArray(person)) {
+        throw new TypeError("each cohort entry must be an object");
+      }
+      if (typeof person.id !== "string" || person.id.length === 0) {
+        throw new TypeError("each cohort entry needs a non-empty string id");
+      }
+      if (Object.prototype.hasOwnProperty.call(seenIds, person.id)) {
+        throw new RangeError("duplicate person id: " + person.id);
+      }
+      seenIds[person.id] = true;
+      if (!Array.isArray(person.needs)) {
+        throw new TypeError("person " + person.id + " needs an array of needs");
+      }
+      var personNeeds = {};
+      for (var n = 0; n < person.needs.length; n++) {
+        var need = person.needs[n];
+        if (typeof need !== "string" || !Object.prototype.hasOwnProperty.call(memberships, need)) {
+          throw new RangeError("person " + person.id + " has an unknown or invalid need");
+        }
+        if (Object.prototype.hasOwnProperty.call(personNeeds, need)) {
+          throw new RangeError("person " + person.id + " lists need twice: " + need);
+        }
+        personNeeds[need] = true;
+        memberships[need] += 1;
+        membershipTotal += 1;
+      }
+      if (Object.keys(personNeeds).length > 0) peopleWithAnyNeed += 1;
+    }
+    return {
+      totalPeople: cohort.length,
+      peopleWithAnyNeed: peopleWithAnyNeed,
+      peopleWithoutAnyNeed: cohort.length - peopleWithAnyNeed,
+      memberships: memberships,
+      membershipTotal: membershipTotal
+    };
+  }
+
   function chanceSharedBlock(sharedRisks, independentRisks) {
     var shared = assertProbabilityList(sharedRisks, "sharedRisks");
     var independent = assertProbabilityList(independentRisks, "independentRisks");

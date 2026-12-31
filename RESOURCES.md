@@ -246,6 +246,23 @@ independence. Both are arithmetic, not measurements of a service. The functions 
 the marked `RELIABILITY CORE` block shared by both HTML files; API examples and validation rules
 are in [README.md](README.md#the-reliability-core-api).
 
+### 7.1a Phase 2 illustrative counts
+
+| Example | Inputs or fixture | Result | Kind |
+|---|---|---|---|
+| 1,000 synthetic people, 30 steps, 10 affected per step | Same 10 people every step | 10 distinct people affected; 300 step encounters | Constructed |
+| Same population and step marginals | A different 10 people at each step | 300 distinct people affected | Constructed |
+| Same population and step marginals | Independent 1 % chance per person at each step | 260.3 expected distinct people (26.03 %) | Expected |
+| Conditional completion | 1,000 entrants; 90 % then 80 % among those reaching stage 2 | 900 then 720 expected successes; 72 % overall | Derived (chain rule, no independence assumption) |
+| Conditional completion with zero entrants | 1,000 entrants; 0 % then 80 % | Stage 2 has 0 entrants; its rate is undefined; overall 0 % | Derived |
+| Overlapping synthetic cohort | 11 fictional people with needs recorded separately from diagnosis, input method, technology and environment | 10 people with at least one need, 1 with none, 15 need memberships | Hand-counted fixture, not observed |
+
+The 1 % marginal and 10 affected people per step are inputs chosen for illustration, not a measured
+error rate or prevalence estimate. Exposure assumes every step can be evaluated for every person.
+Perfect dependence and independence are shown as the two dependence cases; intermediate dependence
+is not estimated. The cohort fixture is not a sample, and no population total is inferred from
+marginal need percentages alone.
+
 ### 7.2 Shared versus unique elements — a question with no source
 
 **There is no published figure for what proportion of a real service's interaction steps are

@@ -111,7 +111,8 @@ try {
   await send("Page.navigate", { url: simUrl });
   await sleep(1200);
   const two = await evalJs(`(() => {
-    const ids = ['baselineTable', 'boundsTable', 'sharedTable', 'scenarioTable', 'coverageTable'];
+    const ids = ['baselineTable', 'boundsTable', 'sharedTable', 'scenarioTable', 'coverageTable',
+      'distinctPeopleTable', 'conditionalTable', 'cohortTable', 'cohortMembershipTable'];
     const tables = ids.map(id => {
       const el = document.getElementById(id);
       return { id, present: !!el, height: el ? Math.round(el.getBoundingClientRect().height) : 0,
@@ -131,12 +132,21 @@ try {
   const baseline = two.tables.find(t => t.id === "baselineTable");
   const bounds = two.tables.find(t => t.id === "boundsTable");
   const scenarios = two.tables.find(t => t.id === "scenarioTable");
+  const distinct = two.tables.find(t => t.id === "distinctPeopleTable");
+  const conditional = two.tables.find(t => t.id === "conditionalTable");
+  const cohort = two.tables.find(t => t.id === "cohortMembershipTable");
   ok(baseline && /73\.97/.test(baseline.text) && /26\.03/.test(baseline.text),
      "page two static baseline is readable without JavaScript");
   ok(bounds && /19\.03/.test(bounds.text) && /30\.00/.test(bounds.text),
      "page two static bounds are readable without JavaScript");
   ok(scenarios && !/%/.test(scenarios.text),
      "page two hypothetical scenarios show no invented percentage");
+  ok(distinct && /10/.test(distinct.text) && /300/.test(distinct.text) && /260\.3/.test(distinct.text),
+     "page two distinct-people comparison is readable without JavaScript");
+  ok(conditional && /1,000/.test(conditional.text) && /72\.0|720/.test(conditional.text),
+     "page two conditional completion example is readable without JavaScript");
+  ok(cohort && /15/.test(cohort.text) && /Total synthetic people/.test(cohort.text),
+     "page two overlapping cohort totals are readable without JavaScript");
   ok(two.saysOff, "page two tells the reader that JavaScript is off");
   ok(two.populationTables === 0, "page two has no withdrawn population tables");
 } catch (e) {

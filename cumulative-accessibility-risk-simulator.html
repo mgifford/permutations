@@ -275,7 +275,7 @@
      1280 px, with no select text clipped (scrollWidth === clientWidth on
      every one). min-height:40px above is untouched, so SC 2.5.8 Target Size
      still holds. */
-  .setup-row select { font: inherit; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); min-height: 40px; min-width: 0; max-width: 100%; }
+  .setup-row select, .setup-row input { font: inherit; padding: .4rem .5rem; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); min-height: 40px; min-width: 0; max-width: 100%; }
   .setup-note { font-size: .84rem; color: var(--muted); margin: .3rem 0 .8rem; }
   .setup-actions { margin-top: .3rem; }
 
@@ -330,7 +330,7 @@
 <noscript>
   <p class="callout warn">
     <strong>JavaScript is off.</strong> The interactive controls do not run. The fixed arithmetic in
-    section 3, the automated-coverage table in section 8 and the method notes are all static text and
+    section 3, the automated-coverage table in section 9 and the method notes are all static text and
     remain available.
   </p>
 </noscript>
@@ -811,13 +811,222 @@
           persona chooses who meets the build's defects; it does not change which defects exist. The
           persona-weighted rates are illustrative, not population estimates.</li>
         <li><strong>Automated coverage.</strong> A count of rules, a share of success criteria, a share
-          of detected issues and task completion are different measures. See section 8.</li>
+          of detected issues and task completion are different measures. See section 9.</li>
       </ul>
     </details>
   </section>
 
+  <section class="panel" aria-labelledby="h-conditional">
+    <h2 id="h-conditional">4. Conditional completion, shared causes and overlapping needs</h2>
+    <p>
+      These examples use synthetic people and constructed counts. They are not observed people, a
+      random sample or a prevalence estimate. No random draw is used in this section.
+    </p>
+
+    <h3>1,000 synthetic people, 30 steps, 10 affected per step</h3>
+    <p>
+      Every step has a 1&nbsp;% marginal: 10 of 1,000 people affected. Across 30 steps there are
+      300 step encounters. The number of distinct people behind those encounters depends on how
+      the sets overlap.
+    </p>
+    <div class="table-scroll" role="region" aria-labelledby="distinct-caption" tabindex="0">
+      <table id="distinctPeopleTable">
+        <caption id="distinct-caption">Distinct people affected among 1,000 synthetic people over 30 steps, with 10 affected at every step</caption>
+        <thead>
+          <tr>
+            <th scope="col">Assumption</th>
+            <th scope="col" class="num">Step encounters</th>
+            <th scope="col" class="num">Distinct people</th>
+            <th scope="col" class="num">Share of 1,000</th>
+            <th scope="col">Count kind</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Same 10 people every step (perfect dependence, one shared cause)</th>
+            <td class="num">300</td>
+            <td class="num">10</td>
+            <td class="num">1.00&nbsp;%</td>
+            <td>Constructed count</td>
+          </tr>
+          <tr>
+            <th scope="row">A different 10 people at each step (disjoint sets)</th>
+            <td class="num">300</td>
+            <td class="num">300</td>
+            <td class="num">30.00&nbsp;%</td>
+            <td>Constructed count</td>
+          </tr>
+          <tr>
+            <th scope="row">Independent 1&nbsp;% chance per person at each step</th>
+            <td class="num">300 expected</td>
+            <td class="num">260.3 expected</td>
+            <td class="num">26.03&nbsp;%</td>
+            <td>Expected count under independence</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <strong>Exposure assumes every step can be evaluated for every person.</strong> If someone
+      cannot reach a later step because an earlier barrier stopped them, later steps are not
+      reached. A step-level marginal then no longer describes their exposure.
+    </p>
+    <p>
+      <strong>A shared cause is not repeat exposure.</strong> A shared cause is one defect behind
+      several steps. A person who meets it repeatedly is still one distinct person. Perfect
+      dependence is the identical-sets row: one shared cause affects 10 people at all 30 steps.
+      Independence is the separate-risks row: each person has a 1&nbsp;% chance at each step.
+      Intermediate dependence assumptions are not estimated here. If one is added, it must be
+      labelled, and it cannot be inferred from these marginals alone.
+    </p>
+
+    <div class="controls" style="margin-top:.8rem">
+      <div class="setup-row">
+        <label for="overlapModel">Show the plain-language reading for</label>
+        <select id="overlapModel">
+          <option value="identical">Same 10 people every step (perfect dependence)</option>
+          <option value="disjoint">A different 10 people every step (disjoint sets)</option>
+          <option value="independent" selected>Independent 1&nbsp;% per person per step (expected)</option>
+        </select>
+      </div>
+    </div>
+    <p id="overlapOutput" class="callout" role="status">Selected assumption: independent 1&nbsp;% per person per step (expected). 300 step encounters involve 260.3 distinct people (26.03&nbsp;% of 1,000). Count kind: expected.</p>
+
+    <h3>Conditional completion at each stage</h3>
+    <p>
+      A 90&nbsp;% success rate followed by 80&nbsp;% among the people who reach stage 2 gives
+      <span class="mono">0.9 × 0.8 = 0.72</span>, or 72&nbsp;% completion. It is not the 85&nbsp;%
+      average. Each rate is conditional on reaching that stage. Multiplying conditional rates is
+      exact by the chain rule and needs no independence assumption. The counts below are expected
+      successes under the entered rates, not observed data.
+    </p>
+    <fieldset class="setup">
+      <legend>Conditional completion inputs</legend>
+      <div class="setup-row">
+        <label for="condInitial">People entering stage 1</label>
+        <input id="condInitial" type="number" min="0" step="1" value="1000" inputmode="numeric" aria-describedby="conditionalError">
+      </div>
+      <div class="setup-row">
+        <label for="condRate1">Stage 1 success rate among entrants (%)</label>
+        <input id="condRate1" type="number" min="0" max="100" step="0.1" value="90" inputmode="decimal" aria-describedby="conditionalError">
+      </div>
+      <div class="setup-row">
+        <label for="condRate2">Stage 2 success rate among entrants (%)</label>
+        <input id="condRate2" type="number" min="0" max="100" step="0.1" value="80" inputmode="decimal" aria-describedby="conditionalError">
+      </div>
+      <div class="setup-actions">
+        <button type="button" id="condReset" class="ghost">Reset to 1,000 people, 90&nbsp;% then 80&nbsp;%</button>
+      </div>
+    </fieldset>
+    <div class="table-scroll" role="region" aria-labelledby="conditional-caption" tabindex="0">
+      <table id="conditionalTable">
+        <caption id="conditional-caption">Conditional completion by stage for the entered values. Counts are expected successes under the entered rates, not observed data.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Stage</th>
+            <th scope="col" class="num">Entrants (denominator)</th>
+            <th scope="col" class="num">Success rate among entrants</th>
+            <th scope="col" class="num">Successes</th>
+            <th scope="col" class="num">People continuing</th>
+          </tr>
+        </thead>
+        <tbody id="conditionalBody">
+          <tr>
+            <th scope="row">Stage 1</th>
+            <td class="num">1,000</td>
+            <td class="num">90.0&nbsp;%</td>
+            <td class="num">900</td>
+            <td class="num">900</td>
+          </tr>
+          <tr>
+            <th scope="row">Stage 2</th>
+            <td class="num">900</td>
+            <td class="num">80.0&nbsp;%</td>
+            <td class="num">720</td>
+            <td class="num">720</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p id="conditionalSummary" class="callout" role="status">720 of 1,000 people continue after stage 2: 72.0&nbsp;% overall completion.</p>
+    <p id="conditionalError" class="setup-note" role="status" aria-live="polite"></p>
+
+    <h3>Multiple functional needs in one synthetic cohort</h3>
+    <p>
+      Each row is one synthetic person. A person can have more than one functional need.
+      Diagnosis, input method, technology and environment are recorded as separate fields, and
+      diagnosis is never used to infer a functional need. This fixture is hand-specified, not
+      sampled, simulated or observed from people.
+    </p>
+    <div class="table-scroll" role="region" aria-labelledby="cohort-caption" tabindex="0">
+      <table id="cohortTable">
+        <caption id="cohort-caption">Eleven synthetic people with functional needs, input methods, technologies and environments. Diagnosis is left not recorded and is not used to derive needs.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Person</th>
+            <th scope="col">Functional needs (multiple allowed)</th>
+            <th scope="col">Diagnosis (separate, not recorded)</th>
+            <th scope="col">Input method</th>
+            <th scope="col">Technology</th>
+            <th scope="col">Environment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">P01</th><td>vision, hearing</td><td>not recorded</td><td>keyboard</td><td>screen reader</td><td>home</td></tr>
+          <tr><th scope="row">P02</th><td>vision</td><td>not recorded</td><td>keyboard</td><td>screen magnifier</td><td>work</td></tr>
+          <tr><th scope="row">P03</th><td>motor</td><td>not recorded</td><td>switch</td><td>desktop browser</td><td>home</td></tr>
+          <tr><th scope="row">P04</th><td>cognition</td><td>not recorded</td><td>keyboard</td><td>desktop browser</td><td>home</td></tr>
+          <tr><th scope="row">P05</th><td>vision, cognition</td><td>not recorded</td><td>touch</td><td>phone</td><td>transit</td></tr>
+          <tr><th scope="row">P06</th><td>hearing</td><td>not recorded</td><td>touch</td><td>phone</td><td>home</td></tr>
+          <tr><th scope="row">P07</th><td>motor, cognition</td><td>not recorded</td><td>voice</td><td>desktop browser</td><td>work</td></tr>
+          <tr><th scope="row">P08</th><td>vision, motor</td><td>not recorded</td><td>keyboard</td><td>screen reader</td><td>library</td></tr>
+          <tr><th scope="row">P09</th><td>cognition</td><td>not recorded</td><td>keyboard</td><td>desktop browser</td><td>home</td></tr>
+          <tr><th scope="row">P10</th><td>hearing, cognition</td><td>not recorded</td><td>touch</td><td>phone</td><td>transit</td></tr>
+          <tr><th scope="row">P11</th><td>none recorded</td><td>not recorded</td><td>touch</td><td>phone</td><td>home</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-scroll" role="region" aria-labelledby="membership-caption" tabindex="0">
+      <table id="cohortMembershipTable">
+        <caption id="membership-caption">Hand-computed totals for the synthetic cohort. A person is counted once in the total and once in each subgroup they belong to.</caption>
+        <thead>
+          <tr>
+            <th scope="col">Measure</th>
+            <th scope="col" class="num">Count</th>
+            <th scope="col">People or explanation</th>
+          </tr>
+        </thead>
+        <tbody id="cohortMembershipBody">
+          <tr><th scope="row">Total synthetic people</th><td class="num">11</td><td>Each row counted once.</td></tr>
+          <tr><th scope="row">People with at least one functional need</th><td class="num">10</td><td>P11 has no recorded need and is still counted in the total.</td></tr>
+          <tr><th scope="row">People with no recorded functional need</th><td class="num">1</td><td>P11</td></tr>
+          <tr><th scope="row">Vision memberships</th><td class="num">4</td><td>P01, P02, P05, P08</td></tr>
+          <tr><th scope="row">Hearing memberships</th><td class="num">3</td><td>P01, P06, P10</td></tr>
+          <tr><th scope="row">Motor memberships</th><td class="num">3</td><td>P03, P07, P08</td></tr>
+          <tr><th scope="row">Cognition memberships</th><td class="num">5</td><td>P04, P05, P07, P09, P10</td></tr>
+          <tr><th scope="row">Total functional-need memberships</th><td class="num">15</td><td>4 + 3 + 3 + 5. This is larger than 11 because people belong to several subgroups. It is not a count of people.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <strong>Do not infer a population from these marginals alone.</strong> Suppose a population
+      has 40&nbsp;% vision and 50&nbsp;% cognition memberships. Those could be the same people or
+      different people; without joint data, the overlap is unknown and no total can be computed.
+      The fixture shows why a total must count each person once.
+    </p>
+    <div class="callout">
+      <p style="margin:0">
+        <strong>Expected, constructed, observed and simulated are different words.</strong> The
+        260.3 figure is an <strong>expected</strong> count under independent 1&nbsp;% draws. The 10
+        and 300 figures are <strong>constructed</strong> sets. The cohort totals are
+        <strong>hand-counted fixture</strong> values. None is an observed count from people, and no
+        simulated sample is reported here.
+      </p>
+    </div>
+  </section>
+
   <section class="panel" aria-labelledby="h-journey">
-    <h2 id="h-journey">4. The 30-interaction journey</h2>
+    <h2 id="h-journey">5. The 30-interaction journey</h2>
     <p>
       Milestone steps (1, 5, 10, 20, 30) carry full narrative treatment as the run advances.
       Defects are seeded at the stipulated per-step rates for this illustration and revealed live.
@@ -826,7 +1035,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-readout">
-    <h2 id="h-readout">5. Live probabilistic readout</h2>
+    <h2 id="h-readout">6. Live probabilistic readout</h2>
     <div class="readout">
       <div class="box all">
         <h3>General illustrative model</h3>
@@ -850,7 +1059,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-record">
-    <h2 id="h-record">6. Defect record</h2>
+    <h2 id="h-record">7. Defect record</h2>
     <div id="recordOut" aria-live="polite">
       <p style="margin:0">No defect has manifested yet. Run the simulation to reveal the first
       barrier the citizen meets — with its mechanic, obligation source, WCAG/ACT/FPC citation,
@@ -859,7 +1068,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-ledger">
-    <h2 id="h-ledger">7. Journey defect ledger</h2>
+    <h2 id="h-ledger">8. Journey defect ledger</h2>
     <p>Every barrier this run has revealed, in order of occurrence, tagged by mechanic and
     obligation source. Note how few of them are walls — and how many are not conformance
     failures at all.</p>
@@ -878,7 +1087,7 @@
   </section>
 
   <section class="panel" aria-labelledby="h-scanner">
-    <h2 id="h-scanner">8. Automated coverage is not one number</h2>
+    <h2 id="h-scanner">9. Automated coverage is not one number</h2>
     <p>
       "How much can automation find?" has more than one answer because sources count different things.
       A count of rules, a share of success criteria, a share of detected issues and a task completion
@@ -938,7 +1147,7 @@
   </section>
 
   <section class="panel" id="execSummary" aria-labelledby="h-exec" hidden>
-    <h2 id="h-exec">9. Executive summary</h2>
+    <h2 id="h-exec">10. Executive summary</h2>
     <div id="execBody"></div>
   </section>
 
@@ -1132,6 +1341,127 @@
     return Math.exp(logSuccess);
   }
 
+  function affectedPeopleModel(mode, population, steps, affectedPerStep) {
+    var modes = ["identical", "disjoint", "independent"];
+    if (typeof mode !== "string" || modes.indexOf(mode) === -1) {
+      throw new TypeError("mode must be identical, disjoint or independent");
+    }
+    assertStepCount(population, "population");
+    if (population === 0) throw new RangeError("population must be greater than 0");
+    assertStepCount(steps, "steps");
+    assertStepCount(affectedPerStep, "affectedPerStep");
+    if (affectedPerStep > population) {
+      throw new RangeError("affectedPerStep cannot exceed population");
+    }
+    var stepEncounters = steps * affectedPerStep;
+    var distinctPeople;
+    if (mode === "identical") {
+      distinctPeople = steps === 0 ? 0 : affectedPerStep;
+    } else if (mode === "disjoint") {
+      distinctPeople = Math.min(population, stepEncounters);
+    } else {
+      distinctPeople = population *
+        chanceOfAtLeastOneErrorEqual(affectedPerStep / population, steps);
+    }
+    return {
+      mode: mode,
+      population: population,
+      steps: steps,
+      affectedPerStep: affectedPerStep,
+      stepEncounters: stepEncounters,
+      distinctPeople: distinctPeople,
+      shareOfPopulation: distinctPeople / population,
+      countKind: mode === "independent" ? "expected" : "constructed"
+    };
+  }
+
+  function conditionalCompletionStages(initialPeople, successRates) {
+    assertStepCount(initialPeople, "initialPeople");
+    var rates = assertProbabilityList(successRates, "successRates");
+    var current = initialPeople;
+    var stages = [];
+    for (var i = 0; i < rates.length; i++) {
+      var entrants = current;
+      var rate = rates[i];
+      var successes = entrants === 0 ? 0 : entrants * rate;
+      stages.push({
+        stage: i + 1,
+        entrants: entrants,
+        inputSuccessRate: rate,
+        successRateAmongEntrants: entrants === 0 ? null : rate,
+        successes: successes,
+        continuing: successes
+      });
+      current = successes;
+    }
+    return {
+      initialPeople: initialPeople,
+      stages: stages,
+      finalPeople: current,
+      overallCompletionRate: initialPeople === 0 ? null : current / initialPeople
+    };
+  }
+
+  function cohortMembershipSummary(cohort, needKeys) {
+    if (!Array.isArray(cohort)) throw new TypeError("cohort must be an array");
+    if (!Array.isArray(needKeys)) throw new TypeError("needKeys must be an array");
+    var memberships = {};
+    for (var k = 0; k < needKeys.length; k++) {
+      var key = needKeys[k];
+      if (typeof key !== "string" || key.length === 0) {
+        throw new TypeError("needKeys entries must be non-empty strings");
+      }
+      if (Object.prototype.hasOwnProperty.call(memberships, key)) {
+        throw new RangeError("duplicate need key: " + key);
+      }
+      memberships[key] = 0;
+    }
+    if (cohort.length === 0) {
+      return { totalPeople: 0, peopleWithAnyNeed: 0, peopleWithoutAnyNeed: 0,
+        memberships: memberships, membershipTotal: 0 };
+    }
+    var seenIds = {};
+    var peopleWithAnyNeed = 0;
+    var membershipTotal = 0;
+    for (var p = 0; p < cohort.length; p++) {
+      var person = cohort[p];
+      if (!person || typeof person !== "object" || Array.isArray(person)) {
+        throw new TypeError("each cohort entry must be an object");
+      }
+      if (typeof person.id !== "string" || person.id.length === 0) {
+        throw new TypeError("each cohort entry needs a non-empty string id");
+      }
+      if (Object.prototype.hasOwnProperty.call(seenIds, person.id)) {
+        throw new RangeError("duplicate person id: " + person.id);
+      }
+      seenIds[person.id] = true;
+      if (!Array.isArray(person.needs)) {
+        throw new TypeError("person " + person.id + " needs an array of needs");
+      }
+      var personNeeds = {};
+      for (var n = 0; n < person.needs.length; n++) {
+        var need = person.needs[n];
+        if (typeof need !== "string" || !Object.prototype.hasOwnProperty.call(memberships, need)) {
+          throw new RangeError("person " + person.id + " has an unknown or invalid need");
+        }
+        if (Object.prototype.hasOwnProperty.call(personNeeds, need)) {
+          throw new RangeError("person " + person.id + " lists need twice: " + need);
+        }
+        personNeeds[need] = true;
+        memberships[need] += 1;
+        membershipTotal += 1;
+      }
+      if (Object.keys(personNeeds).length > 0) peopleWithAnyNeed += 1;
+    }
+    return {
+      totalPeople: cohort.length,
+      peopleWithAnyNeed: peopleWithAnyNeed,
+      peopleWithoutAnyNeed: cohort.length - peopleWithAnyNeed,
+      memberships: memberships,
+      membershipTotal: membershipTotal
+    };
+  }
+
   function chanceSharedBlock(sharedRisks, independentRisks) {
     var shared = assertProbabilityList(sharedRisks, "sharedRisks");
     var independent = assertProbabilityList(independentRisks, "independentRisks");
@@ -1199,6 +1529,25 @@
    * ------------------------------------------------------------------ */
   var P_BASE = 0.01;          // teaching assumption: 1% chance a required step has an error
   var N      = JOURNEY_STEPS;
+
+  /* Hand-specified synthetic cohort for the Phase 2 overlapping-needs example.
+     Diagnosis, input method, technology and environment are recorded separately
+     from functional needs. This is not a sample and is not used for population
+     inference. */
+  var COHORT_NEEDS = ["vision", "hearing", "motor", "cognition"];
+  var SYNTHETIC_COHORT = [
+    { id: "P01", needs: ["vision", "hearing"], diagnosis: "not recorded", inputMethod: "keyboard", technology: "screen reader", environment: "home" },
+    { id: "P02", needs: ["vision"], diagnosis: "not recorded", inputMethod: "keyboard", technology: "screen magnifier", environment: "work" },
+    { id: "P03", needs: ["motor"], diagnosis: "not recorded", inputMethod: "switch", technology: "desktop browser", environment: "home" },
+    { id: "P04", needs: ["cognition"], diagnosis: "not recorded", inputMethod: "keyboard", technology: "desktop browser", environment: "home" },
+    { id: "P05", needs: ["vision", "cognition"], diagnosis: "not recorded", inputMethod: "touch", technology: "phone", environment: "transit" },
+    { id: "P06", needs: ["hearing"], diagnosis: "not recorded", inputMethod: "touch", technology: "phone", environment: "home" },
+    { id: "P07", needs: ["motor", "cognition"], diagnosis: "not recorded", inputMethod: "voice", technology: "desktop browser", environment: "work" },
+    { id: "P08", needs: ["vision", "motor"], diagnosis: "not recorded", inputMethod: "keyboard", technology: "screen reader", environment: "library" },
+    { id: "P09", needs: ["cognition"], diagnosis: "not recorded", inputMethod: "keyboard", technology: "desktop browser", environment: "home" },
+    { id: "P10", needs: ["hearing", "cognition"], diagnosis: "not recorded", inputMethod: "touch", technology: "phone", environment: "transit" },
+    { id: "P11", needs: [], diagnosis: "not recorded", inputMethod: "touch", technology: "phone", environment: "home" }
+  ];
 
   /* Three failure mechanics. Each defect declares which one it uses.
      This is the heart of the model: a defect is not automatically a wall. */
@@ -2929,8 +3278,169 @@
     announce("Simulation reset.");
   }
 
+  /* ------------------------------------------------------------------ *
+   * 13. Phase 2 examples: overlap, conditional completion and cohort needs
+   * ------------------------------------------------------------------ */
+  function formatCount(value) {
+    if (value === null || value === undefined) return "undefined";
+    if (Number.isInteger(value)) return value.toLocaleString("en-US");
+    return value.toLocaleString("en-US", { maximumFractionDigits: 1 });
+  }
+
+  function renderOverlapModel() {
+    var select = document.getElementById("overlapModel");
+    var out = document.getElementById("overlapOutput");
+    if (!select || !out) return;
+    var labels = {
+      identical: "same 10 people every step (perfect dependence, one shared cause)",
+      disjoint: "a different 10 people at every step (disjoint sets)",
+      independent: "independent 1 % per person per step (expected)"
+    };
+    try {
+      var result = affectedPeopleModel(select.value, 1000, N, 10);
+      out.textContent = "Selected assumption: " + labels[result.mode] + ". " +
+        formatCount(result.stepEncounters) + " step encounters involve " +
+        formatCount(result.distinctPeople) + " distinct people (" +
+        pct(result.shareOfPopulation, 2) + " of 1,000). Count kind: " +
+        result.countKind + ".";
+    } catch (e) {
+      out.textContent = "Could not calculate this assumption: " + e.message;
+    }
+  }
+
+  function readConditionalInputs() {
+    var initialEl = document.getElementById("condInitial");
+    var rate1El = document.getElementById("condRate1");
+    var rate2El = document.getElementById("condRate2");
+    if (!initialEl || !rate1El || !rate2El) return { valid: false };
+    function read(el) {
+      if (el.value.trim() === "") return null;
+      var n = Number(el.value);
+      return Number.isFinite(n) ? n : null;
+    }
+    var initial = read(initialEl);
+    var rate1 = read(rate1El);
+    var rate2 = read(rate2El);
+    var initialOk = initial !== null && Number.isInteger(initial) && initial >= 0;
+    var rate1Ok = rate1 !== null && rate1 >= 0 && rate1 <= 100;
+    var rate2Ok = rate2 !== null && rate2 >= 0 && rate2 <= 100;
+    [initialEl, rate1El, rate2El].forEach(function (el, i) {
+      var ok = i === 0 ? initialOk : (i === 1 ? rate1Ok : rate2Ok);
+      if (ok) el.removeAttribute("aria-invalid");
+      else el.setAttribute("aria-invalid", "true");
+    });
+    if (!initialOk || !rate1Ok || !rate2Ok) return { valid: false };
+    return { valid: true, initial: initial, rates: [rate1 / 100, rate2 / 100] };
+  }
+
+  function renderConditional() {
+    var body = document.getElementById("conditionalBody");
+    var summary = document.getElementById("conditionalSummary");
+    var error = document.getElementById("conditionalError");
+    if (!body || !summary || !error) return;
+    var inputs = readConditionalInputs();
+    if (!inputs.valid) {
+      error.textContent = "Enter a whole number of people (0 or more) and success rates from 0 to 100.";
+      return;
+    }
+    error.textContent = "";
+    var result = conditionalCompletionStages(inputs.initial, inputs.rates);
+    body.innerHTML = "";
+    result.stages.forEach(function (stage) {
+      var tr = document.createElement("tr");
+      var th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = "Stage " + stage.stage;
+      tr.appendChild(th);
+      [
+        formatCount(stage.entrants),
+        stage.successRateAmongEntrants === null ? "undefined" : pct(stage.successRateAmongEntrants, 1),
+        formatCount(stage.successes),
+        formatCount(stage.continuing)
+      ].forEach(function (text) {
+        var td = document.createElement("td");
+        td.className = "num";
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+    if (result.overallCompletionRate === null) {
+      summary.textContent = "Overall completion is undefined because there are no entrants.";
+    } else {
+      summary.textContent = formatCount(result.finalPeople) + " of " +
+        formatCount(result.initialPeople) + " people continue after the final stage: " +
+        pct(result.overallCompletionRate, 1) + " overall completion.";
+    }
+  }
+
+  function renderCohortMembership() {
+    var body = document.getElementById("cohortMembershipBody");
+    if (!body) return;
+    var summary = cohortMembershipSummary(SYNTHETIC_COHORT, COHORT_NEEDS);
+    function idsForNeed(need) {
+      var ids = SYNTHETIC_COHORT.filter(function (p) {
+        return p.needs.indexOf(need) !== -1;
+      }).map(function (p) { return p.id; });
+      return ids.length ? ids.join(", ") : "none";
+    }
+    var labels = { vision: "Vision", hearing: "Hearing", motor: "Motor", cognition: "Cognition" };
+    body.innerHTML = "";
+    function addRow(label, count, explanation) {
+      var tr = document.createElement("tr");
+      var th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = label;
+      tr.appendChild(th);
+      var tdCount = document.createElement("td");
+      tdCount.className = "num";
+      tdCount.textContent = formatCount(count);
+      tr.appendChild(tdCount);
+      var tdWhy = document.createElement("td");
+      tdWhy.textContent = explanation;
+      tr.appendChild(tdWhy);
+      body.appendChild(tr);
+    }
+    addRow("Total synthetic people", summary.totalPeople, "Each row counted once.");
+    addRow("People with at least one functional need", summary.peopleWithAnyNeed,
+      "Each person with one or more recorded needs is counted once.");
+    addRow("People with no recorded functional need", summary.peopleWithoutAnyNeed,
+      SYNTHETIC_COHORT.filter(function (p) { return p.needs.length === 0; })
+        .map(function (p) { return p.id; }).join(", ") || "none");
+    COHORT_NEEDS.forEach(function (need) {
+      addRow(labels[need] + " memberships", summary.memberships[need], idsForNeed(need));
+    });
+    addRow("Total functional-need memberships", summary.membershipTotal,
+      "Sum of subgroup counts. Larger than the total people because people belong to several subgroups. It is not a count of people.");
+  }
+
+  function wirePhase2Examples() {
+    var overlap = document.getElementById("overlapModel");
+    if (overlap) overlap.addEventListener("change", renderOverlapModel);
+    ["condInitial", "condRate1", "condRate2"].forEach(function (id) {
+      var input = document.getElementById(id);
+      if (input) input.addEventListener("input", renderConditional);
+    });
+    var reset = document.getElementById("condReset");
+    if (reset) {
+      reset.addEventListener("click", function () {
+        var initial = document.getElementById("condInitial");
+        var rate1 = document.getElementById("condRate1");
+        var rate2 = document.getElementById("condRate2");
+        if (initial) initial.value = "1000";
+        if (rate1) rate1.value = "90";
+        if (rate2) rate2.value = "80";
+        renderConditional();
+      });
+    }
+    renderOverlapModel();
+    renderConditional();
+    renderCohortMembership();
+  }
+
   function boot() {
     cacheEls();
+    wirePhase2Examples();
 
     /* Show the real pool before anything runs. Derived from the constant so
        the initial reading cannot drift from the value the model uses. */
@@ -3017,6 +3527,14 @@
       ". The remaining axes stay random. Because the build's defects are unaffected, a pinned " +
       "citizen is not guaranteed to hit one — removing the defects is the only way to change that.";
   }
+
+  window.__phase2 = {
+    cohort: SYNTHETIC_COHORT,
+    needKeys: COHORT_NEEDS,
+    affectedPeopleModel: affectedPeopleModel,
+    conditionalCompletionStages: conditionalCompletionStages,
+    cohortMembershipSummary: cohortMembershipSummary
+  }; // harness hooks only
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
