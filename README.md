@@ -171,6 +171,7 @@ procurement without converting scores into probabilities of exclusion.
 | [docs/research/goose-technical-checks.md](docs/research/goose-technical-checks.md) | Pinned Goose technical checks, browser versions and fixture gaps. No human outcomes. |
 | [docs/research/goose-discrepancy-log.md](docs/research/goose-discrepancy-log.md) | Predicted-versus-observed comparison template and current technical discrepancies. |
 | [docs/integrations/README.md](docs/integrations/README.md) | Phase 6 journey-evidence schema, offline import examples, shared-component comparison and procurement exercise. |
+| [docs/retrospectives/2026-12-31-session.md](docs/retrospectives/2026-12-31-session.md) | Session lessons learned, cleanup record and recommended next steps. |
 | [.verify/](.verify/) | Node + jsdom and real-browser harnesses asserting the pages, the arithmetic and the absence of withdrawn claims. |
 
 Both HTML files are **self-contained**: no build step, no external requests, no server, no
